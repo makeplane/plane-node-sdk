@@ -86,13 +86,25 @@ describe("Dashboards (v2)", () => {
             available: true,
           },
           { chart_type: "WORK_ITEMS_TABLE", name: "Work Items Table", chart_models: ["BASIC"], available: false },
+          {
+            chart_type: "CYCLE_PROGRESS_BAR",
+            name: "Cycle Progress Bar",
+            chart_models: ["BASIC"],
+            available: true,
+            config_schema: { type: "object", properties: { cycle_ids: { type: "array", items: { type: "string" } } } },
+          },
         ],
       });
 
     const types = await makeDashboards().widgetTypes(SLUG);
 
-    expect(types.map((type) => type.chart_type)).toEqual(["BAR_CHART", "WORK_ITEMS_TABLE"]);
+    expect(types.map((type) => type.chart_type)).toEqual(["BAR_CHART", "WORK_ITEMS_TABLE", "CYCLE_PROGRESS_BAR"]);
     expect(types[1].available).toBe(false);
+    expect(types[0].config_schema).toBeUndefined();
+    expect(types[2].config_schema).toEqual({
+      type: "object",
+      properties: { cycle_ids: { type: "array", items: { type: "string" } } },
+    });
   });
 
   it("answers navigable rows that reach their widgets, from a fetched workspace too", async () => {

@@ -149,6 +149,11 @@ export interface WidgetType {
   chart_models: WidgetChartModel[];
   /** `false` when the plan doesn't include it: writing or charting a widget of this type answers 402. */
   available: boolean;
+  /**
+   * JSON Schema of the type's `config`. `null` when the server publishes none for the type;
+   * absent on an older server that doesn't send the key.
+   */
+  config_schema?: Record<string, unknown> | null;
 }
 
 /** One entity in a chart's `schema` map — at least `id` and `name`, plus per-entity extras (`color`, `group`, …). */
