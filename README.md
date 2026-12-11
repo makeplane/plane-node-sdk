@@ -351,6 +351,32 @@ await dashboards.copy("acme", overview.id, { name: "Engineering overview (Q4)" }
 await dashboards.widgetTypes("acme");
 ```
 
+### Customer property options
+
+`v2.workspaces.customerProperties.options` manages the options of an `OPTION`-type customer
+property (OAuth scope `customers.properties`): `list`, `iterate`, `retrieve`, `create`,
+`update`, `delete` and `findByName`. `list` takes `name`, `is_active`, `is_default`,
+`external_id`, `external_source`, `search` (name and description), `order_by`
+(`sort_order`, `created_at`, `id`) and the usual paging parameters; these routes take no `fields`.
+A fetched property reaches them as `property.propertyOptions`, and its own `options` field is
+typed `CustomerPropertyOption[]`.
+
+```ts
+const options = client.v2.workspaces.customerProperties.options;
+
+const gold = await options.create("acme", propertyId, { name: "Gold", is_default: true });
+const active = await options.list("acme", propertyId, { is_active: true, order_by: "sort_order" });
+void active.data.length;
+await options.update("acme", propertyId, gold.id, { is_default: false, is_active: false });
+await options.delete("acme", propertyId, gold.id);
+```
+
+The API refuses with a `PlaneApiError`: 400 when the property is not an `OPTION` property, for a
+second default ("Only one option can be the default.") and for `is_active: false` on an option
+that is, or becomes, the default (sending `is_default: false` and `is_active: false` together
+is allowed); 409 for a duplicate name in the property, and on `delete` when values are stored
+for the option; 402 when Customers is not available in the workspace.
+
 ### Errors
 
 `PlaneApiError` — an RFC 9457 problem detail with `.status`, `.type`, `.code`, `.detail`,
@@ -398,7 +424,7 @@ are exported so a caller can enumerate valid values rather than guessing.
 
 ### How this surface is kept honest
 
-The v2 surface is 95 resource classes, and none of it is spot-checked. Rule sweeps run
+The v2 surface is 96 resource classes, and none of it is spot-checked. Rule sweeps run
 over **every** class — enumerated from the TypeScript source, not selected by some
 property a class might not have yet — and each is proved by introducing the violation and
 watching the sweep name it:
@@ -445,6 +471,7 @@ URL against a mock server — the one class of error no source-level sweep can c
 - **Modules**: Feature organization and module management
 - **Cycles**: Sprint and iteration management
 - **Customers**: Customer management and operations
+- **CustomerPropertyOptions**: Options of `OPTION`-type customer properties (`client.v2.workspaces.customerProperties.options`)
 - **Pages**: Workspace and project page management
 - **Links**: Work item linking and relationships
 - **Workspace**: Workspace-level operations

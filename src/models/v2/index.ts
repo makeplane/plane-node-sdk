@@ -11,6 +11,7 @@ export * from "./AutomationNode";
 export * from "./Collection";
 export * from "./Customer";
 export * from "./CustomerProperty";
+export * from "./CustomerPropertyOption";
 export * from "./CustomerPropertyValue";
 export * from "./CustomerRequest";
 export * from "./Cycle";
