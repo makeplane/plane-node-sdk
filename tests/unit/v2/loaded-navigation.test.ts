@@ -69,6 +69,7 @@ import {
  * different resources, and a name-keyed entry would apply to both of a pair.
  */
 export const NAVIGATION_ALIASES: Readonly<Record<string, Record<string, string>>> = {
+  "CustomerProperties/index#CustomerProperties": { options: "propertyOptions" },
   "Estimates/index#Estimates": { points: "estimatePoints" },
   "WorkItemProperties/index#WorkItemProperties": { options: "propertyOptions" },
   "WorkspaceWorkItemProperties/index#WorkspaceWorkItemProperties": { options: "propertyOptions" },

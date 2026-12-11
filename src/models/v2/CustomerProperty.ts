@@ -11,14 +11,7 @@ export type CustomerPropertyType =
 
 export type CustomerPropertyRelationType = "ISSUE" | "USER";
 
-/** One `OPTION`-type property's option row, on write. */
-export interface CreateCustomerPropertyOption {
-  name: string;
-  description?: string;
-  is_default?: boolean;
-  external_id?: string | null;
-  external_source?: string | null;
-}
+import type { CreateCustomerPropertyOption, CustomerPropertyOption } from "./CustomerPropertyOption";
 
 /** A custom property on a workspace's customers (CRM object, not a work item), workspace-scoped. `name` is a server-derived slug — write `display_name` instead. */
 export interface CustomerProperty {
@@ -32,8 +25,8 @@ export interface CustomerProperty {
   is_multi?: boolean;
   is_required?: boolean;
   default_value?: string[];
-  /** `OPTION`-type properties' option rows. Untyped in the golden (bare `array` of `{}`). */
-  options?: unknown[];
+  /** `OPTION`-type properties' option rows. */
+  options?: CustomerPropertyOption[];
   logo_props?: unknown;
   settings?: unknown;
   validation_rules?: unknown;
