@@ -223,9 +223,9 @@ await v2ns.workspaces.projects.workItemTypes.properties.link("acme", "ENG", type
 await v2ns.workspaces.projects.workItemTypes.properties.unlink("acme", "ENG", typeId, propertyId);
 ```
 
-`releases.labels` is the one place where a fetched row and the flat path differ: the
-class holds both the workspace-level label catalog (`list`/`create`, slug only) and the
-per-release bridge. A fetched release binds the bridge, so `release.labels.add(...)`
+`releases.labels` (like `initiatives.labels` and `wiki.pages.labels`) is where a fetched
+row and the flat path differ: the class holds both the workspace-level label catalog
+(`list`/`create`, slug only) and the per-release bridge. A fetched release binds the bridge, so `release.labels.add(...)`
 works and `release.labels.list()` does not type-check — reach the catalog flat.
 
 ### Lookups by human key
@@ -281,6 +281,21 @@ await wiki.pages.create("acme", { name: "Handbook" }); // public page -> default
 const handbook = await wiki.collections.findByName("acme", "Engineering handbook");
 await wiki.pages.create("acme", { name: "Runbook", collection_id: handbook.id });
 await wiki.collections.default("acme"); // the default collection, resolved via `is_default`
+```
+
+`wiki.pages.labels` is the workspace page-label catalog (`list`/`create`/`update`/`delete`/
+`findByName`) plus `listAttached`/`add`/`remove` for one page. A fetched wiki page binds
+the per-page half as `page.labels`. Only the page owner or a workspace admin can change a
+page's labels, and every route answers 402 while the workspace's `PAGE_LABELS` feature is off.
+
+```ts
+const labels = client.v2.workspaces.wiki.pages.labels;
+
+const spec = await labels.create("acme", { name: "Spec", color: "#3b82f6" }); // workspace admins only
+const page = await client.v2.workspaces.wiki.pages.findByName("acme", "Handbook");
+await page.labels.add([spec.id]); // -> ["<label id>"]
+await page.labels.listAttached();
+await labels.remove("acme", page.id, [spec.id]);
 ```
 
 `wiki` and `groupSync` are grouping nodes, not resources: they consume no path id of
@@ -398,7 +413,7 @@ are exported so a caller can enumerate valid values rather than guessing.
 
 ### How this surface is kept honest
 
-The v2 surface is 95 resource classes, and none of it is spot-checked. Rule sweeps run
+The v2 surface is 97 resource classes, and none of it is spot-checked. Rule sweeps run
 over **every** class — enumerated from the TypeScript source, not selected by some
 property a class might not have yet — and each is proved by introducing the violation and
 watching the sweep name it:
