@@ -1,5 +1,6 @@
 import { Workspace } from "../../models/v2/Workspace";
 import { AgentRuns, WorkspaceAgentRunActivities } from "./AgentRuns";
+import { Agents } from "./Agents";
 import { Artifacts } from "./Artifacts";
 import { Assets } from "./Assets";
 import { AuditLogs } from "./AuditLogs";
@@ -105,6 +106,8 @@ export class Workspaces extends LoadsNavigableRows<Workspace, never, never, Work
    * `v2.workspaces.agentRuns.activities`.
    */
   public agentRunActivities: WorkspaceAgentRunActivities;
+  /** The workspace's own AI agents, with their triggers and resources. */
+  public agents: Agents;
   public dashboards: Dashboards;
   /**
    * IdP group sync. A grouping node, not a resource: it consumes no path id of its own, so
@@ -148,6 +151,7 @@ export class Workspaces extends LoadsNavigableRows<Workspace, never, never, Work
     this.webhooks = new Webhooks(transport);
     this.agentRuns = new AgentRuns(transport);
     this.agentRunActivities = new WorkspaceAgentRunActivities(transport);
+    this.agents = new Agents(transport);
     this.dashboards = new Dashboards(transport);
     this.groupSync = new GroupSync(transport);
     this.wiki = new Wiki(transport);
@@ -183,6 +187,7 @@ export class Workspaces extends LoadsNavigableRows<Workspace, never, never, Work
       webhooks: () => owned(this.webhooks, ids, meta.idNames),
       agentRuns: () => owned(this.agentRuns, ids, meta.idNames),
       agentRunActivities: () => owned(this.agentRunActivities, ids, meta.idNames),
+      agents: () => owned(this.agents, ids, meta.idNames),
       dashboards: () => owned(this.dashboards, ids, meta.idNames),
     };
   }
