@@ -249,6 +249,10 @@ export type { CustomerProperty as V2CustomerProperty } from "./models/v2/Custome
 // v1 declares `CustomerPropertyType` too (`src/models/common.ts`). The two unions hold
 // the same nine values, so the bare name moving to v1 changes nothing a consumer sees.
 export type { CustomerPropertyType as V2CustomerPropertyType } from "./models/v2/CustomerProperty";
+export type {
+  CustomerPropertyOption as V2CustomerPropertyOption,
+  UpdateCustomerPropertyOption as V2UpdateCustomerPropertyOption,
+} from "./models/v2/CustomerPropertyOption";
 export type { CustomerRequest as V2CustomerRequest } from "./models/v2/CustomerRequest";
 export type { Estimate as V2Estimate } from "./models/v2/Estimate";
 export type { EstimatePoint as V2EstimatePoint } from "./models/v2/EstimatePoint";
@@ -309,6 +313,7 @@ export type { ListWorkItemTypesParams } from "./api/WorkItemTypes";
 // plane-sdk-editor/editor.tsx`), so those were fourteen red squiggles inside another
 // repository's editor. `pnpm build` now type-checks the bundle, so it cannot come back.
 export type { ListCustomerPropertiesParams as V2ListCustomerPropertiesParams } from "./api/v2/CustomerProperties";
+export type { ListCustomerPropertyOptionsParams as V2ListCustomerPropertyOptionsParams } from "./api/v2/CustomerProperties/Options";
 export type { ListCustomerPropertiesParams } from "./models/Customer";
 export type { ListCustomerRequestsParams as V2ListCustomerRequestsParams } from "./api/v2/Customers/Requests";
 export type { ListCustomerRequestsParams } from "./models/Customer";
