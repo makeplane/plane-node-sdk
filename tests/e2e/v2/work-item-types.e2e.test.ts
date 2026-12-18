@@ -271,7 +271,7 @@ maybe("v2 work item types (live)", () => {
           mode === "workspace"
             ? await ws().workItemTypes.properties.link(slug(), type.id, [property.id])
             : await proj().workItemTypes.properties.link(slug(), project(), type.id, [property.id]);
-        expect(linked.properties).toContain(property.id);
+        expect(linked).toContain(property.id);
 
         const page =
           mode === "workspace"

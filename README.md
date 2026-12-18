@@ -208,8 +208,12 @@ actually changed.
 schemas); a bulk write takes up to **50** items per call (`v2.BULK_MAX_ITEMS`, the golden's
 `maxItems` on the 21 bulk create/update/delete schemas). Sizing a bridge call at 50 works
 but wastes half of each round trip; sizing a bulk call at 100 throws client-side.
-Properties on a work item type use `link`/`unlink` instead, matching the web app;
-`unlink` deletes that property's values on every work item of the type.
+Properties on a work item type use `link`/`unlink` instead, matching the web app.
+`link` takes 1..50 ids per call (`v2.PROPERTY_LINK_MAX_IDS`, that endpoint's own cap) and
+resolves to the ids it newly linked, leaving out any already linked. It sends `{ add }`, which needs a Plane
+server with [plane-ee#12351](https://github.com/makeplane/plane-ee/pull/12351); older
+servers expected `{ properties }`. `unlink` takes one id and deletes that property's
+values on every work item of the type.
 
 ```ts
 const v2ns = client.v2;
@@ -219,7 +223,7 @@ await v2ns.workspaces.projects.modules.workItems.remove("acme", "ENG", moduleId,
 await v2ns.workspaces.releases.labels.add("acme", releaseId, [labelId]);
 await v2ns.workspaces.initiatives.projects.add("acme", initiativeId, [projectId]);
 await v2ns.workspaces.wiki.collections.members.add("acme", collectionId, [{ member_id: userId, access: 1 }]);
-await v2ns.workspaces.projects.workItemTypes.properties.link("acme", "ENG", typeId, [propertyId]);
+await v2ns.workspaces.projects.workItemTypes.properties.link("acme", "ENG", typeId, [propertyId]); // -> ["<property id>"]
 await v2ns.workspaces.projects.workItemTypes.properties.unlink("acme", "ENG", typeId, propertyId);
 ```
 
@@ -345,8 +349,8 @@ its settings only: `widgets.chart` answers one widget's data (paged with `page`,
 `widgets.charts` answers every widget's first page in one call, each entry carrying its
 own `status` and either `chart` or `error`. A chart's shape depends on its `chart_type`, so
 `WidgetChart` names only the shared fields. `dashboards.widgetTypes` lists the chart types
-a dashboard can hold, the `chart_model` values each accepts and whether the plan includes
-it.
+a dashboard can hold, the `chart_model` values each accepts, whether the plan includes
+it, and `config_schema`, the JSON Schema of the type's `config` when the server publishes one.
 
 ```ts
 const dashboards = client.v2.workspaces.dashboards;
@@ -408,7 +412,8 @@ the `Loaded`, `Owned` and `LoadedMeta` kernel types.
 `v2.FIELDS`, `v2.EXPAND` and `v2.ORDER_BY` are the full operation-id → allowed-values
 maps the encoders validate against (e.g. `v2.FIELDS["states_list"]` lists every field
 `states.list` accepts); `v2.OPENAPI_VERSION` is the api_v2 golden version the SDK was
-generated from. All of them, plus the two caps `v2.BULK_MAX_ITEMS` and `v2.BRIDGE_MAX_IDS`,
+generated from. All of them, plus the caps `v2.BULK_MAX_ITEMS`, `v2.BRIDGE_MAX_IDS` and
+`v2.PROPERTY_LINK_MAX_IDS`,
 are exported so a caller can enumerate valid values rather than guessing.
 
 ### How this surface is kept honest

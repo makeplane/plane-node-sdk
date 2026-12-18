@@ -62,13 +62,17 @@ export function makeProjectIdentifier(label: string): string {
  * are right. That is deliberate: a wrong-but-self-consistent URL is exactly the defect
  * class the unit sweeps cannot see, and setup is the one code path every file runs.
  *
- * Every project is seeded by the server with 5 default states and no labels.
+ * Every project is seeded by the server with 5 default states and no labels. Cycles and
+ * modules are switched on here because the server refuses their writes on a project
+ * without `cycle_view`/`module_view` (plane-ee#12351).
  */
 export async function createProject(client: PlaneClient, workspaceSlug: string, label: string): Promise<TestProject> {
   const identifier = makeProjectIdentifier(label);
   const row = await client.v2.workspaces.projects.create(workspaceSlug, {
     name: `${TEST_PROJECT_NAME_PREFIX}${label} ${Date.now().toString(36)}`,
     identifier,
+    cycle_view: true,
+    module_view: true,
   });
   if (!row.identifier) {
     throw new Error(`v2 e2e: project create answered no identifier for ${identifier}; cannot key child routes off it.`);

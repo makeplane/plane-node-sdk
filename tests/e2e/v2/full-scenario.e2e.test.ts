@@ -40,7 +40,13 @@ maybe("v2 full scenario (live)", () => {
       // ---- 1. Project ------------------------------------------------------------
       // `create` answers a navigable row keyed by `identifier`, so `proj` below addresses
       // the project by its readable key for the rest of the scenario without repeating it.
-      const proj = await ws.projects.create({ name: `E2E Scenario ${tag}`, identifier: `E${tag}` });
+      // Cycles and modules are opt-in per project; step 4 writes both.
+      const proj = await ws.projects.create({
+        name: `E2E Scenario ${tag}`,
+        identifier: `E${tag}`,
+        cycle_view: true,
+        module_view: true,
+      });
       cleanup.push(["project", () => ws.projects.delete(proj.id)]);
       expect(proj.$loaded.ids).toEqual([slug, `E${tag}`]);
 

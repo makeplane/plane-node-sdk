@@ -117,7 +117,7 @@ maybe("v2 project work item types flow (live)", () => {
         optionProp.id,
       ]);
       attached.push(textProp.id, optionProp.id);
-      expect(result.properties).toEqual(expect.arrayContaining([textProp.id, optionProp.id]));
+      expect(result).toEqual(expect.arrayContaining([textProp.id, optionProp.id]));
       const listed = (await proj().workItemTypes.properties.list(slug(), project(), typeId)).data.map((p) => p.id);
       expect(listed).toEqual(expect.arrayContaining([textProp.id, optionProp.id]));
 
