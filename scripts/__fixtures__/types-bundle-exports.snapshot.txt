@@ -864,7 +864,7 @@ root	WidgetField	WidgetField	031f7fd7faa535e1
 root	WidgetLastUsedFilter	WidgetLastUsedFilter	2a17869a66311d52
 root	WidgetOrderBy	WidgetOrderBy	84e9b98d55c55510
 root	WidgetShapeParams	WidgetShapeParams	bde434605ccec0a2
-root	WidgetType	WidgetType	be7711d06b85c633
+root	WidgetType	WidgetType	d28766e7ef8889ec
 root	WidgetYAxisMetric	WidgetYAxisMetric	5838f1f9900b8726
 root	WikiPageExpand	WikiPageExpand	b41bd04e55582fc9
 root	WikiPageField	WikiPageField	bd8a2930ea927502
@@ -1809,7 +1809,7 @@ v2models	WidgetChartSchemaEntry	WidgetChartSchemaEntry	1d893d2793a353a5
 v2models	WidgetChartType	WidgetChartType	986ca7ab4e136daf
 v2models	WidgetDateGrouping	WidgetDateGrouping	b01881c8ca4e6793
 v2models	WidgetLastUsedFilter	WidgetLastUsedFilter	2a17869a66311d52
-v2models	WidgetType	WidgetType	be7711d06b85c633
+v2models	WidgetType	WidgetType	d28766e7ef8889ec
 v2models	WidgetYAxisMetric	WidgetYAxisMetric	5838f1f9900b8726
 v2models	Workflow	Workflow	af044ee329fcfaea
 v2models	WorkflowState	WorkflowState	dcdeb244246c7a20

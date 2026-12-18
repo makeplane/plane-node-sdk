@@ -330,8 +330,8 @@ its settings only: `widgets.chart` answers one widget's data (paged with `page`,
 `widgets.charts` answers every widget's first page in one call, each entry carrying its
 own `status` and either `chart` or `error`. A chart's shape depends on its `chart_type`, so
 `WidgetChart` names only the shared fields. `dashboards.widgetTypes` lists the chart types
-a dashboard can hold, the `chart_model` values each accepts and whether the plan includes
-it.
+a dashboard can hold, the `chart_model` values each accepts, whether the plan includes
+it, and `config_schema`, the JSON Schema of the type's `config` when the server publishes one.
 
 ```ts
 const dashboards = client.v2.workspaces.dashboards;
