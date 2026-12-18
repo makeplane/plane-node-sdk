@@ -1,7 +1,7 @@
 import nock from "nock";
 import { Configuration } from "../../../src/Configuration";
 import { WorkItemTypes } from "../../../src/api/v2/WorkItemTypes";
-import { WorkItemTypeProperties } from "../../../src/api/v2/WorkItemTypes/Properties";
+import { PROPERTY_LINK_MAX_IDS, WorkItemTypeProperties } from "../../../src/api/v2/WorkItemTypes/Properties";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
 
 const BASE = "https://api.example.com";
@@ -117,14 +117,21 @@ describe("WorkItemTypes.properties (v2, project-scoped)", () => {
 
   it("links then unlinks a property", async () => {
     const scope = nock(BASE)
-      .post(projectCollection, { properties: ["p1", "p2"] })
-      .reply(200, { properties: ["p1", "p2"] });
+      .post(projectCollection, { add: ["p1", "p2"] })
+      .reply(200, { added: ["p2"], removed: [] });
     const linked = await make().link(SLUG, PROJECT, TYPE, ["p1", "p2"]);
     expect(scope.isDone()).toBe(true);
-    expect(linked.properties).toEqual(["p1", "p2"]);
+    // The server reports only what it newly linked; p1 was already there.
+    expect(linked).toEqual(["p2"]);
 
     nock(BASE).delete(`${projectCollection}p1/`).reply(204);
     await expect(make().unlink(SLUG, PROJECT, TYPE, "p1")).resolves.toBeUndefined();
+  });
+
+  it(`rejects more than ${PROPERTY_LINK_MAX_IDS} ids before making any request`, async () => {
+    const tooMany = Array.from({ length: PROPERTY_LINK_MAX_IDS + 1 }, (_, i) => `p${i}`);
+    // No interceptor is registered: a request that went out would fail as a PlaneNetworkError, not a RangeError.
+    await expect(make().link(SLUG, PROJECT, TYPE, tooMany)).rejects.toThrow(RangeError);
   });
 });
 
@@ -147,8 +154,8 @@ describe("navigable work item type rows (v2)", () => {
     const collection = `/api/v2/workspaces/${SLUG}/projects/${PROJECT}/work-item-types/`;
     nock(BASE).get(`${collection}t1/`).reply(200, { id: "t1" });
     const scope = nock(BASE)
-      .post(`${collection}t1/properties/`, { properties: ["p1"] })
-      .reply(200, { properties: ["p1"] });
+      .post(`${collection}t1/properties/`, { add: ["p1"] })
+      .reply(200, { added: ["p1"], removed: [] });
 
     await (await makeTypes().retrieve(SLUG, PROJECT, "t1")).properties.link(["p1"]);
 

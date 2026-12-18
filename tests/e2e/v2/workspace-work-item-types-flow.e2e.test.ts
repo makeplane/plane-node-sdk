@@ -107,7 +107,7 @@ maybe("v2 workspace work item types flow (live)", () => {
       // 7. link both properties to the workspace type
       const result = await ws().workItemTypes.properties.link(slug(), typeId, [textProp.id, optionProp.id]);
       attached.push(textProp.id, optionProp.id);
-      expect(result.properties).toEqual(expect.arrayContaining([textProp.id, optionProp.id]));
+      expect(result).toEqual(expect.arrayContaining([textProp.id, optionProp.id]));
 
       // 8. import the workspace type into the project
       await proj().workItemTypes.import(slug(), project(), [typeId]);

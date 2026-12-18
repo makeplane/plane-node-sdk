@@ -1,5 +1,6 @@
 /**
- * Workspace-scoped; uses `useV2Project` only to exercise `projects.add/remove`/`workItems.add/remove`. No feature-flag gate needed.
+ * Workspace-scoped; uses `useV2Project` only to exercise `projects.add/remove`/`workItems.add/remove`. The bridges
+ * also need the workspace's own `is_initiative_enabled` toggle (plane-ee#12351), which `beforeAll` switches on.
  *
  * The initiative collection and the label *catalog* (`/initiatives/labels/`, slug only)
  * are flat; the three bridge sub-resources hang off the initiative id, so they come off
@@ -22,6 +23,8 @@ maybe("v2 initiatives (live)", () => {
 
   beforeAll(async () => {
     initiatives = suite.client.v2.workspaces.initiatives;
+    // Left on afterwards: restoring it would race a concurrent run still adding to its initiative.
+    await suite.client.v2.workspaces.features.update(slug(), { is_initiative_enabled: true });
     initiative = await initiatives.create(slug(), { name: uniqueName("e2e-initiative") });
   });
 

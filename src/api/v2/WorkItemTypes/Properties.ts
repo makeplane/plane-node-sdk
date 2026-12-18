@@ -1,8 +1,10 @@
-import { AttachedWorkItemTypeProperties } from "../../../models/v2/WorkItemType";
 import { Page } from "../../../models/v2/common";
 import { WorkItemProperty } from "../../../models/v2/WorkItemProperty";
 import { FIELDS, ORDER_BY } from "../generated/constants";
 import { AnyOperationId, V2Resource } from "../kernel/resource";
+
+/** The attach endpoint's own cap on one call's ids — lower than `BRIDGE_MAX_IDS`. */
+export const PROPERTY_LINK_MAX_IDS = 50;
 
 export type WorkItemTypePropertyField = (typeof FIELDS)["work_item_type_properties_list"][number];
 export type WorkItemTypePropertyOrderBy = (typeof ORDER_BY)["work_item_type_properties_list"][number];
@@ -118,13 +120,17 @@ export class WorkItemTypeProperties extends V2Resource<WorkItemProperty, never, 
     return this.doRetrieve(this._at(slug, project, type, property), params as Record<string, unknown>);
   }
 
-  /** Link already-defined properties to the type; no `fields`/`order_by`/`expand` to validate here. */
-  link(slug: string, project: string, type: string, propertyIds: string[]): Promise<AttachedWorkItemTypeProperties> {
-    return this.doCustomAction<AttachedWorkItemTypeProperties>("link", {
-      method: "POST",
-      pathParams: this._at(slug, project, type),
-      data: { properties: propertyIds },
-    });
+  /**
+   * Link already-defined properties to the type: 1..`PROPERTY_LINK_MAX_IDS` (50) ids per call. Resolves to the ids
+   * newly linked — one that was already linked is left out.
+   */
+  link(slug: string, project: string, type: string, propertyIds: string[]): Promise<string[]> {
+    return this.doBridgeAt(
+      this.urlFor("link", this._at(slug, project, type)),
+      "add",
+      propertyIds,
+      PROPERTY_LINK_MAX_IDS
+    );
   }
 
   /** Unlink one property from the type. Deletes that property's values on every work item of the type; the definition itself stays. */

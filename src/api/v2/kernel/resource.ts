@@ -384,16 +384,20 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
 
   /**
    * One side of a membership bridge: POST `{ [verb]: items }` to `url` and resolve to the ids the server reports
-   * under `added`/`removed` (empty when absent). 1..`BRIDGE_MAX_IDS` items, else a `RangeError` before any request.
+   * under `added`/`removed` (empty when absent). 1..`max` items (`BRIDGE_MAX_IDS` unless the endpoint caps lower),
+   * else a `RangeError` before any request.
    */
-  protected async doBridgeAt<TItem>(url: string, verb: "add" | "remove", items: readonly TItem[]): Promise<string[]> {
+  protected async doBridgeAt<TItem>(
+    url: string,
+    verb: "add" | "remove",
+    items: readonly TItem[],
+    max = BRIDGE_MAX_IDS
+  ): Promise<string[]> {
     if (!Array.isArray(items)) {
       throw new TypeError(`Expected an array of ids to ${verb} (received ${typeof items}).`);
     }
-    if (items.length === 0 || items.length > BRIDGE_MAX_IDS) {
-      throw new RangeError(
-        `Provide between 1 and ${BRIDGE_MAX_IDS} ids to ${verb} per call (received ${items.length}).`
-      );
+    if (items.length === 0 || items.length > max) {
+      throw new RangeError(`Provide between 1 and ${max} ids to ${verb} per call (received ${items.length}).`);
     }
     const body: BridgeRequest<TItem> = { [verb]: [...items] };
     const response = await this.transport.request<BridgeResponse | undefined>("POST", url, { data: body });

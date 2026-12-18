@@ -1,6 +1,7 @@
 import nock from "nock";
 import { Configuration } from "../../../src/Configuration";
 import { WorkspaceWorkItemTypes } from "../../../src/api/v2/WorkspaceWorkItemTypes";
+import { PROPERTY_LINK_MAX_IDS } from "../../../src/api/v2/WorkItemTypes/Properties";
 import { WorkspaceWorkItemTypeProperties } from "../../../src/api/v2/WorkspaceWorkItemTypes/Properties";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
 
@@ -80,13 +81,19 @@ describe("WorkspaceWorkItemTypes.properties (v2)", () => {
     expect((await make().retrieve(SLUG, TYPE, "p1")).display_name).toBe("Severity");
 
     const linkScope = nock(BASE)
-      .post(workspaceCollection, { properties: ["p1"] })
-      .reply(200, { properties: ["p1"] });
-    await make().link(SLUG, TYPE, ["p1"]);
+      .post(workspaceCollection, { add: ["p1"] })
+      .reply(200, { added: ["p1"], removed: [] });
+    expect(await make().link(SLUG, TYPE, ["p1"])).toEqual(["p1"]);
     expect(linkScope.isDone()).toBe(true);
 
     nock(BASE).delete(`${workspaceCollection}p1/`).reply(204);
     await expect(make().unlink(SLUG, TYPE, "p1")).resolves.toBeUndefined();
+  });
+
+  it(`rejects more than ${PROPERTY_LINK_MAX_IDS} ids before making any request`, async () => {
+    const tooMany = Array.from({ length: PROPERTY_LINK_MAX_IDS + 1 }, (_, i) => `p${i}`);
+    // No interceptor is registered: a request that went out would fail as a PlaneNetworkError, not a RangeError.
+    await expect(make().link(SLUG, TYPE, tooMany)).rejects.toThrow(RangeError);
   });
 });
 

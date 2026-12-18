@@ -1,8 +1,11 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemProperty } from "../../../models/v2/WorkItemProperty";
-import { AttachedWorkItemTypeProperties } from "../../../models/v2/WorkItemType";
 import { AnyOperationId, V2Resource } from "../kernel/resource";
-import { ListWorkItemTypePropertiesParams, WorkItemTypePropertyField } from "../WorkItemTypes/Properties";
+import {
+  ListWorkItemTypePropertiesParams,
+  PROPERTY_LINK_MAX_IDS,
+  WorkItemTypePropertyField,
+} from "../WorkItemTypes/Properties";
 
 /**
  * Properties linked to a workspace-scoped type — `link`/`unlink` plus reads; the
@@ -85,13 +88,12 @@ export class WorkspaceWorkItemTypeProperties extends V2Resource<WorkItemProperty
     return this.doRetrieve(this._at(slug, type, property), params as Record<string, unknown>);
   }
 
-  /** Link already-defined workspace properties to the workspace-scoped type. */
-  link(slug: string, type: string, propertyIds: string[]): Promise<AttachedWorkItemTypeProperties> {
-    return this.doCustomAction<AttachedWorkItemTypeProperties>("link", {
-      method: "POST",
-      pathParams: this._at(slug, type),
-      data: { properties: propertyIds },
-    });
+  /**
+   * Link already-defined workspace properties to the workspace-scoped type: 1..`PROPERTY_LINK_MAX_IDS` (50) ids per
+   * call. Resolves to the ids newly linked — one that was already linked is left out.
+   */
+  link(slug: string, type: string, propertyIds: string[]): Promise<string[]> {
+    return this.doBridgeAt(this.urlFor("link", this._at(slug, type)), "add", propertyIds, PROPERTY_LINK_MAX_IDS);
   }
 
   /** Unlink one property from the workspace-scoped type. Deletes that property's values on every work item of the type; the definition itself stays. */
