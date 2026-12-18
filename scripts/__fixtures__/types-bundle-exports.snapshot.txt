@@ -137,6 +137,7 @@ root	CreateModule	CreateModule	5a93c1c805962604
 root	CreateModuleRequest	CreateModuleRequest	a417ce10672849a7
 root	CreateOptionWorkItemProperty	CreateOptionWorkItemProperty	24169d671e4ad02a
 root	CreatePage	CreatePage$1	191f7119ba205a48
+root	CreatePageLabel	CreatePageLabel	a81c24b6b43e3166
 root	CreatePageTemplate	CreatePageTemplate	8a3b9ef75dc39339
 root	CreateProject	CreateProject$1	93b2fad9fb23eb73
 root	CreateProjectMember	CreateProjectMember	cc74eb3e229f28dc
@@ -299,6 +300,7 @@ root	LinkIssuesToCustomerResponse	LinkIssuesToCustomerResponse	38629d299193dffe
 root	Links	Links$2	d2e65c95ee6eac69
 root	ListAgentRunActivitiesParams	ListAgentRunActivitiesParams	8a7dd631970c42ff
 root	ListAgentRunsParams	ListAgentRunsParams	af7bb6b99e30637d
+root	ListAttachedPageLabelsParams	ListAttachedPageLabelsParams	9371e8f8625e53a9
 root	ListAttachmentsParams	ListAttachmentsParams	97f2be8c1a10aa2d
 root	ListAuditLogsParams	ListAuditLogsParams	11eb2380b0593ca2
 root	ListCollectionMembersParams	ListCollectionMembersParams	1e7688adef363b6a
@@ -329,6 +331,7 @@ root	ListMilestonesParams	ListMilestonesParams	abe0410fa6dd5fbc
 root	ListModulesLiteParams	ListModulesLiteParams	8b9bee78a786c225
 root	ListModulesParams	ListModulesParams	329e0c6d124cc77b
 root	ListModulesParamsRequest	ListModulesParamsRequest	9e1d663fd3174e0d
+root	ListPageLabelsParams	ListPageLabelsParams	9356590ad94b23fa
 root	ListPermissionSchemesParams	ListPermissionSchemesParams	e74fdfa075b49323
 root	ListProjectAutomationActivitiesParams	ListProjectAutomationActivitiesParams	9ab988f4cab4b2dc
 root	ListProjectAutomationEdgesParams	ListProjectAutomationEdgesParams	e703b57ea54e584a
@@ -410,6 +413,8 @@ root	LoadedRelease	LoadedRelease	21a303ceba674502
 root	LoadedReleaseRow	LoadedReleaseRow	8d40f02657b64185
 root	LoadedWebhook	LoadedWebhook	5daf3d4da143eb0d
 root	LoadedWebhookRow	LoadedWebhookRow	44ef1727aa3c1c5f
+root	LoadedWikiPage	LoadedWikiPage	1c67eaf7b50357eb
+root	LoadedWikiPageRow	LoadedWikiPageRow	aafe846fcd3be714
 root	LoadedWorkflow	LoadedWorkflow	46b33cec0c119c5e
 root	LoadedWorkflowRow	LoadedWorkflowRow	70418ec7ec4a32cc
 root	LoadedWorkItem	LoadedWorkItem	46690e6ed58a76ff
@@ -459,6 +464,9 @@ root	Owned	Owned	456b60e9253eca90
 root	OwnedBinding	OwnedBinding	a61653d66e1ce2f8
 root	Page	Page$2	9b5ee3ba6a3dd55c
 root	PageAccess	PageAccess	c29bd17f6f76b771
+root	PageLabel	PageLabel	87119f919e19e2a6
+root	PageLabelField	PageLabelField	0be107061c8f3d04
+root	PageLabelOrderBy	PageLabelOrderBy	33a044dc094be722
 root	Pages	Pages$1	face42f8ba3d9a6b
 root	PageTemplate	PageTemplate	14210776c729ed6c
 root	PageTypeFilter	PageTypeFilter	5052d179f8b2b6e3
@@ -644,6 +652,7 @@ root	UpdateMilestoneRequest	UpdateMilestoneRequest	f8477d6638c3d8fa
 root	UpdateModule	UpdateModule	46f5948435452482
 root	UpdateModuleRequest	UpdateModuleRequest	732071ee96c0d820
 root	UpdatePage	UpdatePage$1	d0d0dc396e2c19bd
+root	UpdatePageLabel	UpdatePageLabel	9529a76d7eeb4f1e
 root	UpdatePageTemplate	UpdatePageTemplate	259408ee90aa4f03
 root	UpdateProject	UpdateProject$1	c54d10d584eeeb69
 root	UpdateProjectFeature	UpdateProjectFeature	9b0f329f380ff2bf
@@ -867,6 +876,8 @@ root	WidgetType	WidgetType	d28766e7ef8889ec
 root	WidgetYAxisMetric	WidgetYAxisMetric	5838f1f9900b8726
 root	WikiPageExpand	WikiPageExpand	b41bd04e55582fc9
 root	WikiPageField	WikiPageField	bd8a2930ea927502
+root	WikiPageIds	WikiPageIds	c8f12f66bdc8fceb
+root	WikiPageNavigation	WikiPageNavigation	e0642c6f2c927771
 root	WikiPageOrderBy	WikiPageOrderBy	3a466d4c1bcc4994
 root	WikiPageShapeParams	WikiPageShapeParams	1e7e3e062b6393ee
 root	Workflow	Workflow$1	258dbb8188bcec47
@@ -1172,7 +1183,7 @@ v2	EstimatePointShapeParams	EstimatePointShapeParams	96705610b691e978
 v2	Estimates	Estimates	63e06c142c0d270e
 v2	EstimateShapeParams	EstimateShapeParams	811689714b8de6c5
 v2	EXPAND	EXPAND	847e442276ceb3f6
-v2	FIELDS	FIELDS	ca548cc6f98715f4
+v2	FIELDS	FIELDS	6878cd19aafec9d0
 v2	GroupSync	GroupSync	c0121fc6a056a668
 v2	GroupSyncConfigResource	GroupSyncConfigResource	18b8cb8f6179b66b
 v2	GroupSyncProjectMappingField	GroupSyncProjectMappingField	cf293d1a76286806
@@ -1207,6 +1218,7 @@ v2	LabelOrderBy	LabelOrderBy	78061de0aa62f19a
 v2	Labels	Labels	0993bd1343781c4d
 v2	ListAgentRunActivitiesParams	ListAgentRunActivitiesParams	8a7dd631970c42ff
 v2	ListAgentRunsParams	ListAgentRunsParams	af7bb6b99e30637d
+v2	ListAttachedPageLabelsParams	ListAttachedPageLabelsParams	9371e8f8625e53a9
 v2	ListAuditLogsParams	ListAuditLogsParams	11eb2380b0593ca2
 v2	ListCollectionMembersParams	ListCollectionMembersParams	1e7688adef363b6a
 v2	ListCollectionsParams	ListCollectionsParams	e1e6bfe04812e58f
@@ -1226,6 +1238,7 @@ v2	ListInvitationsParams	ListInvitationsParams	fcb36743411aade9
 v2	ListMembersParams	ListMembersParams	20412864146dec56
 v2	ListMilestonesParams	ListMilestonesParams	abe0410fa6dd5fbc
 v2	ListModulesParams	ListModulesParams	329e0c6d124cc77b
+v2	ListPageLabelsParams	ListPageLabelsParams	9356590ad94b23fa
 v2	ListPermissionSchemesParams	ListPermissionSchemesParams	e74fdfa075b49323
 v2	ListProjectAutomationActivitiesParams	ListProjectAutomationActivitiesParams	9ab988f4cab4b2dc
 v2	ListProjectAutomationEdgesParams	ListProjectAutomationEdgesParams	e703b57ea54e584a
@@ -1300,6 +1313,8 @@ v2	LoadedRelease	LoadedRelease	21a303ceba674502
 v2	LoadedReleaseRow	LoadedReleaseRow	8d40f02657b64185
 v2	LoadedWebhook	LoadedWebhook	5daf3d4da143eb0d
 v2	LoadedWebhookRow	LoadedWebhookRow	44ef1727aa3c1c5f
+v2	LoadedWikiPage	LoadedWikiPage	1c67eaf7b50357eb
+v2	LoadedWikiPageRow	LoadedWikiPageRow	aafe846fcd3be714
 v2	LoadedWorkflow	LoadedWorkflow	46b33cec0c119c5e
 v2	LoadedWorkflowRow	LoadedWorkflowRow	70418ec7ec4a32cc
 v2	LoadedWorkItem	LoadedWorkItem	46690e6ed58a76ff
@@ -1336,12 +1351,15 @@ v2	Modules	Modules	aee10c3a49ca6450
 v2	ModuleWorkItems	ModuleWorkItems	feea697c3da3cf2d
 v2	NavigationFactories	NavigationFactories	5d7432b20941852e
 v2	OPENAPI_VERSION	OPENAPI_VERSION	1a18ca7e9c72b223
-v2	ORDER_BY	ORDER_BY	0fc7477b84c17bf0
+v2	ORDER_BY	ORDER_BY	fca2778c04662b46
 v2	owned	owned	cadd2d5773a9efd5
 v2	Owned	Owned	456b60e9253eca90
 v2	OWNED	OWNED	cc458929fbdd7953
 v2	ownedBinding	ownedBinding	f04d7b606353cab7
 v2	OwnedBinding	OwnedBinding	a61653d66e1ce2f8
+v2	PageLabelField	PageLabelField	0be107061c8f3d04
+v2	PageLabelOrderBy	PageLabelOrderBy	33a044dc094be722
+v2	PageLabels	PageLabels	058253ab7a05e598
 v2	PermissionSchemeField	PermissionSchemeField	faeff22d67396fa5
 v2	PermissionSchemeFieldsParams	PermissionSchemeFieldsParams	e0853b2c82507c82
 v2	PermissionSchemeOrderBy	PermissionSchemeOrderBy	3e26629a8e0ccce0
@@ -1448,10 +1466,13 @@ v2	WidgetOrderBy	WidgetOrderBy	84e9b98d55c55510
 v2	Widgets	Widgets	12b5d5e3b2a9ce1b
 v2	WidgetShapeParams	WidgetShapeParams	bde434605ccec0a2
 v2	Wiki	Wiki	ba7c9ac08246b4e6
+v2	WIKI_PAGE_ID_NAMES	WIKI_PAGE_ID_NAMES	1257aa438afb985d
 v2	WikiPageExpand	WikiPageExpand	b41bd04e55582fc9
 v2	WikiPageField	WikiPageField	bd8a2930ea927502
+v2	WikiPageIds	WikiPageIds	c8f12f66bdc8fceb
+v2	WikiPageNavigation	WikiPageNavigation	e0642c6f2c927771
 v2	WikiPageOrderBy	WikiPageOrderBy	3a466d4c1bcc4994
-v2	WikiPages	WikiPages	b6cec6b57e37e4ee
+v2	WikiPages	WikiPages	1313206c2d68606e
 v2	WikiPageShapeParams	WikiPageShapeParams	1e7e3e062b6393ee
 v2	WORK_ITEM_ID_NAMES	WORK_ITEM_ID_NAMES	dd8567d76f1d0919
 v2	WORK_ITEM_PROPERTY_ID_NAMES	WORK_ITEM_PROPERTY_ID_NAMES	f56671d4fd3beb04
@@ -1645,6 +1666,7 @@ v2models	CreateLabel	CreateLabel	406ce08dd73c9cfa
 v2models	CreateMilestone	CreateMilestone	c343a49181fdedc7
 v2models	CreateModule	CreateModule	5a93c1c805962604
 v2models	CreatePage	CreatePage	6bee3e8079aa1aca
+v2models	CreatePageLabel	CreatePageLabel	a81c24b6b43e3166
 v2models	CreateProject	CreateProject	8a133e5f6907c361
 v2models	CreateProjectMember	CreateProjectMember	cc74eb3e229f28dc
 v2models	CreateRelease	CreateRelease	e8f88902aef95ae2
@@ -1704,6 +1726,7 @@ v2models	ModuleStatus	ModuleStatus	979b917001040ec1
 v2models	OffsetPage	OffsetPage	3639ecb8335d995a
 v2models	Page	Page$1	20725d97c3eeef0b
 v2models	PageAccess	PageAccess	c29bd17f6f76b771
+v2models	PageLabel	PageLabel	87119f919e19e2a6
 v2models	PageTypeFilter	PageTypeFilter	5052d179f8b2b6e3
 v2models	PermissionScheme	PermissionScheme	9c0370380767af8f
 v2models	PermissionSchemeNamespace	PermissionSchemeNamespace	8c46326a7bc467f7
@@ -1755,6 +1778,7 @@ v2models	UpdateLabel	UpdateLabel	591b4c25ca9c0b30
 v2models	UpdateMilestone	UpdateMilestone	708a4ffb2af887e7
 v2models	UpdateModule	UpdateModule	46f5948435452482
 v2models	UpdatePage	UpdatePage	4a178c9c56e1811d
+v2models	UpdatePageLabel	UpdatePageLabel	9529a76d7eeb4f1e
 v2models	UpdateProject	UpdateProject	f460a40c9e894342
 v2models	UpdateProjectFeature	UpdateProjectFeature	9b0f329f380ff2bf
 v2models	UpdateProjectMember	UpdateProjectMember	bde5f9197f382551

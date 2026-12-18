@@ -86,14 +86,14 @@ export const PREFLAT_UNDER_ROOT_CEILING = 0;
  * Band members that hang off a sibling resource instead of directly off the band root,
  * keyed by resource entry, each with why.
  *
- * Both entries are the same thing: **one class holding two routes.** `ReleaseLabels` and
- * `InitiativeLabels` each own a workspace-level catalog (`/workspaces/{slug}/releases/
+ * Every entry is the same thing: **one class holding two routes.** `ReleaseLabels`,
+ * `InitiativeLabels` and `PageLabels` each own a workspace-level catalog (`/workspaces/{slug}/releases/
  * labels/`, which is why the path derivation calls them workspace-band members) *and* the
- * per-parent bridge that adds and removes labels on one release or initiative. The bridge
+ * per-parent bridge that adds and removes labels on one release, initiative or wiki page. The bridge
  * is what a fetched row binds, so the class lives with the noun it belongs to and is
  * reached flat as `v2.workspaces.releases.labels.list(slug)`.
  *
- * `loaded-navigation.test.ts` records the same two under `CATALOG_SIBLINGS` and asserts
+ * `loaded-navigation.test.ts` records the same three under `CATALOG_SIBLINGS` and asserts
  * the consequence from the other end: `Owned<…>` maps a method that does not open with
  * the bound tuple to `never`, so `release.labels.list()` does not type-check, and at
  * runtime `assertLeadingParameters` throws naming the method rather than building a URL
@@ -112,6 +112,9 @@ export const NESTED_BAND_MEMBERS: Readonly<Record<string, string>> = {
   "Initiatives/Labels#InitiativeLabels":
     "one class, two routes: the workspace initiative-label catalog and the per-initiative bridge, " +
     "attached at v2.workspaces.initiatives.labels for the same reason as ReleaseLabels.",
+  "PageLabels#PageLabels":
+    "one class, two routes: the workspace page-label catalog and the per-page labels, " +
+    "attached at v2.workspaces.wiki.pages.labels for the same reason as ReleaseLabels.",
 };
 
 /**
@@ -131,6 +134,7 @@ export const NESTED_BAND_MEMBERS: Readonly<Record<string, string>> = {
 export const NESTED_BAND_MEMBERS_ALLOWED: ReadonlySet<string> = new Set([
   "Releases/Labels#ReleaseLabels",
   "Initiatives/Labels#InitiativeLabels",
+  "PageLabels#PageLabels",
 ]);
 
 /**

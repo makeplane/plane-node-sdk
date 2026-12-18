@@ -81,7 +81,7 @@ placeholders from `{...scope, ...pathParams}`, explicit `pathParams` winning.
 Membership bridges (`{add}`/`{remove}` POSTs answering `{added}`/`{removed}`) are never
 `manage*` methods: they are `add(...pathIds, parentId, ids)` / `remove(...)` on a
 sub-resource named for the noun (`cycles.workItems`, `initiatives.projects`,
-`releases.labels`, `wiki.collections.members`), each built on
+`releases.labels`, `wiki.pages.labels`, `wiki.collections.members`), each built on
 `V2Resource.doBridge`/`doBridgeAt`, which sends one verb per call, enforces
 1..`BRIDGE_MAX_IDS` (100) ids client-side and resolves to the plain id array. That is a
 different cap from `BULK_MAX_ITEMS` (50), which `checkCap` applies to `bulkCreate`/
@@ -111,7 +111,7 @@ in scope.
 **The sweeps.** The v2 rules are enforced by enumeration, not by review.
 `tests/unit/v2/tree-walk.ts` derives every resource class from the TypeScript AST under
 `src/api/v2/` (triangulated against the modules and the public barrel), and the rule
-sweeps run over all 95 of them:
+sweeps run over all 97 of them:
 
 | File                                                  | Refuses                                                                                                                                                                                           |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

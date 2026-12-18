@@ -28,6 +28,7 @@ export * from "./Label";
 export * from "./Member";
 export * from "./Milestone";
 export * from "./Module";
+export * from "./PageLabel";
 export * from "./Permission";
 export * from "./PermissionScheme";
 export * from "./Project";

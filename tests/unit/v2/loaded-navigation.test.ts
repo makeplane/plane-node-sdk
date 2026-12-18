@@ -111,6 +111,10 @@ export const CATALOG_SIBLINGS: Readonly<Record<string, string>> = {
     "`InitiativeLabels` has the identical two-route shape as `Releases.labels` — a " +
     "workspace-level catalog at `/initiatives/labels/` plus a per-initiative bridge at " +
     "`/initiatives/{initiative_id}/labels/` — and the same split applies",
+  "WikiPages#WikiPages.labels":
+    "`PageLabels` has the same two-route shape for wiki pages — a workspace-level catalog " +
+    "at `/pages/labels/` plus per-page `listAttached`/`add`/`remove` at " +
+    "`/pages/{page_id}/labels/` — and the same split applies",
 };
 
 const NAVIGABLE = navigableEntries();
