@@ -179,7 +179,9 @@ maybe("v2 work items (live)", () => {
 
   describe("archive/unarchive", () => {
     it("archives then unarchives, round-tripping archived_at", async () => {
-      const created = await proj().workItems.create({ name: uniqueName("wi-archive") });
+      // Only a completed or cancelled work item can be archived.
+      const [done] = (await proj().states.list({ group: "completed", per_page: 1 })).data;
+      const created = await proj().workItems.create({ name: uniqueName("wi-archive"), state_id: done.id });
       try {
         const archived = await proj().workItems.archive(created.id);
         expect(archived.archived_at).toBeTruthy();

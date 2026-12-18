@@ -1,5 +1,4 @@
 import {
-  AttachedWorkItemTypeProperties,
   WorkItemType,
   UpdateWorkItemType,
   WorkItemTypeSchema,
@@ -273,10 +272,9 @@ export class WorkItemTypes extends LoadsNavigableRows<
   }
 }
 
-export { WorkItemTypeProperties } from "./Properties";
+export { PROPERTY_LINK_MAX_IDS, WorkItemTypeProperties } from "./Properties";
 export type {
   ListWorkItemTypePropertiesParams,
   WorkItemTypePropertyField,
   WorkItemTypePropertyOrderBy,
 } from "./Properties";
-export type { AttachedWorkItemTypeProperties };

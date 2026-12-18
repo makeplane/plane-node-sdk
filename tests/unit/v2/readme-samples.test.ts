@@ -322,10 +322,12 @@ function documentedV2Names(): { document: string; name: string }[] {
 const CAPS: Record<string, number> = {
   BULK_MAX_ITEMS: v2Namespace.BULK_MAX_ITEMS,
   BRIDGE_MAX_IDS: v2Namespace.BRIDGE_MAX_IDS,
+  PROPERTY_LINK_MAX_IDS: v2Namespace.PROPERTY_LINK_MAX_IDS,
 };
+const CAP_NAMES = Object.keys(CAPS).join("|");
 
 /** `` `BRIDGE_MAX_IDS` (100) `` — a constant that states its own value. */
-const CAP_BINDING = /`(?:v2\.)?(BULK_MAX_ITEMS|BRIDGE_MAX_IDS)`\s*\((\d+)\)/g;
+const CAP_BINDING = new RegExp(`\`(?:v2\\.)?(${CAP_NAMES})\`\\s*\\((\\d+)\\)`, "g");
 
 /** The shapes a cap is stated in as a bare number: "1..100", "50 items per call", … */
 const CAP_STATEMENT =
@@ -356,7 +358,7 @@ function capsIn(document: string): CapClaim[] {
     claims.push({ document, constant: match[1], stated: Number(match[2]), quote: match[0] });
   }
 
-  const mentions = [...text.matchAll(/\b(BULK_MAX_ITEMS|BRIDGE_MAX_IDS)\b/g)].map((match) => ({
+  const mentions = [...text.matchAll(new RegExp(`\\b(${CAP_NAMES})\\b`, "g"))].map((match) => ({
     index: match.index!,
     constant: match[1],
   }));
@@ -553,7 +555,7 @@ describe("what the docs claim about this repository", () => {
         if (claim.constant === undefined) {
           unattributed.push(
             `${document} states a batch cap of ${claim.stated} in "${claim.quote}" without naming which cap ` +
-              `it is — a bare number cannot be checked against BULK_MAX_ITEMS or BRIDGE_MAX_IDS`
+              `it is — a bare number cannot be checked against ${Object.keys(CAPS).join(" or ")}`
           );
           continue;
         }

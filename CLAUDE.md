@@ -87,7 +87,8 @@ sub-resource named for the noun (`cycles.workItems`, `initiatives.projects`,
 different cap from `BULK_MAX_ITEMS` (50), which `checkCap` applies to `bulkCreate`/
 `bulkUpdate`/`bulkDelete`: the golden sets `maxItems: 100` on the 24 bridge schemas and
 `maxItems: 50` on the 21 bulk ones. A bridge verb copies the web app CTA —
-properties on a work item type are `link`/`unlink`.
+properties on a work item type are `link`/`unlink`, and that `link` is capped lower, at
+`PROPERTY_LINK_MAX_IDS` (50), the `maxItems` on its own `add`/`remove` schema.
 
 **`fields` narrows the return type.** Any method that accepts `fields` declares a
 narrowing overload returning `Pick<Row, F | "id">` (or `LoadedXRow<Pick<Row, F | "id">>`,

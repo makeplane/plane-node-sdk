@@ -1,5 +1,6 @@
 /**
- * EE-gated (`FeatureFlag.WORKFLOWS`) on top of `is_workflow_enabled`; `is_default` is read-only end to end and never seeded on a fresh project.
+ * EE-gated (`FeatureFlag.WORKFLOWS`) on top of `is_workflow_enabled`; `is_default` is read-only end to end, and enabling
+ * workflows seeds exactly one default on a project whose workspace does not own its states (plane-ee#12351).
  *
  * Workflows themselves come off the fetched project row; their states and transitions
  * come off each fetched workflow row, since both carry the workflow's own id in the URL.
@@ -34,12 +35,11 @@ maybe("v2 workflows (live)", () => {
     stateId = state.id;
   });
 
-  capability.it("has no pre-seeded default workflow on a freshly enabled project", async () => {
-    // See this file's own top-of-file note: `is_default` is server-only and
-    // nothing seeds one automatically — this locks in that (currently accurate)
-    // absence rather than assuming a default exists.
+  capability.it("seeds exactly one default workflow when workflows are enabled", async () => {
+    // See this file's own top-of-file note: `is_default` is server-only, and the
+    // server creates the default itself when `is_workflow_enabled` is first set.
     const page = await workflows.list();
-    expect(page.data.some((w) => w.is_default)).toBe(false);
+    expect(page.data.filter((w) => w.is_default)).toHaveLength(1);
   });
 
   capability.it("creates a workflow, attaches a state, creates a transition, then tears down", async () => {

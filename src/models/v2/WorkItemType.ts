@@ -35,8 +35,3 @@ export interface WorkItemTypeSchema {
   fields: unknown;
   custom_fields: unknown;
 }
-
-/** Response of `properties.attach`/`attachWorkspace` — the full set of property ids now attached to the type. */
-export interface AttachedWorkItemTypeProperties {
-  properties: string[];
-}
