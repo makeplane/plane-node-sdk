@@ -184,6 +184,7 @@ export { BRIDGE_MAX_IDS } from "./kernel/resource";
 // Every other v2 resource, reachable through the `workspaces` root and wired onto the
 // `Workspaces`/`Projects`/`Wiki` nodes above.
 export * from "./AgentRuns";
+export * from "./Agents";
 export * from "./Artifacts";
 // `Assets` is the *workspace* asset resource (`/workspaces/{slug}/assets/`); the
 // user-scoped twin is `UserAssets`. Exported qualified, matching Python, so the bare name

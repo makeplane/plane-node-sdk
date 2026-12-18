@@ -14,6 +14,13 @@ root	AddWorkspaceWorkflowStates	AddWorkspaceWorkflowStates	4c7a22617d883714
 root	AdvancedSearchFilter	AdvancedSearchFilter	8befbf2f8fd1c5fc
 root	AdvancedSearchResult	AdvancedSearchResult	94487f1d1a862d9c
 root	AdvancedSearchWorkItem	AdvancedSearchWorkItem	fd91e271273497ce
+root	Agent	Agent	8c102f7adb2a4717
+root	AgentCredentialUsage	AgentCredentialUsage	dd83734cc62b81ae
+root	AgentField	AgentField	2afe820c766d808e
+root	AgentFieldsParams	AgentFieldsParams	c497c91c9ea042da
+root	AgentOrderBy	AgentOrderBy	e91ff845c92edd6e
+root	AgentResource	AgentResource	4d7657426f749766
+root	AgentResourceInput	AgentResourceInput	ebcc68a0c60cb9e8
 root	AgentRun	AgentRun$1	7bf73bc67053a3d1
 root	AgentRunActivities	Activities$2	af7194b44a9f0c7c
 root	AgentRunActivity	AgentRunActivity$1	e9238cfeba5e0113
@@ -37,6 +44,8 @@ root	AgentRunShapeParams	AgentRunShapeParams	33bd7294c6b6178a
 root	AgentRunStatus	AgentRunStatus$1	98179ff1cc0ae67c
 root	AgentRunType	AgentRunType$1	8cbde6fab8908083
 root	AgentRunUpdateStatus	AgentRunUpdateStatus	5d77f60c0eba2f6c
+root	AgentTrigger	AgentTrigger	fdbdd8669708dcbe
+root	AgentTriggerInput	AgentTriggerInput	a1df3a66bd688643
 root	AnyFunction	AnyFunction	5f6699b942a555df
 root	AnyOperationId	AnyOperationId	102a7f4c32c7d620
 root	Artifact	Artifact	8f4f4ab71cb8c53d
@@ -97,6 +106,7 @@ root	CollectionPagesResource	Pages$2	db32805900a83eb9
 root	Collections	Collections$1	7f4d552d43ffae22
 root	Configuration	Configuration	3699a98cbead400c
 root	CopyDashboard	CopyDashboard	84504ff55ac98c03
+root	CreateAgent	CreateAgent	048935753b447383
 root	CreateAgentRun	CreateAgentRun	49270bfe78fc6d3d
 root	CreateAgentRunActivity	CreateAgentRunActivity	f554afb4da6d2d84
 root	CreateAgentRunActivityRequest	CreateAgentRunActivityRequest	cdb9d99e43295091
@@ -299,6 +309,7 @@ root	LinkIssuesToCustomerResponse	LinkIssuesToCustomerResponse	38629d299193dffe
 root	Links	Links$2	d2e65c95ee6eac69
 root	ListAgentRunActivitiesParams	ListAgentRunActivitiesParams	8a7dd631970c42ff
 root	ListAgentRunsParams	ListAgentRunsParams	af7bb6b99e30637d
+root	ListAgentsParams	ListAgentsParams	cb123668bd77e225
 root	ListAttachmentsParams	ListAttachmentsParams	97f2be8c1a10aa2d
 root	ListAuditLogsParams	ListAuditLogsParams	11eb2380b0593ca2
 root	ListCollectionMembersParams	ListCollectionMembersParams	1e7688adef363b6a
@@ -608,6 +619,7 @@ root	TransferCycleWorkItemRequest	TransferCycleWorkItemRequest	25e69cc1b8fed867
 root	TypeGovernance	TypeGovernance	7be13b50fed6b8d5
 root	TypeGovernanceMode	TypeGovernanceMode	ac8294550a15f1b5
 root	TypeGovernancePreviewRequest	TypeGovernancePreviewRequest	6aeaac4c32788449
+root	UpdateAgent	UpdateAgent	7f266263c4b316a9
 root	UpdateAgentRun	UpdateAgentRun	36be49ad465cedca
 root	UpdateArtifactUpdate	UpdateArtifactUpdate	08a79442bfe70e67
 root	UpdateAutomation	UpdateAutomation	3952af2d12b710c8
@@ -1053,7 +1065,7 @@ root	WorkspaceInviteFieldsParams	WorkspaceInviteFieldsParams	0ef3341d4a9644d9
 root	WorkspaceInviteOrderBy	WorkspaceInviteOrderBy	d1901ca37563d14d
 root	WorkspaceMember	WorkspaceMember$1	b61f7162ec8d5356
 root	WorkspaceMemberRemoveRequest	WorkspaceMemberRemoveRequest	4aa6efab146d5e24
-root	WorkspaceNavigation	WorkspaceNavigation	d6dccef2363d95d6
+root	WorkspaceNavigation	WorkspaceNavigation	b4cb9fafb155819c
 root	WorkspacePageTemplate	WorkspacePageTemplate	d209e4164ca13886
 root	WorkspacePageTemplates	Pages$3	2cc15181e9ebcbf7
 root	WorkspaceProjectLabel	WorkspaceProjectLabel	a429972341041c5e
@@ -1094,6 +1106,9 @@ root	WorkspaceWorkItemTypeProperties	Properties$1	b6f1cc8592d0b98a
 root	WorkspaceWorkItemTypePropertyLink	WorkspaceWorkItemTypePropertyLink	84e083962677ce8e
 root	WorkspaceWorkItemTypes	WorkspaceWorkItemTypes$1	67c98e1797a2cb5e
 v2	AGENT_RUN_ID_NAMES	AGENT_RUN_ID_NAMES	28b7369f88ce8467
+v2	AgentField	AgentField	2afe820c766d808e
+v2	AgentFieldsParams	AgentFieldsParams	c497c91c9ea042da
+v2	AgentOrderBy	AgentOrderBy	e91ff845c92edd6e
 v2	AgentRunActivities	AgentRunActivities	ac5b72479368bb00
 v2	AgentRunActivityExpand	AgentRunActivityExpand	4f57d3bdb853353a
 v2	AgentRunActivityField	AgentRunActivityField	21f32e9469a0861e
@@ -1107,6 +1122,7 @@ v2	AgentRunNavigation	AgentRunNavigation	60837088b4ea8e58
 v2	AgentRunOrderBy	AgentRunOrderBy	2d92c81e779c0201
 v2	AgentRuns	AgentRuns	281c9c3f4a5ad448
 v2	AgentRunShapeParams	AgentRunShapeParams	33bd7294c6b6178a
+v2	Agents	Agents	4468bb0867f339d1
 v2	Artifacts	Artifacts	3c54a7d09c9b3a2e
 v2	AuditLogField	AuditLogField	de42bf6a11cdc85b
 v2	AuditLogFieldsParams	AuditLogFieldsParams	fccf405661fb348a
@@ -1172,7 +1188,7 @@ v2	EstimatePointShapeParams	EstimatePointShapeParams	96705610b691e978
 v2	Estimates	Estimates	63e06c142c0d270e
 v2	EstimateShapeParams	EstimateShapeParams	811689714b8de6c5
 v2	EXPAND	EXPAND	847e442276ceb3f6
-v2	FIELDS	FIELDS	ca548cc6f98715f4
+v2	FIELDS	FIELDS	be88ec71e6749b65
 v2	GroupSync	GroupSync	c0121fc6a056a668
 v2	GroupSyncConfigResource	GroupSyncConfigResource	18b8cb8f6179b66b
 v2	GroupSyncProjectMappingField	GroupSyncProjectMappingField	cf293d1a76286806
@@ -1207,6 +1223,7 @@ v2	LabelOrderBy	LabelOrderBy	78061de0aa62f19a
 v2	Labels	Labels	0993bd1343781c4d
 v2	ListAgentRunActivitiesParams	ListAgentRunActivitiesParams	8a7dd631970c42ff
 v2	ListAgentRunsParams	ListAgentRunsParams	af7bb6b99e30637d
+v2	ListAgentsParams	ListAgentsParams	cb123668bd77e225
 v2	ListAuditLogsParams	ListAuditLogsParams	11eb2380b0593ca2
 v2	ListCollectionMembersParams	ListCollectionMembersParams	1e7688adef363b6a
 v2	ListCollectionsParams	ListCollectionsParams	e1e6bfe04812e58f
@@ -1336,7 +1353,7 @@ v2	Modules	Modules	aee10c3a49ca6450
 v2	ModuleWorkItems	ModuleWorkItems	feea697c3da3cf2d
 v2	NavigationFactories	NavigationFactories	5d7432b20941852e
 v2	OPENAPI_VERSION	OPENAPI_VERSION	1a18ca7e9c72b223
-v2	ORDER_BY	ORDER_BY	0fc7477b84c17bf0
+v2	ORDER_BY	ORDER_BY	74eca3dd05b3e0f8
 v2	owned	owned	cadd2d5773a9efd5
 v2	Owned	Owned	456b60e9253eca90
 v2	OWNED	OWNED	cc458929fbdd7953
@@ -1559,9 +1576,9 @@ v2	WorkspaceInviteField	WorkspaceInviteField	3a2b66d4197c572d
 v2	WorkspaceInviteFieldsParams	WorkspaceInviteFieldsParams	0ef3341d4a9644d9
 v2	WorkspaceInviteOrderBy	WorkspaceInviteOrderBy	d1901ca37563d14d
 v2	WorkspaceMembers	WorkspaceMembers	3dab29a017ac1404
-v2	WorkspaceNavigation	WorkspaceNavigation	d6dccef2363d95d6
+v2	WorkspaceNavigation	WorkspaceNavigation	b4cb9fafb155819c
 v2	WorkspacePermissions	WorkspacePermissions	8d6c4bdddf0d9504
-v2	Workspaces	Workspaces	421adb5002709129
+v2	Workspaces	Workspaces	bfe8d08ac3dcfd42
 v2	WorkspaceViewOrderBy	WorkspaceViewOrderBy	ea48a52e1e6e629d
 v2	WorkspaceViews	WorkspaceViews	7550deaba489d4d7
 v2	WorkspaceWorkItemProperties	WorkspaceWorkItemProperties	2794124f1bb68b06
@@ -1581,6 +1598,10 @@ v2	WorkspaceWorkItemTypeIds	WorkspaceWorkItemTypeIds	3dc8ddaa2f4b2030
 v2	WorkspaceWorkItemTypeNavigation	WorkspaceWorkItemTypeNavigation	a8daaff83f39f30a
 v2	WorkspaceWorkItemTypeProperties	WorkspaceWorkItemTypeProperties	e55d20ccd3166dbf
 v2	WorkspaceWorkItemTypes	WorkspaceWorkItemTypes	4a1f90a3ba81c41f
+v2models	Agent	Agent	8c102f7adb2a4717
+v2models	AgentCredentialUsage	AgentCredentialUsage	dd83734cc62b81ae
+v2models	AgentResource	AgentResource	4d7657426f749766
+v2models	AgentResourceInput	AgentResourceInput	ebcc68a0c60cb9e8
 v2models	AgentRun	AgentRun	c9a526b58cb148c2
 v2models	AgentRunActivity	AgentRunActivity	837927193967f3e3
 v2models	AgentRunActivityActionContent	AgentRunActivityActionContent	1693d434fab3145e
@@ -1591,6 +1612,8 @@ v2models	AgentRunActivityType	AgentRunActivityType	8b87f889b0b84386
 v2models	AgentRunStatus	AgentRunStatus	7b506810f8283b67
 v2models	AgentRunType	AgentRunType	42e1a21814c798e8
 v2models	AgentRunUpdateStatus	AgentRunUpdateStatus	5d77f60c0eba2f6c
+v2models	AgentTrigger	AgentTrigger	fdbdd8669708dcbe
+v2models	AgentTriggerInput	AgentTriggerInput	a1df3a66bd688643
 v2models	Artifact	Artifact	8f4f4ab71cb8c53d
 v2models	ArtifactDataMode	ArtifactDataMode	29c277b65f52892b
 v2models	ArtifactDetail	ArtifactDetail	87aff13ed4468ffb
@@ -1621,6 +1644,7 @@ v2models	CollectionMemberAddItem	CollectionMemberAddItem	95e143cfa1f45db6
 v2models	CollectionMemberSource	CollectionMemberSource	277b9eb3f44a2f5b
 v2models	CollectionPageSearch	CollectionPageSearch	8b51dfba5d6fd2b3
 v2models	CopyDashboard	CopyDashboard	84504ff55ac98c03
+v2models	CreateAgent	CreateAgent	048935753b447383
 v2models	CreateAgentRun	CreateAgentRun	49270bfe78fc6d3d
 v2models	CreateAgentRunActivity	CreateAgentRunActivity	f554afb4da6d2d84
 v2models	CreateArtifact	CreateArtifact	a1a0c90fb34f4ef3
@@ -1733,6 +1757,7 @@ v2models	StateGroup	StateGroup	727c5fd9e0bc44fc
 v2models	Sticky	Sticky	44d29dcba60165af
 v2models	StoredWidgetChartType	StoredWidgetChartType	1feec4b36ffde2b5
 v2models	Teamspace	Teamspace	bf5b6bfb03068eb1
+v2models	UpdateAgent	UpdateAgent	7f266263c4b316a9
 v2models	UpdateAgentRun	UpdateAgentRun	36be49ad465cedca
 v2models	UpdateArtifactUpdate	UpdateArtifactUpdate	08a79442bfe70e67
 v2models	UpdateAutomation	UpdateAutomation	3952af2d12b710c8
