@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
     # Runs inside plane-node-sdk/ with plane-ee as a sibling dir: the generator records
     # its golden path in the output header, so the relative spelling must match the
-    # committed one (`../plane-ee/apps/api/plane/api_v2/core/schema/openapi`).
+    # committed one (`../plane-ee/apps/api/plane/api/v2/core/schema/openapi`).
     defaults:
       run:
         working-directory: plane-node-sdk
@@ -103,11 +103,11 @@ jobs:
           repository: makeplane/plane-ee
           ref: preview
           token: ${{ secrets.PLANE_EE_CHECKOUT_TOKEN }}
-          sparse-checkout: apps/api/plane/api_v2/core/schema/openapi
+          sparse-checkout: apps/api/plane/api/v2/core/schema/openapi
           sparse-checkout-cone-mode: false
           path: plane-ee
 
       - name: Check generated v2 constants against the api_v2 golden
         run: |
-          pnpm codegen:v2 ../plane-ee/apps/api/plane/api_v2/core/schema/openapi
+          pnpm codegen:v2 ../plane-ee/apps/api/plane/api/v2/core/schema/openapi
           git diff --exit-code src/api/v2/generated/constants.ts
