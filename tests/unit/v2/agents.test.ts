@@ -1,6 +1,7 @@
 import nock from "nock";
 import { Configuration } from "../../../src/Configuration";
 import { Agents } from "../../../src/api/v2/Agents";
+import { CreateAgent } from "../../../src/models/v2/Agent";
 import { PlaneApiError } from "../../../src/errors/PlaneApiError";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
 
@@ -36,7 +37,7 @@ describe("Agents (v2)", () => {
       name: "Triage helper",
       triggers: [{ type: "workitem_created" }],
       resources: [{ name: "All projects", resource_type: "plane_project", config: { access: ["read"] } }],
-    };
+    } satisfies CreateAgent;
     const scope = nock(BASE).post("/api/v2/workspaces/acme/agents/", body).reply(201, AGENT);
 
     const created = await makeResource().create(SLUG, body);

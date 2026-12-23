@@ -1,6 +1,24 @@
 /** Whose connector sign-in the agent uses: its creator's, or the person it is acting for. */
 export type AgentCredentialUsage = "agent_creator" | "agent_user";
 
+export type AgentTriggerType =
+  | "mention"
+  | "assignment"
+  | "schedule"
+  | "workitem_created"
+  | "workitem_updated"
+  | "workitem_state_changed"
+  | "workitem_assignee_changed"
+  | "workitem_comment_added"
+  | "slack_message_posted"
+  | "slack_reaction_added"
+  | "github_pr_opened"
+  | "github_pr_merged"
+  | "github_issue_opened"
+  | "github_label_added";
+
+export type AgentResourceType = "web_search" | "mcp_application" | "plane_project";
+
 /** Something that starts the agent. `config` is shaped by `type`. */
 export interface AgentTrigger {
   id: string;
@@ -15,7 +33,7 @@ export interface AgentTrigger {
 
 /**
  * Something the agent is given: projects, web search or a connector, by `resource_type`.
- * A grant with no `resource_id` covers every resource of its type.
+ * A `plane_project` with no `resource_id` covers every project.
  */
 export interface AgentResource {
   id: string;
@@ -48,18 +66,10 @@ export interface Agent {
   instructions?: string | null;
   instructions_json?: unknown;
   instructions_html?: string | null;
-  model_provider?: string | null;
   model_id?: string | null;
-  temperature?: number | null;
-  max_iterations?: number | null;
-  timeout_seconds?: number | null;
   is_active?: boolean;
   template_id?: string | null;
-  max_concurrent_runs?: number | null;
-  max_token_usage?: number | null;
   max_credit_usage?: number | null;
-  token_used?: number | null;
-  test_run_status?: unknown;
   credential_id?: string | null;
   mcp_cred_usage_type?: AgentCredentialUsage | null;
   bot_user_id?: string | null;
@@ -74,15 +84,18 @@ export interface Agent {
 
 /** One trigger in a create or update body. Plane checks `config` against `type`. */
 export interface AgentTriggerInput {
-  type: string;
+  type: AgentTriggerType;
   config?: Record<string, unknown>;
   is_active?: boolean;
 }
 
-/** One resource grant in a create or update body. Leave out `resource_id` to grant every resource of the type. */
+/**
+ * One resource grant in a create or update body. A `plane_project` without a `resource_id` grants
+ * every project; an `mcp_application` needs the connector's id.
+ */
 export interface AgentResourceInput {
   name: string;
-  resource_type: string;
+  resource_type: AgentResourceType;
   slug?: string;
   resource_id?: string | null;
   is_enabled?: boolean;
@@ -90,29 +103,17 @@ export interface AgentResourceInput {
   config?: Record<string, unknown>;
 }
 
-/**
- * POST body. `template_id` starts the agent from a template and can't be changed later. A
- * `triggers` or `resources` list becomes the agent's rows of that kind.
- */
+/** POST body. A `triggers` or `resources` list becomes the agent's rows of that kind. */
 export interface CreateAgent {
   name: string;
   description?: string | null;
   skills?: unknown;
-  prompts?: unknown;
   avatar_props?: unknown;
-  instructions_json?: unknown;
   instructions_html?: string;
-  model_provider?: string | null;
   model_id?: string | null;
-  temperature?: number;
-  max_iterations?: number;
-  timeout_seconds?: number;
   is_active?: boolean;
-  max_concurrent_runs?: number;
-  max_token_usage?: number | null;
-  max_credit_usage?: number | null;
+  max_credit_usage?: number;
   mcp_cred_usage_type?: AgentCredentialUsage;
-  template_id?: string | null;
   triggers?: AgentTriggerInput[];
   resources?: AgentResourceInput[];
 }
@@ -125,4 +126,4 @@ export interface CreateAgent {
  * update is refused with a 409 `agent_changed` when someone changed the agent after that
  * read, instead of overwriting their change.
  */
-export type UpdateAgent = Partial<Omit<CreateAgent, "template_id">> & { expected_updated_at?: string };
+export type UpdateAgent = Partial<CreateAgent> & { expected_updated_at?: string };
