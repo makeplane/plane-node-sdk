@@ -108,7 +108,7 @@ root	CollectionPagesResource	Pages$2	db32805900a83eb9
 root	Collections	Collections$1	7f4d552d43ffae22
 root	Configuration	Configuration	3699a98cbead400c
 root	CopyDashboard	CopyDashboard	84504ff55ac98c03
-root	CreateAgent	CreateAgent	de8df1cea0a9a271
+root	CreateAgent	CreateAgent	021dcfde1f70a6ce
 root	CreateAgentRun	CreateAgentRun	49270bfe78fc6d3d
 root	CreateAgentRunActivity	CreateAgentRunActivity	f554afb4da6d2d84
 root	CreateAgentRunActivityRequest	CreateAgentRunActivityRequest	cdb9d99e43295091
@@ -1648,7 +1648,7 @@ v2models	CollectionMemberAddItem	CollectionMemberAddItem	95e143cfa1f45db6
 v2models	CollectionMemberSource	CollectionMemberSource	277b9eb3f44a2f5b
 v2models	CollectionPageSearch	CollectionPageSearch	8b51dfba5d6fd2b3
 v2models	CopyDashboard	CopyDashboard	84504ff55ac98c03
-v2models	CreateAgent	CreateAgent	de8df1cea0a9a271
+v2models	CreateAgent	CreateAgent	021dcfde1f70a6ce
 v2models	CreateAgentRun	CreateAgentRun	49270bfe78fc6d3d
 v2models	CreateAgentRunActivity	CreateAgentRunActivity	f554afb4da6d2d84
 v2models	CreateArtifact	CreateArtifact	a1a0c90fb34f4ef3

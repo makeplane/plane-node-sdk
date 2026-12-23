@@ -1,4 +1,8 @@
-/** Whose connector sign-in the agent uses: its creator's, or the person it is acting for. */
+/**
+ * Whose sign-in the agent's connectors use: its creator's, or that of the person whose action
+ * started the run. With `agent_user`, scheduled runs and runs started by a `workitem_*` trigger use
+ * the creator's.
+ */
 export type AgentCredentialUsage = "agent_creator" | "agent_user";
 
 export type AgentTriggerType =
@@ -91,7 +95,8 @@ export interface AgentTriggerInput {
 
 /**
  * One resource grant in a create or update body. A `plane_project` without a `resource_id` grants
- * every project; an `mcp_application` needs the connector's id.
+ * every project; an `mcp_application` needs the connector's id. Give each row of one
+ * `resource_type` its own `slug`.
  */
 export interface AgentResourceInput {
   name: string;
@@ -106,7 +111,7 @@ export interface AgentResourceInput {
 /** POST body. A `triggers` or `resources` list becomes the agent's rows of that kind. */
 export interface CreateAgent {
   name: string;
-  description?: string | null;
+  description?: string;
   skills?: unknown;
   avatar_props?: unknown;
   instructions_html?: string;
@@ -119,7 +124,7 @@ export interface CreateAgent {
 }
 
 /**
- * PATCH body — every field optional; `null` clears a nullable field. A `triggers` or
+ * PATCH body — every field optional. Only `model_id` can be `null`, which clears it. A `triggers` or
  * `resources` list replaces every saved row of its kind.
  *
  * `expected_updated_at` is the agent's `updated_at` exactly as you read it. With it, the
