@@ -1,5 +1,6 @@
 export * from "./common";
 
+export * from "./Agent";
 export * from "./AgentRun";
 export * from "./AgentRunActivity";
 export * from "./Artifact";
