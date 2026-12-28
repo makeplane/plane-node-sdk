@@ -604,7 +604,7 @@ root	Sticky	Sticky$1	254b45a34412a145
 root	StickyField	StickyField	643b8430d75e9720
 root	StickyFieldsParams	StickyFieldsParams	0fdade5bc02755a7
 root	StickyOrderBy	StickyOrderBy	bd49f4cf606fd7fa
-root	StoredWidgetChartType	StoredWidgetChartType	1feec4b36ffde2b5
+root	StoredWidgetChartType	StoredWidgetChartType	55f1fcc2abc37233
 root	SubmitWorkItemApproval	SubmitWorkItemApproval	e05baade0aeb8934
 root	Teamspace	Teamspace$1	897aaec6f2d51519
 root	TeamspaceExpand	TeamspaceExpand	e9abd665df475ac7
@@ -871,7 +871,7 @@ root	WidgetChartParams	WidgetChartParams	e08f42a3efc0e795
 root	WidgetChartResult	WidgetChartResult	cf4ada472fb0989b
 root	WidgetChartSchemaEntry	WidgetChartSchemaEntry	1d893d2793a353a5
 root	WidgetChartsParams	WidgetChartsParams	a6c58190366b284e
-root	WidgetChartType	WidgetChartType	986ca7ab4e136daf
+root	WidgetChartType	WidgetChartType	c5c55c98b9070a85
 root	WidgetDateGrouping	WidgetDateGrouping	b01881c8ca4e6793
 root	WidgetField	WidgetField	031f7fd7faa535e1
 root	WidgetLastUsedFilter	WidgetLastUsedFilter	2a17869a66311d52
@@ -1759,7 +1759,7 @@ v2models	SetAutomationStatus	SetAutomationStatus	3381db7b291bf701
 v2models	State	State	8217bc51d82bec16
 v2models	StateGroup	StateGroup	727c5fd9e0bc44fc
 v2models	Sticky	Sticky	44d29dcba60165af
-v2models	StoredWidgetChartType	StoredWidgetChartType	1feec4b36ffde2b5
+v2models	StoredWidgetChartType	StoredWidgetChartType	55f1fcc2abc37233
 v2models	Teamspace	Teamspace	bf5b6bfb03068eb1
 v2models	UpdateAgent	UpdateAgent	e426a0b6931da2f9
 v2models	UpdateAgentRun	UpdateAgentRun	36be49ad465cedca
@@ -1833,7 +1833,7 @@ v2models	WidgetChartModel	WidgetChartModel	63023f85b7b5a221
 v2models	WidgetChartParams	WidgetChartParams	e08f42a3efc0e795
 v2models	WidgetChartResult	WidgetChartResult	cf4ada472fb0989b
 v2models	WidgetChartSchemaEntry	WidgetChartSchemaEntry	1d893d2793a353a5
-v2models	WidgetChartType	WidgetChartType	986ca7ab4e136daf
+v2models	WidgetChartType	WidgetChartType	c5c55c98b9070a85
 v2models	WidgetDateGrouping	WidgetDateGrouping	b01881c8ca4e6793
 v2models	WidgetLastUsedFilter	WidgetLastUsedFilter	2a17869a66311d52
 v2models	WidgetType	WidgetType	d28766e7ef8889ec

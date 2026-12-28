@@ -4,6 +4,7 @@ import { V2Namespace } from "../../../src/api/v2";
 import { Dashboards } from "../../../src/api/v2/Dashboards";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
 import { PlaneApiError } from "../../../src/errors/PlaneApiError";
+import { CreateWidget, StoredWidgetChartType, WidgetChartType } from "../../../src/models/v2/Widget";
 
 const BASE = "https://api.example.com";
 const SLUG = "acme";
@@ -184,6 +185,25 @@ describe("Dashboard widgets (v2)", () => {
 
     expect((await widgets.update(SLUG, DASHBOARD, WIDGET, { x_axis_coord: 6 })).x_axis_coord).toBe(6);
     await expect(widgets.delete(SLUG, DASHBOARD, WIDGET)).resolves.toBeUndefined();
+  });
+
+  it.each([
+    { chart_type: "RICH_TEXT" as const, config: { content_html: "<p>Notes</p>" } },
+    { chart_type: "CYCLE_BURN_DOWN_CHART" as const, config: { project_id: "p1", cycle_id: "c1" } },
+  ])("creates a $chart_type widget", async ({ chart_type, config }) => {
+    const body = { name: "Widget", chart_type, chart_model: "BASIC" as const, config } satisfies CreateWidget;
+    nock(BASE)
+      .post(widgetsUrl, body)
+      .reply(201, { id: WIDGET, ...body });
+
+    expect((await makeDashboards().widgets.create(SLUG, DASHBOARD, body)).chart_type).toBe(chart_type);
+  });
+
+  it("does not type a chart type the API refuses on a write as writable", () => {
+    // @ts-expect-error the API reads WORK_ITEMS_CREATED_VS_RESOLVED but refuses it on a write
+    const chartType: WidgetChartType = "WORK_ITEMS_CREATED_VS_RESOLVED";
+    const stored: StoredWidgetChartType = chartType;
+    expect(stored).toBe("WORK_ITEMS_CREATED_VS_RESOLVED");
   });
 
   it("creates a PQL-filtered widget that charts with its PQL", async () => {
