@@ -79,13 +79,6 @@ jobs:
   test:
     needs: authorize
     runs-on: ubuntu-latest
-    # A second `/test` on the same commit replaces the first instead of racing it; two
-    # e2e runs would also be sharing one rate-limited workspace. Keyed on the
-    # authorized sha, so a comment that was skipped or refused lands in a group no real
-    # run is in and cannot cancel anything.
-    concurrency:
-      group: tests-${{ needs.authorize.outputs.sha }}
-      cancel-in-progress: true
     permissions:
       contents: read
     steps:
@@ -129,12 +122,18 @@ jobs:
           STATE: ${{ needs.test.result == 'success' && 'success' || 'failure' }}
         run: |
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          # The newest `tests` status belongs to whichever run posted `pending` last. If
-          # that is no longer this run, a later `/test` has taken the commit over and
-          # reports for itself; writing here would overwrite its status.
-          owner=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" \
-            --jq '(map(select(.context == "tests")) | max_by(.id)).target_url')
-          if [ "$owner" != "$url" ]; then
+          # One ordering rule for overlapping `/test` runs on a commit: the last to post
+          # `pending` owns the status, and only the owner writes a result. Overlapping
+          # runs are deliberately not cancelled — a concurrency group orders by job
+          # start, a second ordering under which an older run can cancel the owner.
+          #
+          # The combined-status endpoint answers the latest status per context, so this
+          # is the newest `tests` one however many statuses the commit carries.
+          owner=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$SHA/status?per_page=100" \
+            --jq '.statuses[] | select(.context == "tests") | .target_url')
+          # No `tests` status at all means the `pending` never landed, so nobody else
+          # owns the commit and this run still reports.
+          if [ -n "$owner" ] && [ "$owner" != "$url" ]; then
             echo "Superseded by $owner; leaving the status to that run."
             exit 0
           fi
