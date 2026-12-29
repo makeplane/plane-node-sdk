@@ -4,7 +4,7 @@ import { V2Namespace } from "../../../src/api/v2";
 import { Dashboards } from "../../../src/api/v2/Dashboards";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
 import { PlaneApiError } from "../../../src/errors/PlaneApiError";
-import { CreateWidget, StoredWidgetChartType, WidgetChartType } from "../../../src/models/v2/Widget";
+import { CreateWidget, StoredWidgetChartType, UpdateWidget, WidgetChartType } from "../../../src/models/v2/Widget";
 
 const BASE = "https://api.example.com";
 const SLUG = "acme";
@@ -189,14 +189,23 @@ describe("Dashboard widgets (v2)", () => {
 
   it.each([
     { chart_type: "RICH_TEXT" as const, config: { content_html: "<p>Notes</p>" } },
-    { chart_type: "CYCLE_BURN_DOWN_CHART" as const, config: { project_id: "p1", cycle_id: "c1" } },
-  ])("creates a $chart_type widget", async ({ chart_type, config }) => {
+    {
+      chart_type: "CYCLE_BURN_DOWN_CHART" as const,
+      config: { project_id: "11111111-1111-4111-8111-111111111111", cycle_id: "22222222-2222-4222-8222-222222222222" },
+    },
+  ])("creates and updates a $chart_type widget", async ({ chart_type, config }) => {
     const body = { name: "Widget", chart_type, chart_model: "BASIC" as const, config } satisfies CreateWidget;
-    nock(BASE)
+    const update = { chart_type, chart_model: "BASIC" as const, config } satisfies UpdateWidget;
+    const scope = nock(BASE)
       .post(widgetsUrl, body)
-      .reply(201, { id: WIDGET, ...body });
+      .reply(201, { id: WIDGET, ...body })
+      .patch(`${widgetsUrl}${WIDGET}/`, update)
+      .reply(200, { id: WIDGET, ...body });
 
-    expect((await makeDashboards().widgets.create(SLUG, DASHBOARD, body)).chart_type).toBe(chart_type);
+    const widgets = makeDashboards().widgets;
+    expect((await widgets.create(SLUG, DASHBOARD, body)).chart_type).toBe(chart_type);
+    expect((await widgets.update(SLUG, DASHBOARD, WIDGET, update)).config).toEqual(config);
+    expect(scope.isDone()).toBe(true);
   });
 
   it("types WORK_ITEMS_CREATED_VS_RESOLVED as readable but not writable", () => {
