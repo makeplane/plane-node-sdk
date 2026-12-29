@@ -1,4 +1,7 @@
-name: Build and Test Node SDK
+name: CI
+
+# Static checks only: lint, format, types, build and generated-code drift. The unit
+# and e2e suites run from `test.yaml`, on a `/test` comment.
 
 on:
   pull_request:
@@ -7,10 +10,6 @@ on:
     types: ["opened", "synchronize", "reopened"]
 
   workflow_dispatch:
-
-  push:
-    branches:
-      - check-tests
 
 jobs:
   check-secrets:
@@ -60,16 +59,6 @@ jobs:
 
       - name: Run build
         run: pnpm run build
-
-      - name: Run unit tests
-        run: pnpm run test:unit
-
-      - name: Run e2e tests
-        run: pnpm run test:e2e
-        env:
-          PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
-          PLANE_BASE_URL: ${{ secrets.PLANE_BASE_URL }}
-          TEST_WORKSPACE_SLUG: ${{ vars.TEST_WORKSPACE_SLUG }}
 
   v2-golden-drift:
     needs: check-secrets
