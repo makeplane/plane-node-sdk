@@ -1,0 +1,140 @@
+name: Tests
+
+# Comment `/test` on a pull request to run the unit and e2e suites against its head
+# commit; the result comes back as a `tests` commit status on the PR. On a fork's PR
+# the comment has to name the commit that was reviewed: `/test <full sha>`.
+#
+# This runs the PR's own code with PLANE_API_KEY in scope, so only a commenter with
+# write access can trigger it. `issue_comment` workflows always run from the default
+# branch's copy of this file, so a PR cannot edit its way past the check.
+#
+# Three jobs, not one: a job's token can be lifted by any code that runs in it, so the
+# job that runs the PR's code gets `contents: read` and nothing else, and the two that
+# can write a commit status never check the PR out.
+
+on:
+  issue_comment:
+    types: ["created"]
+
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  authorize:
+    # `issue_comment` fires for every comment on every issue and PR.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.pull_request != null && startsWith(github.event.comment.body, '/test'))
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      statuses: write
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+    steps:
+      - name: Authorize the commenter and resolve the commit under test
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          sha="$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = "issue_comment" ]; then
+            # The API's answer, not `author_association`: that reports a private org
+            # member as CONTRIBUTOR.
+            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$COMMENTER/permission" --jq .permission)
+            case "$permission" in
+              admin | write) ;;
+              *)
+                echo "::error::/test needs write access; $COMMENTER has '$permission'."
+                exit 1
+                ;;
+            esac
+
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '"\(.head.sha) \(.head.repo.full_name)"')
+            read -r sha head_repo <<< "$pr"
+
+            # A fork's author can push between the review and the comment, so there the
+            # approval has to name the commit that was read. Anyone who can push to a
+            # branch of this repo could have commented `/test` themselves. The error
+            # deliberately does not print the head: pasting it back would approve
+            # whatever is there now.
+            if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
+              read -r _ approved _ <<< "${COMMENT_BODY//$'\r'/}"
+              if [ "$approved" != "$sha" ]; then
+                echo "::error::On a fork's PR use '/test <full sha>' with the commit you reviewed; it must still be the PR's head."
+                exit 1
+              fi
+            fi
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          # This `pending` is also the claim on the commit: `report` only writes while
+          # the newest `tests` status still points at its own run.
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state=pending -f context=tests \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  test:
+    needs: authorize
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.authorize.outputs.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+
+      - name: Enable corepack
+        run: corepack enable pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run unit tests
+        run: pnpm run test:unit
+
+      - name: Run e2e tests
+        run: pnpm run test:e2e
+        env:
+          PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
+          PLANE_BASE_URL: ${{ secrets.PLANE_BASE_URL }}
+          TEST_WORKSPACE_SLUG: ${{ vars.TEST_WORKSPACE_SLUG }}
+
+  report:
+    needs: [authorize, test]
+    # `always()` so a failed test job still reports. No sha means the commenter was
+    # refused (or the comment was not `/test`), and then there is nothing to report on.
+    if: always() && needs.authorize.outputs.sha != ''
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the result on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.authorize.outputs.sha }}
+          STATE: ${{ needs.test.result == 'success' && 'success' || 'failure' }}
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # One ordering rule for overlapping `/test` runs on a commit: the last to post
+          # `pending` owns the status, and only the owner writes a result. Overlapping
+          # runs are deliberately not cancelled — a concurrency group orders by job
+          # start, a second ordering under which an older run can cancel the owner.
+          #
+          # The combined-status endpoint answers the latest status per context, so this
+          # is the newest `tests` one however many statuses the commit carries.
+          owner=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$SHA/status?per_page=100" \
+            --jq '.statuses[] | select(.context == "tests") | .target_url')
+          # No `tests` status at all means the `pending` never landed, so nobody else
+          # owns the commit and this run still reports.
+          if [ -n "$owner" ] && [ "$owner" != "$url" ]; then
+            echo "Superseded by $owner; leaving the status to that run."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$STATE" -f context=tests -f target_url="$url"

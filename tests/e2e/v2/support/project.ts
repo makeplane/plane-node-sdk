@@ -106,7 +106,13 @@ export async function sweepLeftoverProjects(
   client: PlaneClient,
   workspaceSlug: string,
   /** Injectable clock, `Date.now()` by default — lets a test prove the age gate's boundary deterministically. */
-  now: number = Date.now()
+  now: number = Date.now(),
+  /**
+   * Narrows the sweep to this one project. A caller that moves `now` forward must pass
+   * it: a shifted clock makes every run's live project look stale, and other runs share
+   * the workspace.
+   */
+  onlyProjectId?: string
 ): Promise<number> {
   const cutoff = now - STALE_PROJECT_THRESHOLD_MS;
   const leftovers: TestProject[] = [];
@@ -117,6 +123,7 @@ export async function sweepLeftoverProjects(
   for await (const project of client.v2.workspaces.projects.iterate(workspaceSlug, { per_page: 100 })) {
     if (++seen > MAX_ROWS) break;
     if (!project.identifier?.startsWith(PREFIX) || !project.name?.startsWith(TEST_PROJECT_NAME_PREFIX)) continue;
+    if (onlyProjectId !== undefined && project.id !== onlyProjectId) continue;
     // No created_at at all is treated as "not provably stale" (skip, not sweep)
     // — the fail-safe direction is leaving a leftover for one more run to
     // catch, never deleting something that might still be live.
