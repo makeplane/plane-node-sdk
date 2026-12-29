@@ -1,5 +1,5 @@
 /**
- * Error contract against a real server: 404, field-validation 400, cursor-pagination 400; mirrors plane-python-sdk's test_errors.py.
+ * Error contract against a real server: missing-row 403, field-validation 400, cursor-pagination 400; mirrors plane-python-sdk's test_errors.py.
  */
 import { PlaneApiError } from "../../../src/errors/PlaneApiError";
 import { v2Env } from "./support/env";
@@ -22,7 +22,9 @@ maybe("v2 error contract (live)", () => {
   const suite = useV2Project("errors", env);
 
   describe.each(SPECS)("$key", (spec) => {
-    it("retrieve of a missing id surfaces a 404 PlaneApiError", async () => {
+    // 403, not 404: these rows are permission-filtered per row, so the API answers a missing id
+    // exactly as it answers a refused one and never reveals which ids exist (WEB-9495).
+    it("retrieve of a missing id surfaces a 403 PlaneApiError", async () => {
       const ops = opsFor(spec, WAY, suite);
       let caught: PlaneApiError | undefined;
       try {
@@ -31,8 +33,8 @@ maybe("v2 error contract (live)", () => {
         caught = error as PlaneApiError;
       }
       expect(caught).toBeInstanceOf(PlaneApiError);
-      expect(caught!.status).toBe(404);
-      expect(caught!.code).toBe("not_found");
+      expect(caught!.status).toBe(403);
+      expect(caught!.code).toBe("forbidden");
       expect(caught!.detail).toBeTruthy();
     });
 

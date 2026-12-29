@@ -25,8 +25,10 @@ maybe("v2 dashboards (live)", () => {
     try {
       await dashboards().delete(slug(), id);
     } catch (error) {
-      // A test that deletes its own dashboard leaves nothing to clean up.
-      if (error instanceof PlaneApiError && error.status === 404) return;
+      // A test that deletes its own dashboard leaves nothing to clean up. An already-gone
+      // dashboard answers 403, exactly as a refused delete does (WEB-9495), so a refusal is
+      // quiet here too: the status no longer tells the two apart.
+      if (error instanceof PlaneApiError && error.status === 403) return;
       console.warn(`v2 e2e: failed to delete test dashboard ${id}:`, error);
     }
   }
@@ -64,7 +66,8 @@ maybe("v2 dashboards (live)", () => {
           () => 200,
           (error: unknown) => (error instanceof PlaneApiError ? error.status : -1)
         );
-      expect(status).toBe(404);
+      // 403, not 404: a missing dashboard answers exactly as a refused one does (WEB-9495).
+      expect(status).toBe(403);
     });
   });
 

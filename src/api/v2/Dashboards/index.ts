@@ -46,8 +46,9 @@ export interface DashboardShapeParams {
  * `workspace.dashboards.list()`. Every row-returning method answers a
  * {@link LoadedDashboard}, so `(await dashboards.retrieve(slug, id)).widgets.list()` needs
  * no id repeated. A dashboard hidden from the caller (another member's private one, or any
- * dashboard when the caller isn't in the workspace) answers 404; a visible one the caller's role
- * or access level doesn't allow answers 403.
+ * dashboard when the caller isn't in the workspace) answers 403, and so does an id that does
+ * not exist and a visible dashboard the caller's role or access level doesn't allow: the API
+ * does not reveal which ids exist.
  */
 export class Dashboards extends LoadsNavigableRows<Dashboard, CreateDashboard, UpdateDashboard, DashboardNavigation> {
   protected path = "/workspaces/{slug}/dashboards/";
