@@ -1,4 +1,4 @@
-/** Regenerates src/api/v2/generated/constants.ts. Usage: pnpm codegen:v2 ../plane-ee/apps/api/plane/api_v2/core/schema/openapi */
+/** Regenerates src/api/v2/generated/constants.ts. Usage: pnpm codegen:v2 ../plane-ee/apps/api/plane/api/v2/core/schema/openapi */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
@@ -9,7 +9,7 @@ const repoRoot = join(scriptDir, "..");
 
 const openapiDirArg = process.argv[2];
 if (!openapiDirArg) {
-  console.error("usage: node scripts/generate-v2-constants.mjs <path-to>/api_v2/core/schema/openapi");
+  console.error("usage: node scripts/generate-v2-constants.mjs <path-to>/api/v2/core/schema/openapi");
   process.exit(1);
 }
 // Normalized once so every invocation of the same golden checkout produces a
@@ -239,7 +239,7 @@ const versionExportLine = `export const OPENAPI_VERSION = ${JSON.stringify(opena
 const output = `// Generated from the api_v2 OpenAPI golden. Do not edit by hand.
 ${sourceGoldenLine}
 ${versionHeaderLine}
-// Regenerate with: pnpm codegen:v2 <path-to>/api_v2/core/schema/openapi
+// Regenerate with: pnpm codegen:v2 <path-to>/api/v2/core/schema/openapi
 
 ${versionExportLine}
 
