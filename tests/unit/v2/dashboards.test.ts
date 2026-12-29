@@ -199,11 +199,11 @@ describe("Dashboard widgets (v2)", () => {
     expect((await makeDashboards().widgets.create(SLUG, DASHBOARD, body)).chart_type).toBe(chart_type);
   });
 
-  it("does not type a chart type the API refuses on a write as writable", () => {
+  it("types WORK_ITEMS_CREATED_VS_RESOLVED as readable but not writable", () => {
     // @ts-expect-error the API reads WORK_ITEMS_CREATED_VS_RESOLVED but refuses it on a write
-    const chartType: WidgetChartType = "WORK_ITEMS_CREATED_VS_RESOLVED";
-    const stored: StoredWidgetChartType = chartType;
-    expect(stored).toBe("WORK_ITEMS_CREATED_VS_RESOLVED");
+    const written: WidgetChartType = "WORK_ITEMS_CREATED_VS_RESOLVED";
+    const stored: StoredWidgetChartType = "WORK_ITEMS_CREATED_VS_RESOLVED";
+    expect(stored).toBe(written);
   });
 
   it("creates a PQL-filtered widget that charts with its PQL", async () => {
