@@ -40,10 +40,12 @@ maybe("v2 sweepLeftoverProjects age gate (live)", () => {
   it("DOES sweep a project once it is provably older than the threshold (the guard still guards)", async () => {
     project = await createProject(client, env.workspaceSlug, "sweep-stale");
 
+    // Scoped to this test's own project: the shifted clock makes every run's live
+    // project look stale, and other runs share this workspace.
     const asIfThirtyOneMinutesLater = Date.now() + THIRTY_ONE_MINUTES_MS;
-    const swept = await sweepLeftoverProjects(client, env.workspaceSlug, asIfThirtyOneMinutesLater);
+    const swept = await sweepLeftoverProjects(client, env.workspaceSlug, asIfThirtyOneMinutesLater, project.id);
 
-    expect(swept).toBeGreaterThanOrEqual(1);
+    expect(swept).toBe(1);
     await expect(client.v2.workspaces.projects.retrieve(env.workspaceSlug, project.id)).rejects.toThrow();
   });
 });
