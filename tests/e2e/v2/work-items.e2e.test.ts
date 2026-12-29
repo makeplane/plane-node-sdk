@@ -48,8 +48,10 @@ maybe("v2 work items (live)", () => {
       expect(updated.name).toBe(newName);
 
       await proj().workItems.delete(created.id);
+      // 403, not 404: work items are permission-filtered per row, so the API answers a missing
+      // id exactly as it answers a refused one and never reveals which ids exist (WEB-9495).
       await expect(proj().workItems.retrieve(created.id)).rejects.toMatchObject<Partial<PlaneApiError>>({
-        status: 404,
+        status: 403,
       });
     });
 
@@ -250,10 +252,10 @@ maybe("v2 work items (live)", () => {
       }
     });
 
-    it("an unknown identifier 404s", async () => {
+    it("an unknown identifier 403s", async () => {
       await expect(
         client.v2.workspaces.workItems.retrieveByIdentifier(suite.workspaceSlug, `${suite.projectKey}-999999`)
-      ).rejects.toMatchObject<Partial<PlaneApiError>>({ status: 404 });
+      ).rejects.toMatchObject<Partial<PlaneApiError>>({ status: 403 });
     });
   });
 

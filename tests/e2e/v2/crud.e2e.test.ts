@@ -122,10 +122,12 @@ maybe("v2 CRUD (live)", () => {
       });
 
       describe("delete", () => {
-        it("delete then retrieve 404s", async () => {
+        // 403, not 404: these rows are permission-filtered per row, so the API answers a missing
+        // id exactly as it answers a refused one and never reveals which ids exist (WEB-9495).
+        it("delete then retrieve 403s", async () => {
           const row = await ops().create(spec.makeWrite(uniqueName(`${spec.key}-delete-${way}`)));
           await ops().delete(row.id);
-          await expect(ops().retrieve(row.id)).rejects.toMatchObject<Partial<PlaneApiError>>({ status: 404 });
+          await expect(ops().retrieve(row.id)).rejects.toMatchObject<Partial<PlaneApiError>>({ status: 403 });
         });
       });
     });

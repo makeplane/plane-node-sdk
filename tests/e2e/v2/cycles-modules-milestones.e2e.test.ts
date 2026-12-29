@@ -216,12 +216,14 @@ maybe("v2 cycles/modules/milestones (live)", () => {
       }
     });
 
-    it("delete then retrieve 404s", async () => {
+    // 403, not 404: these rows are permission-filtered per row, so the API answers a missing id
+    // exactly as it answers a refused one and never reveals which ids exist (WEB-9495).
+    it("delete then retrieve 403s", async () => {
       const row = await ops(spec, suite).create(spec.makeWrite(uniqueName(`${spec.key}-delete`)));
       await ops(spec, suite).delete(row.id);
       await expect(ops(spec, suite).retrieve(row.id)).rejects.toMatchObject<Partial<PlaneApiError>>({
-        status: 404,
-        code: "not_found",
+        status: 403,
+        code: "forbidden",
       });
     });
 
