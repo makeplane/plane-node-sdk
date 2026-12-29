@@ -71,12 +71,21 @@ jobs:
             fi
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          # This `pending` is also the claim on the commit: `report` only writes while
+          # the newest `tests` status still points at its own run.
           gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state=pending -f context=tests \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
   test:
     needs: authorize
     runs-on: ubuntu-latest
+    # A second `/test` on the same commit replaces the first instead of racing it; two
+    # e2e runs would also be sharing one rate-limited workspace. Keyed on the
+    # authorized sha, so a comment that was skipped or refused lands in a group no real
+    # run is in and cannot cancel anything.
+    concurrency:
+      group: tests-${{ needs.authorize.outputs.sha }}
+      cancel-in-progress: true
     permissions:
       contents: read
     steps:
@@ -119,5 +128,14 @@ jobs:
           SHA: ${{ needs.authorize.outputs.sha }}
           STATE: ${{ needs.test.result == 'success' && 'success' || 'failure' }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$STATE" -f context=tests \
-            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # The newest `tests` status belongs to whichever run posted `pending` last. If
+          # that is no longer this run, a later `/test` has taken the commit over and
+          # reports for itself; writing here would overwrite its status.
+          owner=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" \
+            --jq '(map(select(.context == "tests")) | max_by(.id)).target_url')
+          if [ "$owner" != "$url" ]; then
+            echo "Superseded by $owner; leaving the status to that run."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$STATE" -f context=tests -f target_url="$url"
