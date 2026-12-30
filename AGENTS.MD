@@ -13,15 +13,17 @@ rewritten, every TypeScript block below described a `fetch`-based `BaseResource`
 the real one — a design that was sketched and then not built. An agent following it would
 have written code the repository rejects.
 
-So the architecture lives in exactly one place per audience, and both are checked:
+So the architecture lives in exactly one place per audience, and each is checked:
 
 | Read this | For |
 | --- | --- |
 | `CLAUDE.md` | the architecture, the v2 kernel, and the sweeps that enforce it |
-| `README.md` | the public surface as a user meets it, with worked samples |
+| `README.md` | installation and setup, with links to the published docs |
+| `docs/v2.md` | the v2 surface as a user meets it, with worked samples |
+| `CONTRIBUTING.md` | local setup, tests, and how to open a pull request |
 | this file | the rules every change is held to |
 
-Every TypeScript fence in all three is compiled against `src/` by
+Every TypeScript fence in all of them is compiled against `src/` by
 `tests/unit/v2/readme-samples.test.ts`, and every fence must carry a language that gate
 recognises. A sample here is checked code, not illustration — which is why the ones this
 file used to carry are gone rather than corrected.
