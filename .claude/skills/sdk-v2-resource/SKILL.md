@@ -181,9 +181,10 @@ Finish with `pnpm check:lint` and `pnpm check:format`.
 
 ### 7. Update the documents
 
-- `README.md`: a sample only if the resource behaves in a way a user must be told. Every TypeScript fence there is
-  compiled against `src/` by `tests/unit/v2/readme-samples.test.ts`.
-- `README.md` and `CLAUDE.md` both state how many v2 resource classes the sweeps cover. Set both to the output of:
+- `docs/v2.md`: a sample only if the resource behaves in a way a user must be told. Every TypeScript fence in it is
+  compiled against `src/` by `tests/unit/v2/readme-samples.test.ts`. `README.md` is installation and setup only,
+  and `CONTRIBUTING.md` says where the published docs live.
+- `docs/v2.md` and `CLAUDE.md` both state how many v2 resource classes the sweeps cover. Set both to the output of:
 
   ```bash
   grep -rhE '^export class \w+ extends (V2Resource|LoadsNavigableRows)' src/api/v2 | wc -l

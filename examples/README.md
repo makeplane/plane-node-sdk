@@ -36,7 +36,6 @@ const client = new PlaneClient({
 When enabled, you'll see detailed logs for:
 
 - 🚀 Request details (method, URL, headers, data)
-- ✅ Response details (status, data, headers)
 - ❌ Error details (status, error message, response data)
 
 Sensitive information like API keys and authorization tokens are automatically redacted from logs.
