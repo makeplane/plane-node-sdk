@@ -58,7 +58,7 @@ Tests run one at a time to stay under the API's rate limit, so a full live run i
 
 Read these before you write code. They are short, and CI enforces what they say.
 
-- [AGENTS.MD](AGENTS.MD) has the repository layout and the conventions every change follows.
+- [AGENTS.md](AGENTS.md) has the repository layout and the conventions every change follows.
 - [CLAUDE.md](CLAUDE.md) has the architecture, the v2 kernel, and the rule sweeps in `tests/unit/v2/`.
 
 The rules that catch most first pull requests:
@@ -87,7 +87,7 @@ User documentation lives in three places, and a change to public behavior update
 | [docs/v2.md](docs/v2.md)                                              | The v2 guide, with samples CI compiles                                                                                 |
 | [developers.plane.so](https://developers.plane.so/dev-tools/node-sdk) | The published docs, in [makeplane/docs](https://github.com/makeplane/docs) under `apps/developer-docs/docs/dev-tools/` |
 
-Every TypeScript code block in `README.md`, `docs/v2.md`, `CLAUDE.md`, `AGENTS.MD` and this file is compiled
+Every TypeScript code block in `README.md`, `docs/v2.md`, `CLAUDE.md`, `AGENTS.md` and this file is compiled
 against `src/` by `tests/unit/v2/readme-samples.test.ts`. Tag every code block with its language; an untagged
 block fails that test. Change a sample in `docs/v2.md` first, let the test prove it, then carry it to the
 published docs.
