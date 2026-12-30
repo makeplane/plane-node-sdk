@@ -90,4 +90,37 @@ describe("WikiPages (v2, workspace-scoped)", () => {
       await expect(makePages().findByName(SLUG, "Nope")).rejects.toBeInstanceOf(NoMatchFoundError);
     });
   });
+
+  // A create or update answers with what the save removed from `description_html`. The API
+  // adds the key whatever `?fields=` says, and refuses it as a `fields` value.
+  describe("removed_markup", () => {
+    const removed = { tags: { iframe: 1 }, attributes: { p: ["onclick"] } };
+
+    it("is typed on the row a create or update answers with, also when `fields` narrows it", async () => {
+      nock(BASE).post(collection).reply(201, { id: "wp1", name: "Handbook", removed_markup: removed });
+      nock(BASE).post(collection).query({ fields: "id" }).reply(201, { id: "wp1", removed_markup: removed });
+      nock(BASE).patch(`${collection}wp1/`).query({ fields: "id" }).reply(200, { id: "wp1", removed_markup: removed });
+
+      const pages = makePages();
+      const created = await pages.create(SLUG, { name: "Handbook" });
+      expect(created.removed_markup?.tags).toEqual({ iframe: 1 });
+
+      const narrowed = await pages.create(SLUG, { name: "Handbook" }, { fields: ["id"] as const });
+      expect(narrowed.removed_markup?.attributes).toEqual({ p: ["onclick"] });
+      // @ts-expect-error `name` was not requested, so it is still not on the narrowed type
+      expect(narrowed.name).toBeUndefined();
+
+      const updated = await pages.update(SLUG, "wp1", { description_html: "<iframe></iframe>" }, { fields: ["id"] });
+      expect(updated.removed_markup).toEqual(removed);
+    });
+
+    it("is not on the type of a row that a read returned", async () => {
+      nock(BASE).get(`${collection}wp1/`).reply(200, { id: "wp1" });
+
+      const row = await makePages().retrieve(SLUG, "wp1");
+
+      // @ts-expect-error only a create or update answers with `removed_markup`
+      expect(row.removed_markup).toBeUndefined();
+    });
+  });
 });

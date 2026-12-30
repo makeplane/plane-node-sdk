@@ -1,6 +1,6 @@
 import { MultipleMatchesFoundError, NoMatchFoundError } from "../../errors/PlaneApiError";
 import { Page } from "../../models/v2/common";
-import { Page as WikiPage, UpdatePage, CreatePage } from "../../models/v2/Page";
+import { Page as WikiPage, UpdatePage, CreatePage, PageWriteResponse } from "../../models/v2/Page";
 import { OperationId, V2Resource } from "./kernel/resource";
 import { ListWikiPagesParams, WikiPageExpand, WikiPageField, WikiPageShapeParams } from "./Pages";
 
@@ -73,10 +73,10 @@ export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
     slug: string,
     data: CreatePage,
     params: WikiPageShapeParams & { fields: readonly F[] }
-  ): Promise<Pick<WikiPage, F | "id">>;
+  ): Promise<Pick<PageWriteResponse, F | "id" | "removed_markup">>;
   /** Omitting `collection_id` lands **public** pages in the default ("General") collection; **private** pages need one explicitly. */
-  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<WikiPage>;
-  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<WikiPage> {
+  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<PageWriteResponse>;
+  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<PageWriteResponse> {
     return this.doCreate(data, { slug }, params as Record<string, unknown>);
   }
 
@@ -85,9 +85,9 @@ export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
     page: string,
     data: UpdatePage,
     params: WikiPageShapeParams & { fields: readonly F[] }
-  ): Promise<Pick<WikiPage, F | "id">>;
-  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<WikiPage>;
-  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<WikiPage> {
+  ): Promise<Pick<PageWriteResponse, F | "id" | "removed_markup">>;
+  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<PageWriteResponse>;
+  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<PageWriteResponse> {
     return this.doUpdate(data, { slug, pk: page }, params as Record<string, unknown>);
   }
 

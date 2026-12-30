@@ -287,6 +287,24 @@ await wiki.pages.create("acme", { name: "Runbook", collection_id: handbook.id })
 await wiki.collections.default("acme"); // the default collection, resolved via `is_default`
 ```
 
+A page create or update answers with `removed_markup`: the tags and attributes that pages
+don't allow, which the save removed from your `description_html`. The API adds it whatever
+`fields` says, so it stays on the narrowed type:
+
+```ts
+const saved = await client.v2.workspaces.wiki.pages.create(
+  "acme",
+  { name: "Runbook", description_html: '<p onclick="go()">Steps</p><iframe></iframe>' },
+  { fields: ["id"] }
+);
+console.log(saved.removed_markup?.tags); // { iframe: 1 }: each removed tag, and how many times
+console.log(saved.removed_markup?.attributes); // { p: ["onclick"] }: each tag that lost attributes
+```
+
+It does not list markup that the page editor has no block for, which is dropped as well. A
+row from `retrieve` or `list` does not carry it, and a server that does not send it yet
+answers without the key. Project pages (`v2.workspaces.projects.pages`) answer the same way.
+
 `wiki` and `groupSync` are grouping nodes, not resources: they consume no path id of
 their own, so they are not navigation properties on a fetched workspace row. Reach them
 flat.
