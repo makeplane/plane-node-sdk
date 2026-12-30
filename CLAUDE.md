@@ -27,7 +27,7 @@ pnpm check:types-bundle   # Compare dist/types.bundle.d.ts's export surface agai
 
 ## Testing
 
-Tests live in `tests/unit/` and `tests/e2e/`. Tests require a `.env.test` file (copy from `env.example`) with real workspace/project IDs. Tests run sequentially (`maxWorkers: 1`) to avoid API rate limits. Jest uses `tsconfig.jest.json` via ts-jest.
+Tests live in `tests/unit/` and `tests/e2e/`. The suites that call a live API read a `.env` file (copy from `env.example`; Jest loads it through `dotenv/config`, which never reads `.env.test`) with real workspace/project IDs. Tests run sequentially (`maxWorkers: 1`) to avoid API rate limits. Jest uses `tsconfig.jest.json` via ts-jest.
 
 ## Architecture
 
@@ -99,7 +99,7 @@ method that cannot narrow must not advertise `fields` (`Webhooks.regenerate` is 
 precedent; its `fields` could have projected away the only copy of a secret). The one
 place the narrowing does not survive is a _navigated_ call: TypeScript erases the type
 parameter through `Owned`'s conditional, so `project.states.list({ fields })` answers
-the full row. That is documented on `Owned`, in the README, and pinned in
+the full row. That is documented on `Owned`, in `docs/v2.md`, and pinned in
 `navigation-types.test.ts` — and it is why the flat form stays public.
 
 Models live in `src/models/v2/`; read models mark every field except `id` optional,
@@ -131,8 +131,8 @@ templates and requires every member to be attached to its root (and nothing fore
 be), and `loaded-navigation.test.ts` requires a resource that attaches a migrated child
 to be navigable, with one property per child, no property shadowing a field, no grandchild
 reachable through an owned view, and the narrowing caveat documented on every navigation
-property. `readme-samples.test.ts` type-checks every TypeScript fence in `README.md` and
-`CLAUDE.md` and checks the prose claims that are facts about this repo (scripts that
+property. `readme-samples.test.ts` type-checks every TypeScript fence in `README.md`,
+`docs/v2.md`, `CONTRIBUTING.md`, `CLAUDE.md` and `AGENTS.MD`, and checks the prose claims that are facts about this repo (scripts that
 exist, paths that exist, caps that match the kernel, and the package's real name).
 
 Every exception list in those files is guarded from both ends (an entry naming
