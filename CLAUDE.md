@@ -27,7 +27,7 @@ pnpm check:types-bundle   # Compare dist/types.bundle.d.ts's export surface agai
 
 ## Testing
 
-Tests live in `tests/unit/` and `tests/e2e/`. Tests require a `.env.test` file (copy from `env.example`) with real workspace/project IDs. Tests run sequentially (`maxWorkers: 1`) to avoid API rate limits. Jest uses `tsconfig.jest.json` via ts-jest.
+Tests live in `tests/unit/` and `tests/e2e/`. The suites that call a live API read a `.env` file (copy from `env.example`; Jest loads it through `dotenv/config`, which never reads `.env.test`) with real workspace/project IDs. Tests run sequentially (`maxWorkers: 1`) to avoid API rate limits. Jest uses `tsconfig.jest.json` via ts-jest.
 
 ## Architecture
 
@@ -99,7 +99,7 @@ method that cannot narrow must not advertise `fields` (`Webhooks.regenerate` is 
 precedent; its `fields` could have projected away the only copy of a secret). The one
 place the narrowing does not survive is a _navigated_ call: TypeScript erases the type
 parameter through `Owned`'s conditional, so `project.states.list({ fields })` answers
-the full row. That is documented on `Owned`, in the README, and pinned in
+the full row. That is documented on `Owned`, in `docs/v2.md`, and pinned in
 `navigation-types.test.ts` — and it is why the flat form stays public. A page
 `create`/`update` narrows to `Pick<PageWriteResponse, F | "id" | "removed_markup">`: the API
 adds `removed_markup` to those two answers whatever `fields` says, and refuses it as a
@@ -114,7 +114,7 @@ in scope.
 **The sweeps.** The v2 rules are enforced by enumeration, not by review.
 `tests/unit/v2/tree-walk.ts` derives every resource class from the TypeScript AST under
 `src/api/v2/` (triangulated against the modules and the public barrel), and the rule
-sweeps run over all 95 of them:
+sweeps run over all 97 of them:
 
 | File                                                  | Refuses                                                                                                                                                                                           |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -134,15 +134,20 @@ templates and requires every member to be attached to its root (and nothing fore
 be), and `loaded-navigation.test.ts` requires a resource that attaches a migrated child
 to be navigable, with one property per child, no property shadowing a field, no grandchild
 reachable through an owned view, and the narrowing caveat documented on every navigation
-property. `readme-samples.test.ts` type-checks every TypeScript fence in `README.md` and
-`CLAUDE.md` and checks the prose claims that are facts about this repo (scripts that
-exist, paths that exist, caps that match the kernel, and the package's real name).
+property. `readme-samples.test.ts` type-checks every TypeScript fence in `README.md`,
+`docs/v2.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md` and the skills, and checks the
+prose claims that are facts about this repo (scripts that exist, paths that exist, caps
+that match the kernel, and the package's real name).
 
 Every exception list in those files is guarded from both ends (an entry naming
 something that does not exist fails; an entry that is no longer needed fails) and
 ratcheted, so it can only shrink. **When you change a sweep, prove it:** introduce the
 violation, watch it fail by name, revert. A sweep that has passed but has never been
 shown to fail is not evidence.
+
+**Agent skills** live in `.claude/skills/<name>/SKILL.md` and are served to Codex and Grok
+through the `.agents/skills` symlink. `AGENTS.md` lists them and says how to keep one
+portable; `tests/unit/agent-skills.test.ts` enforces it.
 
 **Models** (`src/models/`): TypeScript interfaces for each entity with separate Create/Update DTOs. Uses `Pick`, `Omit`, and `Partial` for DTO derivation. Notable: `WorkItem` uses a generic expandable fields pattern (`WorkItem<E extends WorkItemExpandableFieldName = never>`).
 

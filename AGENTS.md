@@ -13,15 +13,17 @@ rewritten, every TypeScript block below described a `fetch`-based `BaseResource`
 the real one — a design that was sketched and then not built. An agent following it would
 have written code the repository rejects.
 
-So the architecture lives in exactly one place per audience, and both are checked:
+So the architecture lives in exactly one place per audience, and each is checked:
 
-| Read this | For |
-| --- | --- |
-| `CLAUDE.md` | the architecture, the v2 kernel, and the sweeps that enforce it |
-| `README.md` | the public surface as a user meets it, with worked samples |
-| this file | the rules every change is held to |
+| Read this         | For                                                             |
+| ----------------- | --------------------------------------------------------------- |
+| `CLAUDE.md`       | the architecture, the v2 kernel, and the sweeps that enforce it |
+| `README.md`       | installation and setup, with links to the published docs        |
+| `docs/v2.md`      | the v2 surface as a user meets it, with worked samples          |
+| `CONTRIBUTING.md` | local setup, tests, and how to open a pull request              |
+| this file         | the rules every change is held to                               |
 
-Every TypeScript fence in all three is compiled against `src/` by
+Every TypeScript fence in all of them is compiled against `src/` by
 `tests/unit/v2/readme-samples.test.ts`, and every fence must carry a language that gate
 recognises. A sample here is checked code, not illustration — which is why the ones this
 file used to carry are gone rather than corrected.
@@ -77,6 +79,38 @@ void states.data.length;
 
 Do not add to v2 by pattern-matching an existing class: read `CLAUDE.md` first, then the
 sweeps in `tests/unit/v2/`, which will tell you what a new resource must satisfy.
+
+## Agent skills
+
+A skill is a procedure for one kind of work in this repository, written down so that an agent
+follows it instead of improvising. Skills live in `.claude/skills/<name>/SKILL.md` and are
+committed. Read the matching one **before** starting that kind of work, and read all of it.
+
+| Skill                 | Use it for                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `branch-name`         | Naming a new branch                                                                                       |
+| `create-pull-request` | Opening a pull request: the title, the description, and what it must say about breaking changes and tests |
+| `release-notes`       | Cutting a release: the release branch, the version bump and the release pull request                      |
+| `sdk-v2-resource`     | Adding or extending a resource under `src/api/v2/`, or regenerating the v2 constants                      |
+
+They are plain [Agent Skills](https://agentskills.io/specification), so every agent can use them:
+
+| Agent       | How it finds them                                       |
+| ----------- | ------------------------------------------------------- |
+| Claude Code | `.claude/skills/`                                       |
+| Codex       | `.agents/skills/`, a symlink to the same directory      |
+| Grok        | either directory, once the folder is trusted            |
+| any other   | this section: open the skill's `SKILL.md` and follow it |
+
+An agent that loads only this file (Codex does) has not seen the architecture: read `CLAUDE.md`
+before changing anything under `src/api/v2/`.
+
+Keep a skill portable when you add or change one. Its frontmatter is `name` (the directory's
+name) and `description` only; the description is one line of plain text that says when to use
+the skill; and its steps are commands and file paths, not one agent's tool names.
+`tests/unit/agent-skills.test.ts` checks the frontmatter and the symlink, and
+`tests/unit/v2/readme-samples.test.ts` checks every script and path a skill names. On Windows
+the symlink needs `git config core.symlinks true`, or `.agents/skills` arrives as a text file.
 
 ## Rules for AI Agents and Models
 

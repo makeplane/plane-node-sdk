@@ -47,7 +47,7 @@
  * prose at all — they are assertions about files, scripts, exports and constants that
  * exist. Each one below has been wrong in a shipped document at least once.
  *
- * The README's *negative* claims — "this line would not compile" — are pinned at the
+ * The v2 guide's *negative* claims — "this line would not compile" — are pinned at the
  * bottom as `@ts-expect-error`, which fails in both directions: the line must not compile,
  * and if it ever starts compiling the unused directive fails the build.
  */
@@ -61,22 +61,47 @@ import { PlaneClient } from "../../../src/client/plane-client";
 const REPO_ROOT = path.join(__dirname, "../../..");
 
 /**
+ * The agent skills, one `SKILL.md` per directory under `.claude/skills/`.
+ *
+ * A skill is a procedure an agent follows to the letter, so a script or a path it names
+ * that no longer exists is worse than one in a README: nobody is reading along to notice.
+ */
+const SKILL_DOCUMENTS = fs
+  .readdirSync(path.join(REPO_ROOT, ".claude/skills"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `.claude/skills/${entry.name}/SKILL.md`)
+  .sort();
+
+/**
  * The documents this gate covers.
  *
- * `README.md` is what a user reads, `CLAUDE.md` and `AGENTS.MD` are what an agent reads,
- * and the same commits rewrite all three. Leaving `CLAUDE.md` out is how it came to state
- * a cap that `README.md` contradicted; leaving `AGENTS.MD` out is how eight TypeScript
- * fences went uncompiled.
+ * `README.md` is what a user reads, `CLAUDE.md`, `AGENTS.md` and the skills are what an
+ * agent reads, and the same commits rewrite all of them. Leaving `CLAUDE.md` out is how it
+ * came to state a cap that `README.md` contradicted; leaving `AGENTS.md` out is how eight
+ * TypeScript fences went uncompiled.
+ *
+ * `docs/v2.md` and `CONTRIBUTING.md` hold what the README carried until it was cut down
+ * to setup — the v2 guide and the development commands. Both moved, and a move must not
+ * take a document out from under the gate.
  */
-const DOCUMENTS = ["README.md", "CLAUDE.md", "AGENTS.MD"] as const;
+const DOCUMENTS: readonly string[] = [
+  "README.md",
+  "docs/v2.md",
+  "CONTRIBUTING.md",
+  "CLAUDE.md",
+  "AGENTS.md",
+  ...SKILL_DOCUMENTS,
+];
 
 /**
  * The documents that describe the v2 batch caps, and so must state both of them.
  *
- * `AGENTS.MD` is deliberately not here: it describes conventions, not the v2 kernel, and a
- * document is not obliged to mention a cap. Stating a *wrong* one is checked everywhere.
+ * `AGENTS.md` and the skills are deliberately not here: they describe conventions and
+ * procedures, not the v2 kernel, and a document is not obliged to mention a cap. Stating a
+ * *wrong* one is checked everywhere. `README.md` left this list with the v2 guide, which is
+ * `docs/v2.md` now.
  */
-const CAP_DOCUMENTS = ["README.md", "CLAUDE.md"] as const;
+const CAP_DOCUMENTS = ["docs/v2.md", "CLAUDE.md"] as const;
 
 /** Fence languages compiled as TypeScript. */
 const TS_LANGUAGES = new Set(["ts", "typescript", "tsx", "typescriptreact"]);
@@ -520,12 +545,12 @@ describe("what the docs claim about this repository", () => {
     // second is where `pnpx ts-node tests/page.test.ts` lived, a command naming a file
     // that has never existed at that path.
     for (const document of DOCUMENTS) {
-      const found = [...read(document).matchAll(/`((?:src|tests|scripts|examples)\/[\w./*-]+)`/g)].map(
+      const found = [...read(document).matchAll(/`((?:src|tests|scripts|examples|docs)\/[\w./*-]+)`/g)].map(
         (match) => match[1]
       );
       for (const fence of fencesIn(document)) {
         if (classify(fence) !== "shell") continue;
-        for (const match of fence.body.matchAll(/(?:^|\s)((?:src|tests|scripts|examples)\/[\w./*-]+)/g)) {
+        for (const match of fence.body.matchAll(/(?:^|\s)((?:src|tests|scripts|examples|docs)\/[\w./*-]+)/g)) {
           found.push(match[1]);
         }
       }
@@ -586,14 +611,14 @@ describe("what the docs claim about this repository", () => {
 });
 
 /**
- * The README's *negative* claims — the lines it says will not compile.
+ * The v2 guide's (`docs/v2.md`) *negative* claims — the lines it says will not compile.
  *
- * A sample cannot contain these (they would fail the check above), so the README states
+ * A sample cannot contain these (they would fail the check above), so the guide states
  * them in comments and they are pinned here instead. `@ts-expect-error` is the right tool:
  * it asserts the line does not compile *and* fails as an unused directive the moment it
  * starts to, so a claim cannot quietly become false.
  */
-describe("what the README says will not compile", () => {
+describe("what the v2 guide says will not compile", () => {
   it("states each claim to the compiler", async () => {
     const probe = async (client: import("../../../src").PlaneClient): Promise<void> => {
       const page = await client.v2.workspaces.projects.states.list("acme", "ENG", { fields: ["id", "name"] });
