@@ -475,6 +475,7 @@ root	PageAccess	PageAccess	c29bd17f6f76b771
 root	Pages	Pages$1	face42f8ba3d9a6b
 root	PageTemplate	PageTemplate	14210776c729ed6c
 root	PageTypeFilter	PageTypeFilter	5052d179f8b2b6e3
+root	PageWriteResponse	PageWriteResponse	3ddbfabf0af0a0d4
 root	PaginatedResponse	PaginatedResponse	bb56e5d1db659d1c
 root	PaginatedWorkspaceWorkflowResponse	PaginatedWorkspaceWorkflowResponse	ff6b64123b21de04
 root	PermissionScheme	PermissionScheme	9c0370380767af8f
@@ -569,6 +570,7 @@ root	ReleaseTags	Tags	0e7155950d78390d
 root	ReleaseWorkItem	ReleaseWorkItem	197e573f1a5b1c83
 root	ReleaseWorkItems	WorkItems$4	281bfaf3c9f3401c
 root	RemoveCycleIssuesRequestRequest	RemoveCycleIssuesRequestRequest	4f49b7fff51d6a19
+root	RemovedMarkup	RemovedMarkup	865b117471555a2d
 root	RemoveInitiativeEpicsRequest	RemoveInitiativeEpicsRequest	baad4f6ec5b883d3
 root	RemoveInitiativeLabelsRequest	RemoveInitiativeLabelsRequest	b5735e3f255e412c
 root	RemoveInitiativeProjectsRequest	RemoveInitiativeProjectsRequest	57db26014fd0b23e
@@ -1392,7 +1394,7 @@ v2	ProjectMembers	ProjectMembers	4311bae19188b6b7
 v2	ProjectMemberShapeParams	ProjectMemberShapeParams	89fa27290d24a86c
 v2	ProjectNavigation	ProjectNavigation	ceaf65650b163a02
 v2	ProjectOrderBy	ProjectOrderBy	769c526f6d4d34dc
-v2	ProjectPages	ProjectPages	1860f99eb0b1e4a3
+v2	ProjectPages	ProjectPages	dfe963a3f84087ff
 v2	ProjectPermissions	ProjectPermissions	48956b0e0dc3e60d
 v2	Projects	Projects	f39917e1aab1e700
 v2	ProjectShapeParams	ProjectShapeParams	f165757a25bd5926
@@ -1470,7 +1472,7 @@ v2	Wiki	Wiki	ba7c9ac08246b4e6
 v2	WikiPageExpand	WikiPageExpand	b41bd04e55582fc9
 v2	WikiPageField	WikiPageField	bd8a2930ea927502
 v2	WikiPageOrderBy	WikiPageOrderBy	3a466d4c1bcc4994
-v2	WikiPages	WikiPages	b6cec6b57e37e4ee
+v2	WikiPages	WikiPages	67187c1a13a5f2ab
 v2	WikiPageShapeParams	WikiPageShapeParams	1e7e3e062b6393ee
 v2	WORK_ITEM_ID_NAMES	WORK_ITEM_ID_NAMES	dd8567d76f1d0919
 v2	WORK_ITEM_PROPERTY_ID_NAMES	WORK_ITEM_PROPERTY_ID_NAMES	f56671d4fd3beb04
@@ -1733,6 +1735,7 @@ v2models	OffsetPage	OffsetPage	3639ecb8335d995a
 v2models	Page	Page$1	20725d97c3eeef0b
 v2models	PageAccess	PageAccess	c29bd17f6f76b771
 v2models	PageTypeFilter	PageTypeFilter	5052d179f8b2b6e3
+v2models	PageWriteResponse	PageWriteResponse	3ddbfabf0af0a0d4
 v2models	PermissionScheme	PermissionScheme	9c0370380767af8f
 v2models	PermissionSchemeNamespace	PermissionSchemeNamespace	8c46326a7bc467f7
 v2models	PrincipalKind	PrincipalKind	64efd7e371867254
@@ -1752,6 +1755,7 @@ v2models	ReleaseLabel	ReleaseLabel	75322f8f368c87ac
 v2models	ReleaseLink	ReleaseLink	6e2e4a9915346ab1
 v2models	ReleaseStatus	ReleaseStatus	8fb6f688ae374061
 v2models	ReleaseTag	ReleaseTag	efbdb2a4feba1308
+v2models	RemovedMarkup	RemovedMarkup	865b117471555a2d
 v2models	Role	Role	df26fef9334fb8b0
 v2models	RoleNamespace	RoleNamespace	c5203a2ede46846a
 v2models	RoleStatus	RoleStatus	c4c913d1c1e34f5c

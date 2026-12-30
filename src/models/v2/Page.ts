@@ -27,6 +27,27 @@ export interface Page {
   view_props?: unknown;
 }
 
+/**
+ * What a page create or update removed from the `description_html` it was sent: the tags and
+ * attributes that pages don't allow. The rest was saved. It does not list markup that the page
+ * editor has no block for, which is dropped as well.
+ */
+export interface RemovedMarkup {
+  /** Each tag that was removed, and how many times. */
+  tags: Record<string, number>;
+  /** Each tag that lost attributes, and the names of those attributes. */
+  attributes: Record<string, string[]>;
+}
+
+/**
+ * The row a page create or update answers with — golden schema name. The API adds
+ * `removed_markup` whatever `fields` says, and `fields` cannot name it. A server that does not
+ * send it yet answers without the key.
+ */
+export interface PageWriteResponse extends Page {
+  removed_markup?: RemovedMarkup;
+}
+
 /** POST body. `name` is required by the API. */
 export interface CreatePage {
   name: string;

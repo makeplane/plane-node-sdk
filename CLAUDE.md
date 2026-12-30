@@ -100,7 +100,10 @@ precedent; its `fields` could have projected away the only copy of a secret). Th
 place the narrowing does not survive is a _navigated_ call: TypeScript erases the type
 parameter through `Owned`'s conditional, so `project.states.list({ fields })` answers
 the full row. That is documented on `Owned`, in `docs/v2.md`, and pinned in
-`navigation-types.test.ts` — and it is why the flat form stays public.
+`navigation-types.test.ts` — and it is why the flat form stays public. A page
+`create`/`update` narrows to `Pick<PageWriteResponse, F | "id" | "removed_markup">`: the API
+adds `removed_markup` to those two answers whatever `fields` says, and refuses it as a
+`fields` value.
 
 Models live in `src/models/v2/`; read models mark every field except `id` optional,
 because `?fields=` and collection deferral can omit any of them. The wiki page model is

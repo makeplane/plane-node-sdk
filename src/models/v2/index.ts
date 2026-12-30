@@ -53,7 +53,15 @@ export * from "./Workspace";
 // `Page` (wiki page) and `common`'s `Page<T>` (pagination envelope) both export a
 // member named `Page`; this explicit re-export wins the bare `Page` name for the
 // wiki page model — the envelope stays reachable as `Page<T>` or `V2PageEnvelope`.
-export type { Page, PageAccess, UpdatePage, PageTypeFilter, CreatePage } from "./Page";
+export type {
+  Page,
+  PageAccess,
+  UpdatePage,
+  PageTypeFilter,
+  CreatePage,
+  PageWriteResponse,
+  RemovedMarkup,
+} from "./Page";
 export * from "./Workflow";
 export * from "./WorkflowState";
 export * from "./WorkflowTransition";

@@ -94,4 +94,17 @@ describe("ProjectPages (v2, project-scoped)", () => {
       await expect(makePages().findByName(SLUG, PROJECT, "Nope")).rejects.toBeInstanceOf(NoMatchFoundError);
     });
   });
+
+  it("types removed_markup on the row a create or update answers with, also when `fields` narrows it", async () => {
+    const removed = { tags: { iframe: 1 }, attributes: { p: ["onclick"] } };
+    nock(BASE).post(collection).query({ fields: "id" }).reply(201, { id: "p1", removed_markup: removed });
+    nock(BASE).patch(`${collection}p1/`).reply(200, { id: "p1", name: "Runbook", removed_markup: removed });
+
+    const pages = makePages();
+    const created = await pages.create(SLUG, PROJECT, { name: "Runbook" }, { fields: ["id"] as const });
+    expect(created.removed_markup?.tags).toEqual({ iframe: 1 });
+
+    const updated = await pages.update(SLUG, PROJECT, "p1", { description_html: "<iframe></iframe>" });
+    expect(updated.removed_markup?.attributes).toEqual({ p: ["onclick"] });
+  });
 });
