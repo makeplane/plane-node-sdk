@@ -61,20 +61,33 @@ import { PlaneClient } from "../../../src/client/plane-client";
 const REPO_ROOT = path.join(__dirname, "../../..");
 
 /**
+ * The agent skills, one `SKILL.md` per directory under `.claude/skills/`.
+ *
+ * A skill is a procedure an agent follows to the letter, so a script or a path it names
+ * that no longer exists is worse than one in a README: nobody is reading along to notice.
+ */
+const SKILL_DOCUMENTS = fs
+  .readdirSync(path.join(REPO_ROOT, ".claude/skills"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `.claude/skills/${entry.name}/SKILL.md`)
+  .sort();
+
+/**
  * The documents this gate covers.
  *
- * `README.md` is what a user reads, `CLAUDE.md` and `AGENTS.MD` are what an agent reads,
- * and the same commits rewrite all three. Leaving `CLAUDE.md` out is how it came to state
- * a cap that `README.md` contradicted; leaving `AGENTS.MD` out is how eight TypeScript
- * fences went uncompiled.
+ * `README.md` is what a user reads, `CLAUDE.md`, `AGENTS.md` and the skills are what an
+ * agent reads, and the same commits rewrite all of them. Leaving `CLAUDE.md` out is how it
+ * came to state a cap that `README.md` contradicted; leaving `AGENTS.md` out is how eight
+ * TypeScript fences went uncompiled.
  */
-const DOCUMENTS = ["README.md", "CLAUDE.md", "AGENTS.MD"] as const;
+const DOCUMENTS: readonly string[] = ["README.md", "CLAUDE.md", "AGENTS.md", ...SKILL_DOCUMENTS];
 
 /**
  * The documents that describe the v2 batch caps, and so must state both of them.
  *
- * `AGENTS.MD` is deliberately not here: it describes conventions, not the v2 kernel, and a
- * document is not obliged to mention a cap. Stating a *wrong* one is checked everywhere.
+ * `AGENTS.md` and the skills are deliberately not here: they describe conventions and
+ * procedures, not the v2 kernel, and a document is not obliged to mention a cap. Stating a
+ * *wrong* one is checked everywhere.
  */
 const CAP_DOCUMENTS = ["README.md", "CLAUDE.md"] as const;
 
