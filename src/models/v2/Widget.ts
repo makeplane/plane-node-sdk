@@ -10,6 +10,7 @@ export type WidgetChartType =
   | "DONUT_CHART"
   | "NUMBER"
   | "TABLE_CHART"
+  | "RICH_TEXT"
   | "WORK_ITEMS_TABLE"
   | "ASSIGNED_WORK_ITEMS_TABLE"
   | "WORK_ITEMS_STATISTICS"
@@ -17,6 +18,7 @@ export type WidgetChartType =
   | "WORK_ITEMS_SMART_COUNTER"
   | "WORK_ITEMS_SMART_GAUGE"
   | "CYCLE_PROGRESS_BAR"
+  | "CYCLE_BURN_DOWN_CHART"
   | "ACTIVE_CYCLE_PROGRESS_BAR"
   | "INTAKE_VOLUME_BY_SOURCE"
   | "INTAKE_ITEMS_AGEING"
@@ -25,20 +27,16 @@ export type WidgetChartType =
   | "INTAKE_BREAKDOWN";
 
 /**
- * The chart types a stored widget can carry: every {@link WidgetChartType}, plus three the
- * web app created before the API existed. The API reads and filters on them but refuses
- * them on a write.
+ * The chart types a stored widget can carry: every {@link WidgetChartType}, plus one the
+ * web app created before the API existed. The API reads and filters on it but refuses it
+ * on a write.
  *
  * The list matches the server today, but the server adds chart types over time and the SDK
  * doesn't validate responses, so a widget read by an older SDK can carry a value that isn't
  * listed here. Handle an unknown `chart_type` (skip or placeholder) rather than assuming the
  * union is complete.
  */
-export type StoredWidgetChartType =
-  | WidgetChartType
-  | "RICH_TEXT"
-  | "WORK_ITEMS_CREATED_VS_RESOLVED"
-  | "CYCLE_BURN_DOWN_CHART";
+export type StoredWidgetChartType = WidgetChartType | "WORK_ITEMS_CREATED_VS_RESOLVED";
 
 /** Allowed values depend on the chart type; a chart type without variants takes `BASIC`. */
 export type WidgetChartModel = "BASIC" | "STACKED" | "GROUPED" | "MULTI_LINE" | "COMPARISON" | "PROGRESS";
