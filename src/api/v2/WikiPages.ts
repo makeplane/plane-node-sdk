@@ -20,6 +20,7 @@ export class WikiPages extends LoadsNavigableRows<WikiPage, CreatePage, UpdatePa
     list: "workspace_pages_list",
     retrieve: "workspace_pages_retrieve",
     create: "workspace_pages_create",
+    createWithStatus: "workspace_pages_create",
     update: "workspace_pages_partial_update",
     delete: "workspace_pages_destroy",
     archive: "workspace_pages_archive",
@@ -106,6 +107,37 @@ export class WikiPages extends LoadsNavigableRows<WikiPage, CreatePage, UpdatePa
   async create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage> {
     const row = await this.doCreate(data, { slug }, params as Record<string, unknown>);
     return this.load(row, [slug], params?.fields);
+  }
+
+  /**
+   * `create`, with the HTTP status beside the page. It matters for a sub-page (`parent_id`): `201` means the parent
+   * already links to it, `202` means the page exists and the link will appear in the parent a little later.
+   */
+  createWithStatus<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(
+    slug: string,
+    data: CreatePage,
+    params: WikiPageShapeParams & { fields: readonly F[] }
+  ): Promise<{ page: LoadedWikiPageRow<Pick<WikiPage, F | "id">>; status: number }>;
+  /**
+   * `create`, with the HTTP status beside the page. It matters for a sub-page (`parent_id`): `201` means the parent
+   * already links to it, `202` means the page exists and the link will appear in the parent a little later.
+   */
+  createWithStatus(
+    slug: string,
+    data: CreatePage,
+    params?: WikiPageShapeParams
+  ): Promise<{ page: LoadedWikiPage; status: number }>;
+  async createWithStatus(
+    slug: string,
+    data: CreatePage,
+    params?: WikiPageShapeParams
+  ): Promise<{ page: LoadedWikiPage; status: number }> {
+    const response = await this.transport.requestWithStatus<WikiPage>(
+      "POST",
+      this.collectionUrl({ slug }, "createWithStatus"),
+      { params: this.query(params as Record<string, unknown>, "createWithStatus"), data }
+    );
+    return { page: this.load(response.data, [slug], params?.fields), status: response.status };
   }
 
   update<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(

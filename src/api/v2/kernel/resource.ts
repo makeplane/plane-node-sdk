@@ -1,5 +1,6 @@
 import { MissingPathIdError } from "../../../errors/MissingPathIdError";
 import { MultipleMatchesFoundError, NoMatchFoundError } from "../../../errors/PlaneApiError";
+import { PlaneError } from "../../../errors/PlaneError";
 import { BridgeRequest, BridgeResponse } from "../../../models/v2/Bridge";
 import { BulkUpdateItem, BulkWriteResponse, Page } from "../../../models/v2/common";
 import { BULK_MAX_ITEMS, EXPAND, FIELDS, OPERATION_IDS, ORDER_BY } from "../generated/constants";
@@ -113,6 +114,11 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
           .sort();
         throw new MissingPathIdError(this.constructor.name, action, template, key, supplied);
       }
+      // Encoding leaves dots alone, and URL parsing then resolves `..` to the parent: deleting `..`
+      // would delete the collection's owner.
+      if (value === "." || value === "..") {
+        throw new PlaneError(`${this.constructor.name}.${action}() was given "${value}" as the path id '${key}'.`);
+      }
       return encodeURIComponent(value);
     });
   }
@@ -127,17 +133,7 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
   }
 
   protected detailUrl(pathParams: Record<string, string>, action = "<call>"): string {
-    const { pk } = pathParams;
-    if (pk === undefined || pk === null || pk === "") {
-      throw new MissingPathIdError(
-        this.constructor.name,
-        action,
-        `${this.path}{pk}/`,
-        "pk",
-        Object.keys(pathParams).sort()
-      );
-    }
-    return `${this.collectionUrl(pathParams, action)}${encodeURIComponent(pk)}/`;
+    return this.formatPath(`${this.path}{pk}/`, action, pathParams);
   }
 
   /** The operation id for `action`, or throw — shared by the `fields` and `order_by` validators below. */

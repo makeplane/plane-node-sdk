@@ -55,6 +55,21 @@ describe("WikiPages (v2, workspace-scoped)", () => {
     await expect(pages.delete(SLUG, "wp1")).resolves.toBeUndefined();
   });
 
+  it.each([201, 202])("createWithStatus answers the page and its %i status", async (status) => {
+    nock(BASE)
+      .post(`/api/v2/workspaces/${SLUG}/pages/`, { name: "Child", parent_id: "wp1" })
+      .query({ fields: "id,name" })
+      .reply(status, { id: "wp2", name: "Child" });
+    const created = await makePages().createWithStatus(
+      SLUG,
+      { name: "Child", parent_id: "wp1" },
+      { fields: ["id", "name"] }
+    );
+    expect(created.status).toBe(status);
+    expect(created.page.name).toBe("Child");
+    expect(created.page.$loaded.ids).toEqual([SLUG, "wp2"]);
+  });
+
   it("rejects an unknown field on create before making the request", async () => {
     await expect(makePages().create(SLUG, { name: "X" }, { fields: ["nope" as never] })).rejects.toThrow(/nope/);
   });

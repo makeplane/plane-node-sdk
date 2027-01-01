@@ -2,6 +2,7 @@ import nock from "nock";
 import { Configuration } from "../../../src/Configuration";
 import { OperationId, V2Resource } from "../../../src/api/v2/kernel/resource";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
+import { V2Namespace } from "../../../src/api/v2";
 import { MissingPathIdError } from "../../../src/errors/MissingPathIdError";
 import { PlaneError } from "../../../src/errors/PlaneError";
 
@@ -384,6 +385,16 @@ describe("V2Resource", () => {
     expect(error.supplied).toEqual(["slug"]);
     expect(error.message).toContain("Incomplete.list() needs the path id 'project_id'");
     expect(error.message).toContain("ids supplied: slug");
+  });
+
+  it.each([".", ".."])("refuses %p as a path id, which a URL parser would resolve to another resource", async (id) => {
+    // No nock: a request that got out would fail the message check.
+    const { workspaces } = new V2Namespace(new Configuration({ baseUrl: BASE, apiKey: "secret" }));
+    await expect(workspaces.projects.states.delete("acme", "ENG", id)).rejects.toThrow(/as the path id 'pk'/);
+    await expect(workspaces.projects.states.list("acme", id)).rejects.toThrow(/as the path id 'project_id'/);
+    await expect(workspaces.wiki.collections.members.removeMembership("acme", "c1", id)).rejects.toThrow(
+      /as the path id 'membership_id'/
+    );
   });
 
   it("treats an empty path id as missing rather than building a URL with a hole in it", async () => {

@@ -26,8 +26,17 @@ export class V2Transport {
     path: string,
     options: { params?: Record<string, unknown>; data?: unknown } = {}
   ): Promise<T> {
-    const response = await this.send({ method, url: path, params: options.params, data: options.data });
-    return (response.status === 204 ? undefined : response.data) as T;
+    return (await this.requestWithStatus<T>(method, path, options)).data;
+  }
+
+  /** `request`, plus the status, for an operation where two success codes mean different things. */
+  async requestWithStatus<T>(
+    method: string,
+    path: string,
+    options: { params?: Record<string, unknown>; data?: unknown } = {}
+  ): Promise<{ data: T; status: number }> {
+    const { status, data } = await this.send({ method, url: path, params: options.params, data: options.data });
+    return { data: (status === 204 ? undefined : data) as T, status };
   }
 
   /** Read the signed storage URL a download route redirects to, without following it. */
