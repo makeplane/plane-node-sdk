@@ -120,10 +120,7 @@ export type CreateWorkItemProperty =
   | CreateRatingWorkItemProperty
   | CreateSliderWorkItemProperty;
 
-export type UpdateWorkItemProperty = Partial<Omit<WorkItemProperty, "settings">> & {
-  /** `{}` takes a `DECIMAL` property back to the default format. */
-  settings?: WorkItemPropertySettings | Record<string, never>;
-};
+export type UpdateWorkItemProperty = Partial<WorkItemProperty>;
 
 export interface ListWorkItemPropertiesParams {
   project?: string;
@@ -144,7 +141,9 @@ export type NumberSettings =
   | { display_format: "standard"; decimal_places: number; thousand_separator: boolean }
   | { display_format: "percentage"; decimal_places: number }
   /** `currency_code` is ISO 4217. Leave `decimal_places` out to take the currency's own. */
-  | { display_format: "currency"; currency_code: string; decimal_places?: number };
+  | { display_format: "currency"; currency_code: string; decimal_places?: number }
+  /** The default: `standard`, 2 decimal places and a thousand separator. Sent on an update, it goes back to that. */
+  | Record<string, never>;
 
 /** Where a rich text property (`relation_type: "RICH_TEXT"`) sits on the work item. */
 export type RichTextSettings = {

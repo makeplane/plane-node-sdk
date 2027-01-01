@@ -135,7 +135,8 @@ export class CollectionPages extends V2Resource<AttachedCollectionPage, never, n
 
   /**
    * `add`, answering the link rows too. A link's `id` is what `removeMemberships` takes. `options` takes pages out in
-   * the same step, by page id (`remove`) or by link id (`removeMemberships`): either all of it happens or none of it.
+   * the same step, by page id (`remove`) or by link id (`removeMemberships`). A page id that does not exist, or that
+   * you can't see, is skipped and the rest still happens, so compare `added` and `removed` with what you sent.
    */
   async addWithMemberships(
     slug: string,

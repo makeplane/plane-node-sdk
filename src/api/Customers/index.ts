@@ -118,7 +118,7 @@ export class Customers extends BaseResource {
     return this.httpDelete(
       `/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`,
       undefined,
-      params
+      params && { customer_request_id: params.customer_request_id }
     );
   }
 }

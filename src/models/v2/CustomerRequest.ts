@@ -34,6 +34,7 @@ export interface CreateCustomerRequest {
 
 /**
  * PATCH body — every field optional. `work_item_ids` replaces the request's list, and `[]` empties it; leave it out to
- * keep the list. To add or remove a few, use `customers.requests.workItems`.
+ * keep the list. Links to work items that are archived, or that you can't see, always stay. To add or
+ * remove a few, use `customers.requests.workItems`.
  */
 export type UpdateCustomerRequest = Partial<CreateCustomerRequest>;

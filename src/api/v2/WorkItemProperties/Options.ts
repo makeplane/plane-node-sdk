@@ -42,8 +42,6 @@ export class WorkItemPropertyOptions extends V2Resource<
 > {
   protected path = "/workspaces/{slug}/projects/{project_id}/work-item-properties/{property_id}/options/";
   protected operations: Record<string, AnyOperationId> = {
-    // Cast: this id has no `fields` param so it's missing from `FIELDS`/`OperationId`,
-    // but `encodeOrderBy` validates the string at runtime against `ORDER_BY`.
     list: "work_item_property_options_list",
     create: "work_item_property_options_create",
     delete: "work_item_property_options_destroy",

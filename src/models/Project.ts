@@ -49,9 +49,9 @@ export interface Project extends BaseModel {
 }
 
 export type CreateProject = Pick<Project, "name" | "identifier"> &
-  Partial<Omit<Project, "name" | "identifier" | "state">> & { state_id?: string | null };
+  Partial<Omit<Project, "name" | "identifier" | "state" | "sort_order">> & { state_id?: string | null };
 
-export type UpdateProject = Partial<Omit<Project, "state">> & { state_id?: string | null };
+export type UpdateProject = Partial<Omit<Project, "state" | "sort_order">> & { state_id?: string | null };
 
 export interface ListProjectsParams extends RowListParams {
   order_by?: string;
