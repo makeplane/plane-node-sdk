@@ -675,7 +675,7 @@ root	RemoveTeamspaceMembersRequest	RemoveTeamspaceMembersRequest	3fdb94634e5a038
 root	RemoveTeamspaceProjectsRequest	RemoveTeamspaceProjectsRequest	86bd33d72e7a34f6
 root	RemoveWorkspaceWorkflowState	RemoveWorkspaceWorkflowState	0e9bf5130afa56f1
 root	ResponseEntity	ResponseEntity	f4502bde26dca136
-root	RichTextSettings	RichTextSettings	a63938cb52834f5b
+root	RichTextSettings	RichTextSettings	0b2fd6ccd317c3e5
 root	RichTextValue	RichTextValue	5aa030d4c4208d7f
 root	RichTextValueDetail	RichTextValueDetail	2ed03e51a72f7d0c
 root	Role	Role$1	5dc96afcd19d6bb0
@@ -691,7 +691,7 @@ root	ServerGeneratedFields	ServerGeneratedFields	27110874988a2fab
 root	SetAutomationStatus	SetAutomationStatus	3381db7b291bf701
 root	SetCustomerPropertyValues	SetCustomerPropertyValues	7821df6fee56f26b
 root	SetProjectWorkflowPick	SetProjectWorkflowPick	8b78068c250f413a
-root	SliderSettings	SliderSettings	5a1ebf75df7b44d2
+root	SliderSettings	SliderSettings	a2adea4b98eb7eeb
 root	State	State$1	40646a1277c241ff
 root	StateField	StateField	2cfc8b18cdcd8b6c
 root	StateFieldsParams	StateFieldsParams	560b78e0ee882e47

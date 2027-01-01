@@ -148,12 +148,16 @@ export type NumberSettings =
 /** Where a rich text property (`relation_type: "RICH_TEXT"`) sits on the work item. */
 export type RichTextSettings = {
   placement: "main" | "properties";
+  /** Never sent. Here so `settings?.display_format` can be read without narrowing. */
+  display_format?: undefined;
 };
 
 /** A Slider's bounds, as Plane returns them: always 0 and 10. */
 export type SliderSettings = {
   min: number;
   max: number;
+  /** Never sent. Here so `settings?.display_format` can be read without narrowing. */
+  display_format?: undefined;
 };
 
 /**
