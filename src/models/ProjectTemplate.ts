@@ -37,4 +37,5 @@ export type CreatePageTemplate = Pick<
   "name" | "short_description" | "description" | "description_html" | "template_data"
 >;
 
-export type UpdatePageTemplate = Partial<CreatePageTemplate>;
+/** An update that carries `template_data` is refused: a page template's content is not editable this way. */
+export type UpdatePageTemplate = Partial<Omit<CreatePageTemplate, "template_data">>;

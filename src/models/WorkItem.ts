@@ -17,9 +17,12 @@ export interface WorkItemBase extends BaseModel {
   labels?: string[];
   assignees?: string[];
   type?: string;
+  type_id?: string | null;
+  point?: number | null;
   estimate_point?: string;
   state?: string;
   parent?: string;
+  workspace?: string;
   is_draft?: boolean;
   archived_at?: string;
   completed_at?: string;
@@ -58,6 +61,7 @@ export interface CreateWorkItem {
   assignees?: string[];
   labels?: string[];
   parent?: string;
+  point?: number;
   estimate_point?: string;
   type?: string;
   type_id?: string;
@@ -81,6 +85,7 @@ export interface UpdateWorkItem {
   assignees?: string[];
   labels?: string[];
   parent?: string | null;
+  point?: number | null;
   estimate_point?: string | null;
   type?: string;
   type_id?: string | null;

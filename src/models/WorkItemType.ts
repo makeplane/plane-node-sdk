@@ -22,8 +22,9 @@ export type CreateWorkItemType = Partial<WorkItemType>;
 export type UpdateWorkItemType = Partial<WorkItemType>;
 
 /**
- * DTO for linking a property to a workspace work item type
+ * DTO for linking properties to a workspace work item type
  */
 export interface WorkspaceWorkItemTypePropertyLink {
-  property_id: string;
+  /** IDs of the workspace properties to link */
+  properties: string[];
 }

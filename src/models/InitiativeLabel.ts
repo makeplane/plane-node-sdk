@@ -1,4 +1,4 @@
-import { BaseModel } from "./common";
+import { BaseModel, PagingParams } from "./common";
 
 /**
  * InitiativeLabel model interfaces
@@ -20,7 +20,7 @@ export type CreateInitiativeLabel = Omit<
 
 export type UpdateInitiativeLabel = Partial<CreateInitiativeLabel>;
 
-export interface ListInitiativeLabelsParams {
+export interface ListInitiativeLabelsParams extends PagingParams {
   limit?: number;
   offset?: number;
   [key: string]: any;

@@ -1,4 +1,4 @@
-import { BaseModel, LogoProps } from "./common";
+import { BaseModel, LogoProps, PagingParams } from "./common";
 
 /**
  * Teamspace model interfaces
@@ -21,7 +21,7 @@ export type CreateTeamspace = Omit<
 
 export type UpdateTeamspace = Partial<CreateTeamspace>;
 
-export interface ListTeamspacesParams {
+export interface ListTeamspacesParams extends PagingParams {
   limit?: number;
   offset?: number;
   [key: string]: any;

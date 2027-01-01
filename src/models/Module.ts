@@ -1,4 +1,4 @@
-import { BaseModel } from "./common";
+import { BaseModel, RowListParams } from "./common";
 
 export interface CreateModuleRequest {
   name: string;
@@ -64,7 +64,7 @@ export interface Module extends BaseModel {
 
 export type ModuleStatusEnum = "backlog" | "planned" | "in-progress" | "paused" | "completed" | "cancelled";
 
-export interface ListModulesParamsRequest {
+export interface ListModulesParamsRequest extends RowListParams {
   limit?: number;
   offset?: number;
 }

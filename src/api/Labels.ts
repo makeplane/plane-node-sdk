@@ -1,6 +1,6 @@
 import { BaseResource } from "./BaseResource";
 import { Configuration } from "../Configuration";
-import { PaginatedResponse } from "../models/common";
+import { PaginatedResponse, RowListParams } from "../models/common";
 
 /**
  * Label model interfaces
@@ -27,7 +27,7 @@ export interface UpdateLabel {
   description?: string;
 }
 
-export interface ListLabelsParams {
+export interface ListLabelsParams extends RowListParams {
   project?: string;
   limit?: number;
   offset?: number;

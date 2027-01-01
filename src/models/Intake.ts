@@ -38,6 +38,8 @@ export type IntakeWorkItemStatusEnum = number;
 
 export interface WorkItemForIntakeRequest {
   name: string;
+  /** The description as editor JSON; `description_html` takes HTML */
+  description?: unknown;
   description_html?: string;
   priority?: PriorityEnum;
 }

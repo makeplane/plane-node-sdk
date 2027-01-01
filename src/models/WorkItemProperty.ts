@@ -1,6 +1,6 @@
 import { BaseModel, LogoProps, PropertyRelationType, PropertyType } from "./common";
 
-export type WorkItemPropertySettings = TextSettings | SliderSettings | undefined;
+export type WorkItemPropertySettings = TextSettings | DateSettings | NumberSettings | SliderSettings | undefined;
 
 /**
  * WorkItemProperty model interfaces
@@ -46,6 +46,9 @@ interface BaseCreateWorkItemProperty {
   relation_type?: PropertyRelationType;
   options?: Partial<WorkItemPropertyOption>[];
   is_multi?: boolean;
+  validation_rules?: any;
+  external_source?: string;
+  external_id?: string;
 }
 
 // Specific interfaces for each property type with their required fields
@@ -56,6 +59,7 @@ interface CreateTextWorkItemProperty extends BaseCreateWorkItemProperty {
 
 interface CreateDecimalWorkItemProperty extends BaseCreateWorkItemProperty {
   property_type: "DECIMAL";
+  settings?: NumberSettings;
 }
 
 interface CreateOptionWorkItemProperty extends BaseCreateWorkItemProperty {
@@ -70,6 +74,7 @@ interface CreateBooleanWorkItemProperty extends BaseCreateWorkItemProperty {
 
 interface CreateDateTimeWorkItemProperty extends BaseCreateWorkItemProperty {
   property_type: "DATETIME";
+  settings?: DateSettings;
 }
 
 interface CreateRelationWorkItemProperty extends BaseCreateWorkItemProperty {
@@ -114,6 +119,17 @@ export interface ListWorkItemPropertiesParams {
 export type TextSettings = {
   display_format: "single-line" | "multi-line" | "readonly";
 };
+
+export type DateSettings = {
+  display_format: "MMM dd, yyyy" | "dd/MM/yyyy" | "MM/dd/yyyy" | "yyyy/MM/dd";
+};
+
+/** How a `DECIMAL` property is shown. `decimal_places` goes from 0 to 4. */
+export type NumberSettings =
+  | { display_format: "standard"; decimal_places: number; thousand_separator: boolean }
+  | { display_format: "percentage"; decimal_places: number }
+  /** `currency_code` is ISO 4217. Leave `decimal_places` out to take the currency's own. */
+  | { display_format: "currency"; currency_code: string; decimal_places?: number };
 
 /** A Slider's bounds, as Plane returns them: always 0 and 10. */
 export type SliderSettings = {

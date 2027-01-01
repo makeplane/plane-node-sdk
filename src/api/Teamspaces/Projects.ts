@@ -1,7 +1,7 @@
 import { BaseResource } from "../BaseResource";
 import { Configuration } from "../../Configuration";
 import { Project } from "../../models/Project";
-import { PaginatedResponse } from "../../models/common";
+import { PaginatedResponse, PagingParams } from "../../models/common";
 import { AddTeamspaceProjectsRequest, RemoveTeamspaceProjectsRequest } from "../../models/Teamspace";
 
 /**
@@ -19,7 +19,7 @@ export class Projects extends BaseResource {
   async list(
     workspaceSlug: string,
     teamspaceId: string,
-    params?: { limit?: number; offset?: number }
+    params?: PagingParams & { limit?: number; offset?: number }
   ): Promise<PaginatedResponse<Project>> {
     return this.get<PaginatedResponse<Project>>(
       `/workspaces/${workspaceSlug}/teamspaces/${teamspaceId}/projects/`,

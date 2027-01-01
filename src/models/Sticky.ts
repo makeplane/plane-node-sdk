@@ -1,4 +1,4 @@
-import { BaseModel, LogoProps } from "./common";
+import { BaseModel, LogoProps, PagingParams } from "./common";
 
 /**
  * Sticky model interfaces
@@ -35,7 +35,9 @@ export type CreateSticky = Omit<
 
 export type UpdateSticky = Partial<CreateSticky>;
 
-export interface ListStickiesParams {
+export interface ListStickiesParams extends PagingParams {
+  /** Match stickies by their text */
+  query?: string;
   limit?: number;
   offset?: number;
   [key: string]: any;

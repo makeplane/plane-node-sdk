@@ -1,4 +1,4 @@
-import { BaseModel } from "./common";
+import { BaseModel, RowListParams } from "./common";
 
 /**
  * Link model interfaces
@@ -21,7 +21,7 @@ export type CreateLink = Partial<Link>;
 
 export type UpdateLink = Partial<Link>;
 
-export interface ListLinksParams {
+export interface ListLinksParams extends RowListParams {
   issue?: string;
   project?: string;
   workspace?: string;

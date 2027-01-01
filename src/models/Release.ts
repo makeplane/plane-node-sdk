@@ -51,6 +51,8 @@ export interface ReleaseTag extends BaseModel {
   commit_hash?: string;
   git_tag?: string;
   workspace: string;
+  /** The project whose own catalog this is in, or null for the workspace's */
+  project?: string | null;
   /** @deprecated Ignored by the API. Kept for backward compatibility. */
   name?: string;
   /** @deprecated Ignored by the API. Kept for backward compatibility. */
@@ -83,6 +85,8 @@ export interface ReleaseLabel extends BaseModel {
   color?: string;
   sort_order?: number;
   workspace: string;
+  /** The project whose own catalog this is in, or null for the workspace's */
+  project?: string | null;
 }
 
 export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color" | "sort_order">;

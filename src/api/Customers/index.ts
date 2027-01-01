@@ -87,22 +87,35 @@ export class Customers extends BaseResource {
   }
 
   /**
-   * Link issues to customer
+   * Link issues to customer, or to one of the customer's requests
    */
   async linkIssuesToCustomer(
     workspaceSlug: string,
     customerId: string,
-    issueIds: string[]
+    issueIds: string[],
+    params?: { customer_request_id?: string }
   ): Promise<LinkIssuesToCustomerResponse> {
-    return this.post<LinkIssuesToCustomerResponse>(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/`, {
-      issue_ids: issueIds,
-    });
+    return this.post<LinkIssuesToCustomerResponse>(
+      `/workspaces/${workspaceSlug}/customers/${customerId}/issues/`,
+      { issue_ids: issueIds },
+      params
+    );
   }
 
   /**
-   * Unlink issue from customer
+   * Unlink issue from customer. This removes every link between the two, the ones made through a
+   * request included; `customer_request_id` removes only that request's.
    */
-  async unlinkIssueFromCustomer(workspaceSlug: string, customerId: string, issueId: string): Promise<void> {
-    return this.httpDelete(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`);
+  async unlinkIssueFromCustomer(
+    workspaceSlug: string,
+    customerId: string,
+    issueId: string,
+    params?: { customer_request_id?: string }
+  ): Promise<void> {
+    return this.httpDelete(
+      `/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`,
+      undefined,
+      params
+    );
   }
 }

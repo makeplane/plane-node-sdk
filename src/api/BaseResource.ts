@@ -71,10 +71,11 @@ export abstract class BaseResource {
   /**
    * POST request
    */
-  protected async post<T>(endpoint: string, data?: any): Promise<T> {
+  protected async post<T>(endpoint: string, data?: any, params?: any): Promise<T> {
     try {
       const response = await axios.post<T>(this.buildUrl(endpoint), data, {
         headers: this.getHeaders(),
+        params,
       });
       return response.data;
     } catch (error) {

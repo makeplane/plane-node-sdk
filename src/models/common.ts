@@ -28,6 +28,22 @@ export interface PaginatedResponse<T> {
   results: T[];
 }
 
+/**
+ * Paging for a list. `cursor` is the previous page's `next_cursor`; `per_page` goes up to 100.
+ */
+export interface PagingParams {
+  per_page?: number;
+  cursor?: string;
+}
+
+/** Paging for a list that can also trim and expand its rows. */
+export interface RowListParams extends PagingParams {
+  /** Comma-separated field list to return */
+  fields?: string;
+  /** Comma-separated relations to expand */
+  expand?: string;
+}
+
 export interface Assignee {
   id: string;
   first_name?: string;

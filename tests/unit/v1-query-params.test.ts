@@ -95,12 +95,44 @@ describe("v1 query parameters (offline)", () => {
       {},
       () => client.workItems.retrieveByIdentifier("acme", "WEB-1", ["state"], ["id"]),
     ],
+    [
+      "workItemRelationDefinitions.list",
+      `${WORKSPACE}/work-item-relation-definitions/`,
+      { is_active: "true", per_page: "50", cursor: "50:1:0" },
+      PAGE,
+      () => client.workItemRelationDefinitions.list("acme", { is_active: true, per_page: 50, cursor: "50:1:0" }),
+    ],
   ];
 
   it.each(cases)("%s sends them", async (_name, path, query, reply, call) => {
     const scope = nock(BASE).get(path).query(query).reply(200, reply);
     await call();
     expect(scope.isDone()).toBe(true);
+  });
+
+  // Without the id the server links to the customer itself, and an unlink removes every link there is.
+  it("links and unlinks a work item through one customer request", async () => {
+    const scope = nock(BASE)
+      .post(`${WORKSPACE}/customers/c1/issues/`, { issue_ids: ["w1"] })
+      .query({ customer_request_id: "r1" })
+      .reply(201, {})
+      .delete(`${WORKSPACE}/customers/c1/issues/w1/`)
+      .query({ customer_request_id: "r1" })
+      .reply(204);
+    await client.customers.linkIssuesToCustomer("acme", "c1", ["w1"], { customer_request_id: "r1" });
+    await client.customers.unlinkIssueFromCustomer("acme", "c1", "w1", { customer_request_id: "r1" });
+    expect(scope.isDone()).toBe(true);
+  });
+
+  it("links properties to a workspace work item type by id", async () => {
+    const path = `${WORKSPACE}/work-item-types/t1/properties/`;
+    nock(BASE)
+      .post(path, { properties: ["p1", "p2"] })
+      .reply(201)
+      .get(path)
+      .reply(200, ["p1", "p2"]);
+    await client.workspaceWorkItemTypes.properties.create("acme", "t1", { properties: ["p1", "p2"] });
+    await expect(client.workspaceWorkItemTypes.properties.list("acme", "t1")).resolves.toEqual(["p1", "p2"]);
   });
 
   it("types the running cycles as the bare array the API answers", async () => {

@@ -4,6 +4,7 @@ import { PlaneError } from "./PlaneError";
 export interface FieldError {
   field: string;
   message: string;
+  code?: string;
 }
 
 /** The body shape of an api_v2 error response (RFC 9457). */

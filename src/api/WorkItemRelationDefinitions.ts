@@ -20,13 +20,9 @@ export class WorkItemRelationDefinitions extends BaseResource {
     workspaceSlug: string,
     params?: ListWorkItemRelationDefinitionsParams
   ): Promise<WorkItemRelationDefinition[]> {
-    const query: Record<string, string> = {};
-    if (params?.is_default !== undefined) query["is_default"] = String(params.is_default);
-    if (params?.is_active !== undefined) query["is_active"] = String(params.is_active);
-
     const data = await this.get<WorkItemRelationDefinition[] | { results: WorkItemRelationDefinition[] }>(
       `/workspaces/${workspaceSlug}/work-item-relation-definitions/`,
-      Object.keys(query).length ? query : undefined
+      params
     );
     return Array.isArray(data) ? data : data.results;
   }

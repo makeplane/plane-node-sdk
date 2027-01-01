@@ -43,7 +43,7 @@ export interface MemberFilterParams {
 /**
  * Query params for the paginated members-lite endpoints.
  */
-export interface ListMembersLiteParams extends MemberFilterParams {
+export interface ListMembersLiteParams {
   /** Number of results per page */
   per_page?: number;
   /** Pagination cursor from a previous response's next_cursor */

@@ -56,4 +56,5 @@ export type CreateWorkspacePageTemplate = Pick<
   "name" | "description" | "description_html" | "template_data" | "logo_props"
 >;
 
-export type UpdateWorkspacePageTemplate = Partial<CreateWorkspacePageTemplate>;
+/** An update that carries `template_data` is refused: a page template's content is not editable this way. */
+export type UpdateWorkspacePageTemplate = Partial<Omit<CreateWorkspacePageTemplate, "template_data">>;

@@ -1,4 +1,4 @@
-import { BaseModel, CustomerPropertyType, CustomerRelationType } from "./common";
+import { BaseModel, CustomerPropertyType, CustomerRelationType, PagingParams } from "./common";
 
 /**
  * Customer model interfaces
@@ -19,7 +19,9 @@ export type CreateCustomer = Partial<Customer>;
 
 export type UpdateCustomer = Partial<Customer>;
 
-export interface ListCustomersParams {
+export interface ListCustomersParams extends PagingParams {
+  /** Match customers by name */
+  query?: string;
   workspace?: string;
   limit?: number;
   offset?: number;
@@ -75,14 +77,16 @@ export type CreateCustomerRequest = Partial<CustomerRequest>;
 
 export type UpdateCustomerRequest = Partial<CustomerRequest>;
 
-export interface ListCustomerRequestsParams {
+export interface ListCustomerRequestsParams extends PagingParams {
+  /** Match requests by name */
+  query?: string;
   customer?: string;
   workspace?: string;
   limit?: number;
   offset?: number;
 }
 
-export interface ListCustomerPropertiesParams {
+export interface ListCustomerPropertiesParams extends PagingParams {
   workspace?: string;
   limit?: number;
   offset?: number;

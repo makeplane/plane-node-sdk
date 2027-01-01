@@ -1,4 +1,4 @@
-import { BaseModel, LogoProps } from "./common";
+import { BaseModel, LogoProps, RowListParams } from "./common";
 
 /**
  * Project model interfaces
@@ -11,14 +11,14 @@ export interface Project extends BaseModel {
   is_member: boolean;
   member_role: number;
   is_deployed: boolean;
-  cover_image_url: null;
+  cover_image_url: string | null;
   name: string;
   description: string;
   description_html?: string;
   network?: number;
   identifier?: string;
-  emoji?: null;
-  icon_prop?: null;
+  emoji?: string | null;
+  icon_prop?: Record<string, unknown> | null;
   module_view: boolean;
   cycle_view: boolean;
   issue_views_view: boolean;
@@ -33,20 +33,21 @@ export interface Project extends BaseModel {
   archived_at?: Date;
   timezone: string;
   workspace: string;
-  default_assignee: null;
-  project_lead: null;
-  cover_image_asset: null;
-  estimate: null;
-  default_state: null;
+  default_assignee: string | null;
+  project_lead: string | null;
+  cover_image_asset: string | null;
+  estimate: string | null;
+  default_state: string | null;
   logo_props?: LogoProps;
-  sort_order?: number;
+  sort_order?: number | null;
 }
 
 export type CreateProject = Pick<Project, "name" | "identifier"> & Partial<Omit<Project, "name" | "identifier">>;
 
 export type UpdateProject = Partial<Project>;
 
-export interface ListProjectsParams {
+export interface ListProjectsParams extends RowListParams {
+  order_by?: string;
   limit?: number;
   offset?: number;
 }
