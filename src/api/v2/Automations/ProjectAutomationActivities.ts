@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { AutomationActivity } from "../../../models/v2/AutomationActivity";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type ProjectAutomationActivityField = (typeof FIELDS)["project_automation_activities_list"][number];
 export type ProjectAutomationActivityOrderBy = (typeof ORDER_BY)["project_automation_activities_list"][number];
@@ -28,7 +28,7 @@ export interface ListProjectAutomationActivitiesParams {
  */
 export class ProjectAutomationActivities extends V2Resource<AutomationActivity, never, never> {
   protected path = "/workspaces/{slug}/projects/{project_id}/automations/{automation_id}/activities/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "project_automation_activities_list",
     retrieve: "project_automation_activities_retrieve",
   };

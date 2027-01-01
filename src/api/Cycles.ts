@@ -9,6 +9,8 @@ import {
   TransferCycleWorkItemRequest,
   CycleLite,
   ListCyclesLiteParams,
+  CycleListParams,
+  CurrentCycleListParams,
 } from "../models/Cycle";
 import { ListWorkItemsParams, WorkItem } from "../models/WorkItem";
 import { prepareWorkItemParams } from "./WorkItems";
@@ -56,10 +58,22 @@ export class Cycles extends BaseResource {
   }
 
   /**
+   * List the cycles running now. The API does not paginate this one.
+   */
+  async list(workspaceSlug: string, projectId: string, params: CurrentCycleListParams): Promise<Cycle[]>;
+  /**
    * List cycles with optional filtering
    */
-  async list(workspaceSlug: string, projectId: string): Promise<PaginatedResponse<Cycle>> {
-    return this.get<PaginatedResponse<Cycle>>(`/workspaces/${workspaceSlug}/projects/${projectId}/cycles/`);
+  async list(workspaceSlug: string, projectId: string, params?: CycleListParams): Promise<PaginatedResponse<Cycle>>;
+  async list(
+    workspaceSlug: string,
+    projectId: string,
+    params?: CycleListParams | CurrentCycleListParams
+  ): Promise<PaginatedResponse<Cycle> | Cycle[]> {
+    return this.get<PaginatedResponse<Cycle> | Cycle[]>(
+      `/workspaces/${workspaceSlug}/projects/${projectId}/cycles/`,
+      params
+    );
   }
 
   /**

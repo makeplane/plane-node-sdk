@@ -1,5 +1,5 @@
 import { BulkUpdateItem, BulkWriteResponse, Page } from "../../../models/v2/common";
-import { Cycle, UpdateCycle, CreateCycle } from "../../../models/v2/Cycle";
+import { Cycle, CycleArchiveRequest, UpdateCycle, CreateCycle } from "../../../models/v2/Cycle";
 import { CycleTransferRequest, CycleTransferResult } from "../../../models/v2/CycleTransfer";
 import { CycleField, CycleOrderBy, EXPAND } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
@@ -15,6 +15,12 @@ export interface ListCyclesParams {
   fields?: readonly CycleField[];
   name?: string;
   owned_by_id?: string;
+  /** Where the cycle is today. `draft` has too few dates to tell; `incomplete` has not ended yet. */
+  status?: "current" | "upcoming" | "completed" | "draft" | "incomplete";
+  /** Archived cycles are left out unless this is `true`. */
+  include_archived?: boolean;
+  /** `true` for only archived cycles, `false` for only the others. */
+  is_archived?: boolean;
   external_id?: string;
   external_source?: string;
   search?: string;
@@ -58,6 +64,8 @@ export class Cycles extends LoadsNavigableRows<Cycle, CreateCycle, UpdateCycle, 
     bulkUpdate: "cycles_bulk_update",
     bulkDelete: "cycles_bulk_delete",
     transfer: "cycles_transfer",
+    archive: "cycles_archive",
+    unarchive: "cycles_unarchive",
   };
   protected loadedIdNames = CYCLE_ID_NAMES;
 
@@ -217,6 +225,19 @@ export class Cycles extends LoadsNavigableRows<Cycle, CreateCycle, UpdateCycle, 
       pk: cycle,
       data,
     });
+  }
+
+  /**
+   * Archive a cycle that has ended. A running one is a 409 unless `complete_running` ends it now;
+   * one that has not started cannot be archived at all. `204` — no response body.
+   */
+  archive(slug: string, project: string, cycle: string, data?: CycleArchiveRequest): Promise<void> {
+    return this.doVoidAction("archive", { slug, project_id: project, pk: cycle }, data);
+  }
+
+  /** Restore an archived cycle. `204` — no response body. */
+  unarchive(slug: string, project: string, cycle: string): Promise<void> {
+    return this.doVoidAction("unarchive", { slug, project_id: project, pk: cycle });
   }
 }
 

@@ -7,6 +7,7 @@ export interface GroupMapping {
   idp_group_name?: string;
   project_id?: string | null;
   role_slug?: string | null;
+  updated_at?: string;
 }
 
 /** POST body. `idp_group_name` and `role_slug` are required by the API. */

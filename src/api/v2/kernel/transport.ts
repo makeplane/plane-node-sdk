@@ -1,7 +1,8 @@
-import axios, { AxiosInstance, isAxiosError } from "axios";
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, isAxiosError } from "axios";
 import { Configuration } from "../../../Configuration";
 import { PlaneApiError } from "../../../errors/PlaneApiError";
 import { PlaneNetworkError } from "../../../errors/PlaneNetworkError";
+import { checkedDownloadUrl } from "../../storage";
 
 export const API_V2_PREFIX = "/api/v2";
 
@@ -25,18 +26,22 @@ export class V2Transport {
     path: string,
     options: { params?: Record<string, unknown>; data?: unknown } = {}
   ): Promise<T> {
-    try {
-      const response = await this.client.request({
-        method,
-        url: path,
-        params: options.params,
-        data: options.data,
-        headers: this.authHeaders(),
-      });
+    const response = await this.send({ method, url: path, params: options.params, data: options.data });
+    return (response.status === 204 ? undefined : response.data) as T;
+  }
 
-      if (response.status >= 200 && response.status < 300) {
-        return (response.status === 204 ? undefined : response.data) as T;
-      }
+  /** Read the signed storage URL a download route redirects to, without following it. */
+  async redirectLocation(path: string): Promise<string> {
+    const response = await this.send({ method: "GET", url: path, maxRedirects: 0 });
+    return checkedDownloadUrl(response.status, response.headers.location);
+  }
+
+  private async send(config: AxiosRequestConfig): Promise<AxiosResponse> {
+    try {
+      const response = await this.client.request({ ...config, headers: this.authHeaders() });
+      // A 3xx is an answer only to the one caller that asked not to follow it.
+      const ceiling = config.maxRedirects === 0 ? 400 : 300;
+      if (response.status >= 200 && response.status < ceiling) return response;
       throw PlaneApiError.fromPayload(response.status, response.data);
     } catch (error) {
       if (error instanceof PlaneApiError) throw error;

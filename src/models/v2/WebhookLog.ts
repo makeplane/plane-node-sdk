@@ -15,4 +15,6 @@ export interface WebhookLog {
   duration_ms?: number | null;
   retry_count?: number;
   created_at?: string;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }

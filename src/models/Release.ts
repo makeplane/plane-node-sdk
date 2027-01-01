@@ -85,7 +85,7 @@ export interface ReleaseLabel extends BaseModel {
   workspace: string;
 }
 
-export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color">;
+export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color" | "sort_order">;
 
 export interface UpdateReleaseLabel {
   name?: string;
@@ -190,4 +190,24 @@ export interface AddReleaseWorkItems {
 
 export interface RemoveReleaseWorkItems {
   work_item_ids: string[];
+}
+
+/**
+ * Paging for the release lists, which answer 20 rows unless told otherwise. They return the rows
+ * alone, so name the next page yourself: `cursor` is `"<per_page>:<page>:0"`, counting pages from 0.
+ */
+export interface ReleasePageParams {
+  per_page?: number;
+  cursor?: string;
+}
+
+export interface ReleaseListParams extends ReleasePageParams {
+  /** created_at | target_date | release_date | name, with a leading `-` to reverse */
+  order_by?: string;
+}
+
+/** Query params for the release tag and release label catalogs. */
+export interface ReleaseCatalogListParams extends ReleasePageParams {
+  /** List this project's own catalog instead of the workspace's. */
+  project_id?: string;
 }

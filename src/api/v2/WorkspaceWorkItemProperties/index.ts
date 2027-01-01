@@ -1,8 +1,8 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemProperty, UpdateWorkItemProperty, CreateWorkItemProperty } from "../../../models/v2/WorkItemProperty";
-import { FIELDS, ORDER_BY } from "../generated/constants";
+import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
-import { OperationId } from "../kernel/resource";
+import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
 import {
   LoadedWorkspaceWorkItemProperty,
@@ -14,10 +14,13 @@ import { WorkItemPropertyContexts } from "./Contexts";
 import { WorkspaceWorkItemPropertyOptions } from "./Options";
 
 export type WorkspaceWorkItemPropertyField = (typeof FIELDS)["workspace_work_item_properties_list"][number];
+/** `options`, as full rows, and `contexts`, answered under `$loaded.expanded.contexts`. */
+export type WorkspaceWorkItemPropertyExpand = (typeof EXPAND)["workspace_work_item_properties_list"][number];
 export type WorkspaceWorkItemPropertyOrderBy = (typeof ORDER_BY)["workspace_work_item_properties_list"][number];
 
 export interface ListWorkspaceWorkItemPropertiesParams {
   fields?: readonly WorkspaceWorkItemPropertyField[];
+  expand?: readonly WorkspaceWorkItemPropertyExpand[];
   name?: string;
   /** The label a user sees in the UI, as opposed to `name`, which is the server-derived slug. Case-insensitive exact match. */
   display_name?: string;
@@ -34,9 +37,10 @@ export interface ListWorkspaceWorkItemPropertiesParams {
   count?: boolean;
 }
 
-/** `?fields=` on a single-row read or write. The golden declares no `?expand=` on this family. */
+/** `?fields=`/`?expand=` on a single-row read or write. */
 export interface WorkspaceWorkItemPropertyShapeParams {
   fields?: readonly WorkspaceWorkItemPropertyField[];
+  expand?: readonly WorkspaceWorkItemPropertyExpand[];
 }
 
 /**
@@ -56,7 +60,7 @@ export class WorkspaceWorkItemProperties extends LoadsNavigableRows<
   WorkspaceWorkItemPropertyNavigation
 > {
   protected path = "/workspaces/{slug}/work-item-properties/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workspace_work_item_properties_list",
     retrieve: "workspace_work_item_properties_retrieve",
     create: "workspace_work_item_properties_create",
@@ -64,6 +68,7 @@ export class WorkspaceWorkItemProperties extends LoadsNavigableRows<
     delete: "workspace_work_item_properties_destroy",
   };
   protected loadedIdNames = WORKSPACE_WORK_ITEM_PROPERTY_ID_NAMES;
+  protected expandedUnderLoaded = ["contexts"];
 
   /** Contexts scoping this property's applicability/default to projects and/or work item types. */
   public contexts: WorkItemPropertyContexts;
@@ -125,7 +130,7 @@ export class WorkspaceWorkItemProperties extends LoadsNavigableRows<
   retrieve<F extends Exclude<WorkspaceWorkItemPropertyField, "all"> & keyof WorkItemProperty>(
     slug: string,
     property: string,
-    params: { fields: readonly F[] }
+    params: WorkspaceWorkItemPropertyShapeParams & { fields: readonly F[] }
   ): Promise<LoadedWorkspaceWorkItemPropertyRow<Pick<WorkItemProperty, F | "id">>>;
   retrieve(
     slug: string,

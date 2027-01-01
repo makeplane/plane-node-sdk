@@ -159,8 +159,8 @@ describe("Estimates.points (v2)", () => {
   });
 
   it("rejects an unknown order_by before making the request", async () => {
-    await expect(make().list(SLUG, PROJECT, ESTIMATE, { order_by: "value" as never })).rejects.toThrow(
-      /Unknown order_by 'value' for estimate_points_list/
+    await expect(make().list(SLUG, PROJECT, ESTIMATE, { order_by: "nope" as never })).rejects.toThrow(
+      /Unknown order_by 'nope' for estimate_points_list/
     );
   });
 

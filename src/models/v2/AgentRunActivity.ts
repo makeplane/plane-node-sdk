@@ -1,3 +1,5 @@
+import { UserLite } from "./Expanded";
+
 /**
  * The golden's `AgentRunActivityTypeEnum`. An agent posts `thought`, `action`, `response`,
  * `elicitation` or `error`; a person posts only `prompt`.
@@ -34,6 +36,8 @@ export type AgentRunActivityContent = AgentRunActivityActionContent | AgentRunAc
  */
 export interface AgentRunActivity {
   id: string;
+  /** You get this only if you send `expand=actor`. */
+  actor?: UserLite | null;
   actor_id?: string | null;
   agent_run_id?: string;
   /** The work item comment this activity was mirrored to, or null. */

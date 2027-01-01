@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemTemplate, UpdateWorkItemTemplate, CreateWorkItemTemplate } from "../../../models/v2/WorkItemTemplate";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkspaceWorkItemTemplateField = (typeof FIELDS)["workspace_work_item_templates_list"][number];
 export type WorkspaceWorkItemTemplateOrderBy = (typeof ORDER_BY)["workspace_work_item_templates_list"][number];
@@ -10,6 +10,8 @@ export interface ListWorkspaceWorkItemTemplatesParams {
   fields?: readonly WorkspaceWorkItemTemplateField[];
   is_published?: boolean;
   short_id?: string;
+  /** `"all"` adds the templates of the projects you can see; omit for workspace templates only. */
+  scope?: "all";
   search?: string;
   order_by?: WorkspaceWorkItemTemplateOrderBy;
   offset?: number;
@@ -33,7 +35,7 @@ export class WorkspaceWorkItemTemplates extends V2Resource<
   UpdateWorkItemTemplate
 > {
   protected path = "/workspaces/{slug}/work-item-templates/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workspace_work_item_templates_list",
     retrieve: "workspace_work_item_templates_retrieve",
     create: "workspace_work_item_templates_create",

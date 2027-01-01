@@ -3,21 +3,34 @@
 /** Every field except `id` is optional — see {@link WorkItemProperty} for why. */
 export interface WorkItemPropertyOptionLite {
   id: string;
+  color?: string | null;
+  context_id?: string | null;
   description?: string;
   external_id?: string | null;
   external_source?: string | null;
+  is_active?: boolean;
   is_default?: boolean;
+  logo_props?: unknown;
   name?: string;
+  /** The option one level up. Only for a cascading property. */
+  parent_id?: string | null;
+  /** Display settings for the option, such as `{"color": "#DC2626"}`. Empty when the option has no color. */
+  settings?: unknown;
   sort_order?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `name` is required by the API. */
 export interface CreateWorkItemPropertyOption {
   name: string;
+  color?: unknown;
   description?: string;
   external_id?: string | null;
   external_source?: string | null;
+  is_active?: boolean;
   is_default?: boolean;
+  settings?: unknown;
 }
 
 /** PATCH body — every field optional. v2 has no PUT. */

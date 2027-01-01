@@ -103,6 +103,8 @@ export interface CustomerProperty extends BaseModel {
   is_multi?: boolean;
   validation_rules?: any;
   workspace?: string;
+  /** Only on an `OPTION` property. */
+  options?: (BaseModel & { name: string; description?: string; is_default?: boolean; sort_order?: number })[];
 }
 
 export interface CreateCustomerPropertyRequest {
@@ -123,6 +125,8 @@ export interface CreateCustomerPropertyRequest {
   external_id?: string;
   created_by?: string;
   updated_by?: string;
+  /** The choices of an `OPTION` property. */
+  options?: { name: string; description?: string; is_default?: boolean }[];
 }
 
 export interface UpdateCustomerPropertyRequest {
@@ -143,6 +147,11 @@ export interface UpdateCustomerPropertyRequest {
   external_id?: string;
   created_by?: string;
   updated_by?: string;
+  /** Changes the choices that carry an `id` and adds the ones that do not. The rest stay as they are. */
+  options?: (
+    | { id: string; name?: string; description?: string; is_default?: boolean }
+    | { name: string; description?: string; is_default?: boolean }
+  )[];
 }
 
 export interface LinkIssuesToCustomerResponse {

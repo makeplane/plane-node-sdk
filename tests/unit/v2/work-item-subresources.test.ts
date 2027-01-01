@@ -33,16 +33,21 @@ describe("WorkItems.attachments (v2)", () => {
     const createBody = { name: "file.png", size: 1024 };
     nock(BASE)
       .post(collection, createBody)
-      .reply(201, { id: "a1", name: "file.png", is_uploaded: false, asset_url: "https://upload.example.com/a1" });
+      .reply(200, {
+        asset_id: "a1",
+        asset_url: null,
+        attachment: { id: "a1", name: "file.png", is_uploaded: false },
+        upload_data: { url: "https://storage.example.com/", fields: { key: "a1" } },
+      });
     nock(BASE).patch(`${collection}a1/`, { is_uploaded: true }).reply(200, { id: "a1", is_uploaded: true });
     nock(BASE).delete(`${collection}a1/`).reply(204);
 
     const attachments = make();
     const created = await attachments.create(SLUG, PROJECT, WORK_ITEM, createBody);
-    expect(created.is_uploaded).toBe(false);
-    expect(created.asset_url).toBeTruthy();
+    expect(created.attachment.is_uploaded).toBe(false);
+    expect(created.upload_data?.fields).toEqual({ key: "a1" });
 
-    const confirmed = await attachments.update(SLUG, PROJECT, WORK_ITEM, "a1", { is_uploaded: true });
+    const confirmed = await attachments.update(SLUG, PROJECT, WORK_ITEM, created.asset_id, { is_uploaded: true });
     expect(confirmed.is_uploaded).toBe(true);
 
     await expect(attachments.delete(SLUG, PROJECT, WORK_ITEM, "a1")).resolves.toBeUndefined();

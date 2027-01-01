@@ -134,6 +134,7 @@ export interface WorkItemPropertyOption extends BaseModel {
   project?: string;
   is_default?: boolean;
   logo_props?: LogoProps;
+  settings?: Record<string, unknown>;
 }
 
 export type CreateWorkItemPropertyOption = Partial<WorkItemPropertyOption>;

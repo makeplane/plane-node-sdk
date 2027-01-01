@@ -6,16 +6,22 @@ import {
   CreateWorkItemRelationDefinition,
 } from "../../models/v2/WorkItemRelationDefinition";
 import { FIELDS } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type WorkItemRelationDefinitionField = (typeof FIELDS)["work_item_relation_definitions_list"][number];
 
 export interface ListWorkItemRelationDefinitionsParams {
   fields?: readonly WorkItemRelationDefinitionField[];
+  is_active?: boolean;
+  is_default?: boolean;
   offset?: number;
   per_page?: number;
+  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  paginate?: "cursor";
+  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
+  cursor?: string;
   count?: boolean;
-  // No `order_by`/`search`/`paginate` — the golden gives this operation none of the three.
+  // No `order_by`/`search` — the golden gives this operation neither.
 }
 
 /** `?fields=` on a single-row read or write. */
@@ -30,7 +36,7 @@ export class WorkItemRelationDefinitions extends V2Resource<
   UpdateWorkItemRelationDefinition
 > {
   protected path = "/workspaces/{slug}/work-item-relation-definitions/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "work_item_relation_definitions_list",
     retrieve: "work_item_relation_definitions_retrieve",
     create: "work_item_relation_definitions_create",

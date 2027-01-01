@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { Sticky, UpdateSticky, CreateSticky } from "../../models/v2/Sticky";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type StickyField = (typeof FIELDS)["stickies_list"][number];
 export type StickyOrderBy = (typeof ORDER_BY)["stickies_list"][number];
@@ -29,7 +29,7 @@ export interface StickyFieldsParams {
 /** Personal sticky notes; each caller sees only their own. */
 export class Stickies extends V2Resource<Sticky, CreateSticky, UpdateSticky> {
   protected path = "/workspaces/{slug}/stickies/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "stickies_list",
     retrieve: "stickies_retrieve",
     create: "stickies_create",

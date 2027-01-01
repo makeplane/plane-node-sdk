@@ -11,6 +11,10 @@ export interface EstimatePoint {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  project_id?: string;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** POST body. `value` is required by the API. */

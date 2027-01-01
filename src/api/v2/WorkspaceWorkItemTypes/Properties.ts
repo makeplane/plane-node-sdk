@@ -5,6 +5,7 @@ import {
   ListWorkItemTypePropertiesParams,
   PROPERTY_LINK_MAX_IDS,
   WorkItemTypePropertyField,
+  WorkItemTypePropertyShapeParams,
 } from "../WorkItemTypes/Properties";
 
 /**
@@ -71,19 +72,19 @@ export class WorkspaceWorkItemTypeProperties extends V2Resource<WorkItemProperty
     slug: string,
     type: string,
     property: string,
-    params: { fields: readonly F[] }
+    params: WorkItemTypePropertyShapeParams & { fields: readonly F[] }
   ): Promise<Pick<WorkItemProperty, F | "id">>;
   retrieve(
     slug: string,
     type: string,
     property: string,
-    params?: { fields?: readonly WorkItemTypePropertyField[] }
+    params?: WorkItemTypePropertyShapeParams
   ): Promise<WorkItemProperty>;
   retrieve(
     slug: string,
     type: string,
     property: string,
-    params?: { fields?: readonly WorkItemTypePropertyField[] }
+    params?: WorkItemTypePropertyShapeParams
   ): Promise<WorkItemProperty> {
     return this.doRetrieve(this._at(slug, type, property), params as Record<string, unknown>);
   }

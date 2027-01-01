@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { AuditLog, AuditLogCategory, AuditLogOutcome } from "../../models/v2/AuditLog";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type AuditLogField = (typeof FIELDS)["audit_logs_list"][number];
 export type AuditLogOrderBy = (typeof ORDER_BY)["audit_logs_list"][number];
@@ -20,12 +20,14 @@ export interface ListAuditLogsParams {
   created_before?: string;
   search?: string;
   order_by?: AuditLogOrderBy;
+  /** @deprecated Audit logs page by cursor only; the API answers an offset with a 400. Use `cursor`. */
   offset?: number;
   per_page?: number;
-  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  /** Audit logs always page by cursor, so this changes nothing here. */
   paginate?: "cursor";
   /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
   cursor?: string;
+  /** @deprecated A cursor page carries no total. */
   count?: boolean;
 }
 
@@ -34,10 +36,10 @@ export interface AuditLogFieldsParams {
   fields?: readonly AuditLogField[];
 }
 
-/** Workspace audit logs. Read-only, cursor- or offset-paginated. */
+/** Workspace audit logs. Read-only, cursor-paginated. */
 export class AuditLogs extends V2Resource<AuditLog, never, never> {
   protected path = "/workspaces/{slug}/audit-logs/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "audit_logs_list",
     retrieve: "audit_logs_retrieve",
   };

@@ -5,6 +5,7 @@ export interface ReleaseChangelog {
   description_html?: string | null;
   description_json?: unknown;
   release_id?: string;
+  workspace_id?: string;
 }
 
 /** PATCH body. There is no create — the row is auto-created empty by `GET`. */

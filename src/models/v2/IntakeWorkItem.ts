@@ -24,6 +24,9 @@ export interface IntakeWorkItem {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** Create/update body — one shape for both. `name` required to create; PATCH also folds v1's triage-status endpoint. */

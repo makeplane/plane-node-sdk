@@ -67,7 +67,15 @@ export interface WorkspaceWorkItemPropertyNavigation {
   readonly contexts: Owned<WorkItemPropertyContexts, WorkspaceWorkItemPropertyIds>;
 }
 
-/** A fetched workspace-scoped work item property row that is also the place its options and contexts live. */
-export type LoadedWorkspaceWorkItemPropertyRow<TRow> = Loaded<TRow, WorkspaceWorkItemPropertyNavigation>;
+/**
+ * A fetched workspace-scoped work item property row that is also the place its options and contexts live.
+ *
+ * `contexts` is the navigation property here, so the rows `expand: ["contexts"]` adds are in
+ * `$loaded.expanded.contexts`.
+ */
+export type LoadedWorkspaceWorkItemPropertyRow<TRow> = Loaded<
+  Omit<TRow, "contexts">,
+  WorkspaceWorkItemPropertyNavigation
+>;
 
 export type LoadedWorkspaceWorkItemProperty = LoadedWorkspaceWorkItemPropertyRow<WorkItemProperty>;

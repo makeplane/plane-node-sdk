@@ -4,9 +4,13 @@ export interface WorkItemLink {
   created_at?: string;
   created_by_id?: string | null;
   metadata?: unknown;
+  project_id?: string;
   title?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
   url?: string;
   work_item_id?: string;
+  workspace_id?: string;
 }
 
 /** POST body. `url` is required by the API. */

@@ -60,10 +60,13 @@ export interface CreateWorkItem {
   parent?: string;
   estimate_point?: string;
   type?: string;
+  type_id?: string;
   module?: string;
   target_date?: string;
   start_date?: string;
   priority?: PriorityEnum;
+  external_source?: string;
+  external_id?: string;
 }
 
 /**
@@ -80,10 +83,13 @@ export interface UpdateWorkItem {
   parent?: string | null;
   estimate_point?: string | null;
   type?: string;
+  type_id?: string | null;
   module?: string;
   target_date?: string | null;
   start_date?: string | null;
   priority?: PriorityEnum;
+  external_source?: string | null;
+  external_id?: string | null;
 }
 
 export interface ListWorkItemsParams {
@@ -170,6 +176,10 @@ export interface AdvancedSearchWorkItem {
    */
   pql?: string;
   limit?: number;
+  /** Search only this project, unless `workspace_search` is set. */
+  project_id?: string;
+  /** Search every project, whatever `project_id` says. */
+  workspace_search?: boolean;
 }
 
 /**

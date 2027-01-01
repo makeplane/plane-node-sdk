@@ -21,6 +21,8 @@ export interface Customer {
   customer_request_count?: number;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `name` is required by the API. */

@@ -62,6 +62,11 @@ describe("V2Transport", () => {
     }
   });
 
+  it("refuses a 3xx that it was not asked to read", async () => {
+    nock(BASE).get("/api/v2/workspaces/acme/").reply(304);
+    await expect(makeTransport().request("GET", "/workspaces/acme/")).rejects.toBeInstanceOf(PlaneApiError);
+  });
+
   it("returns undefined for 204", async () => {
     nock(BASE).delete("/api/v2/workspaces/acme/projects/ENG/states/x/").reply(204);
 

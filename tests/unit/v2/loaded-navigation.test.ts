@@ -371,6 +371,25 @@ describe.each(NAVIGABLE.map((entry) => [entry.key, entry] as const))("%s", (_key
     expect(() => fullRowOf(resource)).not.toThrow();
   });
 
+  it("moves only real `?expand=` collisions under `$loaded.expanded`", () => {
+    // `expandedUnderLoaded` is the other way out of a collision, and it takes a key off the row, so
+    // it must never hide data nobody asked for: each name has to be an `?expand=` value, never a
+    // field the API sends unasked, and has to clash with a navigation property right now.
+    const resource = instantiate(entry);
+    const declared = (resource as unknown as { expandedUnderLoaded: readonly string[] }).expandedUnderLoaded;
+    const offered = (table: object): Set<string> =>
+      new Set(
+        Object.values(operationsOf(resource)).flatMap((id) => (table as Record<string, readonly string[]>)[id] ?? [])
+      );
+    const properties = navigationProperties(rowOf(resource));
+
+    expect({
+      notAnExpand: declared.filter((name) => !offered(EXPAND).has(name)),
+      aField: declared.filter((name) => offered(FIELDS).has(name)),
+      noCollision: declared.filter((name) => !properties.includes(name)),
+    }).toEqual({ notAnExpand: [], aField: [], noCollision: [] });
+  });
+
   it("refuses a grandchild reached through the view, naming both routes it could take", () => {
     // The Python SDK's `Owned.__getattr__` answered a *sub-resource* here — unbound, with
     // the ids the row already held silently dropped — so `project.estimates.points` meant

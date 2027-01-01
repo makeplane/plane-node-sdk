@@ -20,8 +20,16 @@ export class Intake extends BaseResource {
   /**
    * Retrieve an intake issue by ID
    */
-  async retrieve(workspaceSlug: string, projectId: string, intakeId: string): Promise<IntakeWorkItem> {
-    return this.get<IntakeWorkItem>(`/workspaces/${workspaceSlug}/projects/${projectId}/intake-issues/${intakeId}/`);
+  async retrieve(
+    workspaceSlug: string,
+    projectId: string,
+    intakeId: string,
+    params?: { fields?: string; expand?: string }
+  ): Promise<IntakeWorkItem> {
+    return this.get<IntakeWorkItem>(
+      `/workspaces/${workspaceSlug}/projects/${projectId}/intake-issues/${intakeId}/`,
+      params
+    );
   }
 
   /**

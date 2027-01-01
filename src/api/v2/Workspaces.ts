@@ -14,8 +14,10 @@ import { AnyOperationId } from "./kernel/resource";
 import { V2Transport } from "./kernel/transport";
 import { LoadedWorkspace, LoadedWorkspaceRow, WORKSPACE_ID_NAMES, WorkspaceNavigation } from "./loaded/Workspace";
 import { WorkspacePermissions } from "./Permissions";
+import { WorkspacePageTemplates } from "./PageTemplates/WorkspaceTemplates";
 import { PermissionSchemes } from "./PermissionSchemes";
 import { Projects } from "./Projects";
+import { ProjectTemplates } from "./ProjectTemplates";
 import { Roles } from "./Roles";
 import { Stickies } from "./Stickies";
 import { Teamspaces } from "./Teamspaces";
@@ -23,6 +25,7 @@ import { Wiki } from "./Wiki";
 import { WorkItemRelationDefinitions } from "./WorkItemRelationDefinitions";
 import { WorkspaceWorkItemTemplates } from "./WorkItemTemplates/WorkspaceTemplates";
 import { WorkspaceMembers } from "./WorkspaceMembers";
+import { WorkspaceStates } from "./WorkspaceStates";
 import { WorkspaceViews } from "./WorkspaceViews";
 import { WorkspaceAutomations } from "./Automations/WorkspaceAutomations";
 import { Customers } from "./Customers";
@@ -81,6 +84,10 @@ export class Workspaces extends LoadsNavigableRows<Workspace, never, never, Work
   public workItems: WorkspaceWorkItems;
   public workItemRelationDefinitions: WorkItemRelationDefinitions;
   public workItemTemplates: WorkspaceWorkItemTemplates;
+  public pageTemplates: WorkspacePageTemplates;
+  public projectTemplates: ProjectTemplates;
+  /** The states the workspace defines for its projects, used once it manages states centrally. */
+  public states: WorkspaceStates;
   public assets: Assets;
   public artifacts: Artifacts;
   public stickies: Stickies;
@@ -136,6 +143,9 @@ export class Workspaces extends LoadsNavigableRows<Workspace, never, never, Work
     this.workItems = new WorkspaceWorkItems(transport);
     this.workItemRelationDefinitions = new WorkItemRelationDefinitions(transport);
     this.workItemTemplates = new WorkspaceWorkItemTemplates(transport);
+    this.pageTemplates = new WorkspacePageTemplates(transport);
+    this.projectTemplates = new ProjectTemplates(transport);
+    this.states = new WorkspaceStates(transport);
     this.assets = new Assets(transport);
     this.artifacts = new Artifacts(transport);
     this.stickies = new Stickies(transport);
@@ -172,6 +182,9 @@ export class Workspaces extends LoadsNavigableRows<Workspace, never, never, Work
       workItems: () => owned(this.workItems, ids, meta.idNames),
       workItemRelationDefinitions: () => owned(this.workItemRelationDefinitions, ids, meta.idNames),
       workItemTemplates: () => owned(this.workItemTemplates, ids, meta.idNames),
+      pageTemplates: () => owned(this.pageTemplates, ids, meta.idNames),
+      projectTemplates: () => owned(this.projectTemplates, ids, meta.idNames),
+      states: () => owned(this.states, ids, meta.idNames),
       assets: () => owned(this.assets, ids, meta.idNames),
       artifacts: () => owned(this.artifacts, ids, meta.idNames),
       stickies: () => owned(this.stickies, ids, meta.idNames),

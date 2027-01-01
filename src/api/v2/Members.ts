@@ -15,6 +15,15 @@ export interface ListMembersParams {
   member_id__in?: readonly string[];
   role?: string;
   role__in?: readonly string[];
+  display_name?: string;
+  /** Part of an email address. A workspace guest gets no results. */
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  /** `true` for only bots, `false` for only people; omit for both. */
+  is_bot?: boolean;
+  /** Defaults to `"active"`. */
+  status?: "active" | "inactive" | "all";
   search?: string;
   order_by?: ProjectMemberOrderBy;
   offset?: number;

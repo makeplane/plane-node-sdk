@@ -8,6 +8,8 @@ export interface WorkspaceInvite {
   responded_at?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body for a single invite. `role` defaults to `"member"` server-side when omitted. */

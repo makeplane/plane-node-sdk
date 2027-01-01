@@ -1,4 +1,4 @@
-import { BaseModel } from "./common";
+import { BaseModel, LogoProps } from "./common";
 
 /**
  * Project model interfaces
@@ -38,6 +38,8 @@ export interface Project extends BaseModel {
   cover_image_asset: null;
   estimate: null;
   default_state: null;
+  logo_props?: LogoProps;
+  sort_order?: number;
 }
 
 export type CreateProject = Pick<Project, "name" | "identifier"> & Partial<Omit<Project, "name" | "identifier">>;

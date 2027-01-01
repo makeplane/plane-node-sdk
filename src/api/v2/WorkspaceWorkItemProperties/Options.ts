@@ -12,6 +12,8 @@ export type WorkspaceWorkItemPropertyOptionOrderBy =
 
 export interface ListWorkspaceWorkItemPropertyOptionsParams {
   name?: string;
+  /** Only the options offered in this context. */
+  context_id?: string;
   external_id?: string;
   external_source?: string;
   search?: string;
@@ -41,7 +43,7 @@ export class WorkspaceWorkItemPropertyOptions extends V2Resource<
   protected path = "/workspaces/{slug}/work-item-properties/{property_id}/options/";
   protected operations: Record<string, AnyOperationId> = {
     // See `WorkItemPropertyOptions.operations` for why this cast is necessary and safe.
-    list: "workspace_work_item_property_options_list" as OperationId,
+    list: "workspace_work_item_property_options_list",
     create: "workspace_work_item_property_options_create",
     delete: "workspace_work_item_property_options_destroy",
     update: "workspace_work_item_property_options_partial_update",

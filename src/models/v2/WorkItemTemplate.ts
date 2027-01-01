@@ -22,11 +22,16 @@ export interface WorkItemTemplate {
   description_html?: string;
   is_published?: boolean;
   name?: string;
+  /** The project of the template. It is `null` for a workspace template. */
+  project_id?: string | null;
   short_description?: string | null;
   short_id?: string | null;
   slug?: string | null;
   template_data?: WorkItemTemplateData | null;
   template_type?: string;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** POST body. `name` and `template_data` are required by the API. */

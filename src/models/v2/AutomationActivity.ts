@@ -16,5 +16,7 @@ export interface AutomationActivity {
   node_execution_id?: string | null;
   old_identifier?: string | null;
   old_value?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
   verb?: string;
 }

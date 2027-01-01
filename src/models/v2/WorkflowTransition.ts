@@ -12,6 +12,8 @@ export interface WorkflowTransition {
   member_ids?: string[];
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** Create/update a transition. `state_id` (source state's project State id) is required on create, ignored on update. */

@@ -1,14 +1,17 @@
 import { MultipleMatchesFoundError, NoMatchFoundError } from "../../errors/PlaneApiError";
 import { Page } from "../../models/v2/common";
 import { Role, RoleNamespace } from "../../models/v2/Role";
-import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { EXPAND, FIELDS, ORDER_BY } from "./generated/constants";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type RoleField = (typeof FIELDS)["roles_list"][number];
+/** `permission_schemes` — the schemes behind `permission_scheme_ids`, as objects. */
+export type RoleExpand = (typeof EXPAND)["roles_list"][number];
 export type RoleOrderBy = (typeof ORDER_BY)["roles_list"][number];
 
 export interface ListRolesParams {
   fields?: readonly RoleField[];
+  expand?: readonly RoleExpand[];
   is_system?: boolean;
   namespace?: RoleNamespace;
   /**
@@ -20,20 +23,25 @@ export interface ListRolesParams {
    * the API really offers unreachable. `list` maps it back onto the `slug` query key.
    */
   roleSlug?: string;
+  /** `true` leaves out the built-in roles. */
+  workspace_only?: boolean;
   search?: string;
   order_by?: RoleOrderBy;
   offset?: number;
   per_page?: number;
-  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  /** @deprecated This route pages by `offset` only. */
   paginate?: "cursor";
-  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
+  /** @deprecated This route pages by `offset` only. */
   cursor?: string;
   count?: boolean;
 }
 
-/** `?fields=` on a single-row read. */
+/** What a single-row read accepts. */
 export interface RoleFieldsParams {
   fields?: readonly RoleField[];
+  expand?: readonly RoleExpand[];
+  /** `true` answers a built-in role with a 404. */
+  workspace_only?: boolean;
 }
 
 /** `{ roleSlug: "admin" }` -> `{ slug: "admin" }`: the query key the golden declares. */
@@ -46,7 +54,7 @@ function withRoleSlug(params?: ListRolesParams): Record<string, unknown> | undef
 /** Workspace roles — system and custom. Read-only: no create/update/delete/upsert (full role CRUD lives only in the app UI). */
 export class Roles extends V2Resource<Role, never, never> {
   protected path = "/workspaces/{slug}/roles/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "roles_list",
     retrieve: "roles_retrieve",
   };
@@ -80,7 +88,7 @@ export class Roles extends V2Resource<Role, never, never> {
   retrieve<F extends Exclude<RoleField, "all"> & keyof Role>(
     slug: string,
     role: string,
-    params: { fields: readonly F[] }
+    params: RoleFieldsParams & { fields: readonly F[] }
   ): Promise<Pick<Role, F | "id">>;
   retrieve(slug: string, role: string, params?: RoleFieldsParams): Promise<Role>;
   retrieve(slug: string, role: string, params?: RoleFieldsParams): Promise<Role> {

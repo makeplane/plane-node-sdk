@@ -3,7 +3,7 @@ import { Page } from "../../../models/v2/common";
 import { Workflow, UpdateWorkflow, CreateWorkflow } from "../../../models/v2/Workflow";
 import { FIELDS, ORDER_BY } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
-import { OperationId } from "../kernel/resource";
+import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
 import { LoadedWorkflow, LoadedWorkflowRow, WORKFLOW_ID_NAMES, WorkflowNavigation } from "../loaded/Workflow";
 import { WorkflowStates } from "./States";
@@ -39,7 +39,7 @@ export interface WorkflowShapeParams {
  */
 export class Workflows extends LoadsNavigableRows<Workflow, CreateWorkflow, UpdateWorkflow, WorkflowNavigation> {
   protected path = "/workspaces/{slug}/projects/{project_id}/workflows/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workflows_list",
     retrieve: "workflows_retrieve",
     create: "workflows_create",

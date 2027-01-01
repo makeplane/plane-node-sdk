@@ -1,6 +1,6 @@
 import { BaseResource } from "../BaseResource";
 import { Configuration } from "../../Configuration";
-import { AddReleaseItemLabel, ReleaseLabel } from "../../models/Release";
+import { AddReleaseItemLabel, ReleaseLabel, ReleasePageParams } from "../../models/Release";
 
 /**
  * ReleaseItemLabels sub-resource
@@ -11,9 +11,11 @@ export class ItemLabels extends BaseResource {
     super(config);
   }
 
-  async list(workspaceSlug: string, releaseId: string): Promise<ReleaseLabel[]> {
+  /** One page of the release's labels, 20 by default. */
+  async list(workspaceSlug: string, releaseId: string, params?: ReleasePageParams): Promise<ReleaseLabel[]> {
     const data = await this.get<ReleaseLabel[] | { results: ReleaseLabel[] }>(
-      `/workspaces/${workspaceSlug}/releases/${releaseId}/labels/`
+      `/workspaces/${workspaceSlug}/releases/${releaseId}/labels/`,
+      params
     );
     return Array.isArray(data) ? data : data.results;
   }

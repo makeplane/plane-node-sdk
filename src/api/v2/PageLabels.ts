@@ -20,11 +20,15 @@ export interface ListPageLabelsParams {
   count?: boolean;
 }
 
-/** `listAttached` params. Offset-paged only: the golden offers no `paginate`/`cursor` on this route. */
+/** `listAttached` params. */
 export interface ListAttachedPageLabelsParams {
   fields?: readonly PageLabelField[];
   offset?: number;
   per_page?: number;
+  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  paginate?: "cursor";
+  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
+  cursor?: string;
   count?: boolean;
 }
 

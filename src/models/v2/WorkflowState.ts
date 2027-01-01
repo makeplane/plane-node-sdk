@@ -12,6 +12,8 @@ export interface WorkflowState {
   is_default?: boolean;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body to attach project states — diverges from the golden's documented schema; actual body is `{state_ids: [...]}`, returns an array. */

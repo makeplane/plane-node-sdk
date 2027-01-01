@@ -18,6 +18,7 @@ export interface AutomationNode {
   next_scheduled_at?: string | null;
   node_type?: AutomationNodeType;
   updated_at?: string;
+  updated_by_id?: string | null;
   version_id?: string;
 }
 

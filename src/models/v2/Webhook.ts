@@ -7,8 +7,13 @@ export interface Webhook {
   created_at?: string;
   created_by_id?: string | null;
   is_active?: boolean;
+  last_used_filter?: string;
   name?: string | null;
+  pql_filters?: unknown;
+  rich_filters?: unknown;
   scopes?: string[];
+  updated_at?: string;
+  updated_by_id?: string | null;
   url?: string;
   version?: string;
 }
@@ -18,7 +23,12 @@ export interface CreateWebhook {
   url: string;
   content_type?: WebhookContentType;
   is_active?: boolean;
+  /** Which filter the webhook uses: `rich_filters` is the one that people pick in the app, and `pql_filters` is a PQL query. If you send only one of them, this changes to that one. */
+  last_used_filter?: string;
   name?: string | null;
+  /** Only call the webhook for work items that match this PQL query: `{"stripped": "<query>"}`. */
+  pql_filters?: unknown;
+  rich_filters?: unknown;
   scopes?: string[];
   version?: string;
 }

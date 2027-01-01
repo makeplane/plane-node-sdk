@@ -7,7 +7,7 @@ import {
   CreateWorkItemTemplate,
 } from "../../../models/v2/WorkItemTemplate";
 import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkItemTemplateField = (typeof FIELDS)["project_work_item_templates_list"][number];
 export type WorkItemTemplateOrderBy = (typeof ORDER_BY)["project_work_item_templates_list"][number];
@@ -48,7 +48,7 @@ export class ProjectWorkItemTemplates extends V2Resource<
   UpdateWorkItemTemplate
 > {
   protected path = "/workspaces/{slug}/projects/{project_id}/work-item-templates/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "project_work_item_templates_list",
     retrieve: "project_work_item_templates_retrieve",
     create: "project_work_item_templates_create",

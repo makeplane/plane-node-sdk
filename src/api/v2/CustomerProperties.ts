@@ -6,7 +6,7 @@ import {
   CreateCustomerProperty,
 } from "../../models/v2/CustomerProperty";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type CustomerPropertyField = (typeof FIELDS)["customer_properties_list"][number];
 export type CustomerPropertyOrderBy = (typeof ORDER_BY)["customer_properties_list"][number];
@@ -38,7 +38,7 @@ export interface CustomerPropertyFieldsParams {
 /** Custom properties on a workspace's customers. Workspace-scoped, and unrelated to work-item properties. */
 export class CustomerProperties extends V2Resource<CustomerProperty, CreateCustomerProperty, UpdateCustomerProperty> {
   protected path = "/workspaces/{slug}/customer-properties/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "customer_properties_list",
     retrieve: "customer_properties_retrieve",
     create: "customer_properties_create",

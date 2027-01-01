@@ -27,9 +27,8 @@
  *   it is a child of a band member rather than a member — `loaded-navigation.test.ts`
  *   owns that rule.
  *
- * That derivation is independent of the constructors: the templates would still name all
- * 53 band members — 34 workspace-level, 19 project-level — if `Workspaces` and `Projects`
- * attached nothing at all.
+ * That derivation is independent of the constructors: the templates would still name every
+ * band member if `Workspaces` and `Projects` attached nothing at all.
  *
  * The rule then has three halves, and all three matter:
  *
@@ -40,7 +39,8 @@
  *    reached 3 of its 15 children.
  * 2. **Everything attached is a band member.** A resource whose path takes ids the root's
  *    rows do not carry would have `owned()` prepend a slug where a project id belongs and
- *    build a well-formed, wrong URL.
+ *    build a well-formed, wrong URL. The one exception is a grouping node's own children, which
+ *    nothing binds: see `isUnderItsGroup`.
  * 3. **Nothing attached is still pre-flat.** A pre-flat class took its path ids from the
  *    locator's bound `scope` rather than per call, so on a flat root — which supplies no
  *    scope — `v2.workspaces.customers.list()` raised `MissingPathIdError` rather than
@@ -229,6 +229,20 @@ function bandOf(node: object, prefix = ""): Map<string, AnyResource> {
   return found;
 }
 
+/**
+ * Whether a resource inside a grouping node sits where its URL puts it: `releases.labels` at
+ * `<prefix>releases/{release_id}/…`.
+ *
+ * It takes an id the root's rows do not carry, which rule 2 refuses on the root itself because
+ * `owned()` would bind a row's ids into it. A grouping node is never a navigation property, so nothing
+ * binds ids through it and every call names them all. The node's name must still be the URL's own
+ * segment, or this would let any foreign resource in behind a wrapper.
+ */
+function isUnderItsGroup(band: Band, dotted: string, resource: AnyResource): boolean {
+  const [group, ...rest] = dotted.split(".");
+  return rest.length > 0 && pathOf(resource).startsWith(`${band.prefix}${group}/{`);
+}
+
 /** `Customers#Customers` for a resource instance, or `undefined` if the scan never saw it. */
 function keyOf(resource: AnyResource): string | undefined {
   return resourceEntries().find((entry) => entry.cls === resource.constructor)?.key;
@@ -349,6 +363,7 @@ describe.each(BANDS.map((band) => [band.name, band] as const))("the %s band", (_
     const memberClasses = new Set(members.map((entry) => entry.cls));
     const foreign = [...rootBand.entries()]
       .filter(([, resource]) => !memberClasses.has(resource.constructor as never))
+      .filter(([dotted, resource]) => !isUnderItsGroup(band, dotted, resource))
       .map(([dotted, resource]) => {
         const template = (resource as unknown as { path: string }).path;
         return (

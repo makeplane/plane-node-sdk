@@ -35,6 +35,16 @@ export interface Cycle extends BaseModel {
   project: string;
   workspace: string;
   owned_by: string;
+  total_issues?: number;
+  cancelled_issues?: number;
+  completed_issues?: number;
+  started_issues?: number;
+  unstarted_issues?: number;
+  backlog_issues?: number;
+  /** The estimate sums come only with archived cycles. */
+  total_estimates?: number;
+  completed_estimates?: number;
+  started_estimates?: number;
 }
 
 export interface CreateCycleRequest {
@@ -87,6 +97,25 @@ export interface CycleLite {
   updated_at?: string;
   deleted_at?: string;
   [key: string]: unknown;
+}
+
+/**
+ * Query params for the full cycles list.
+ */
+export interface CycleListParams {
+  /** `current` is a call of its own: the API answers it with a bare array, not a page. */
+  status?: "upcoming" | "completed" | "draft" | "incomplete";
+  per_page?: number;
+  cursor?: string;
+  /** Comma-separated field list to return */
+  fields?: string;
+  /** Comma-separated relations to expand */
+  expand?: string;
+}
+
+/** Query params for the cycles running now. */
+export interface CurrentCycleListParams extends Pick<CycleListParams, "fields" | "expand"> {
+  status: "current";
 }
 
 /**

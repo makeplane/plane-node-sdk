@@ -1,6 +1,6 @@
 import { BaseResource } from "../BaseResource";
 import { Configuration } from "../../Configuration";
-import { CreateRelease, Release, UpdateRelease } from "../../models/Release";
+import { CreateRelease, ReleaseListParams, Release, UpdateRelease } from "../../models/Release";
 import { Tags } from "./Tags";
 import { Labels } from "./Labels";
 import { ItemLabels } from "./ItemLabels";
@@ -34,8 +34,9 @@ export class Releases extends BaseResource {
     this.workItems = new WorkItems(config);
   }
 
-  async list(workspaceSlug: string): Promise<Release[]> {
-    const data = await this.get<Release[] | { results: Release[] }>(`/workspaces/${workspaceSlug}/releases/`);
+  /** One page of releases, 20 by default. */
+  async list(workspaceSlug: string, params?: ReleaseListParams): Promise<Release[]> {
+    const data = await this.get<Release[] | { results: Release[] }>(`/workspaces/${workspaceSlug}/releases/`, params);
     return Array.isArray(data) ? data : data.results;
   }
 

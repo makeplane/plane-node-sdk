@@ -1,3 +1,6 @@
+import type { WorkspaceStates } from "../WorkspaceStates";
+import type { ProjectTemplates } from "../ProjectTemplates";
+import type { WorkspacePageTemplates } from "../PageTemplates/WorkspaceTemplates";
 import type { Workspace } from "../../../models/v2/Workspace";
 import type { AgentRuns, WorkspaceAgentRunActivities } from "../AgentRuns";
 import type { Agents } from "../Agents";
@@ -297,6 +300,30 @@ export interface WorkspaceNavigation {
    * call answers the full row. Call the resource flat for the narrowed one.
    */
   readonly dashboards: Owned<Dashboards, WorkspaceIds>;
+  /**
+   * WorkspacePageTemplates with this row's ids already supplied.
+   *
+   * `fields` is accepted here and does **not** narrow the return type: TypeScript erases a
+   * method's type parameter when it infers through `Owned`'s conditional, so a navigated
+   * call answers the full row. Call the resource flat for the narrowed one.
+   */
+  readonly pageTemplates: Owned<WorkspacePageTemplates, WorkspaceIds>;
+  /**
+   * ProjectTemplates with this row's ids already supplied.
+   *
+   * `fields` is accepted here and does **not** narrow the return type: TypeScript erases a
+   * method's type parameter when it infers through `Owned`'s conditional, so a navigated
+   * call answers the full row. Call the resource flat for the narrowed one.
+   */
+  readonly projectTemplates: Owned<ProjectTemplates, WorkspaceIds>;
+  /**
+   * WorkspaceStates with this row's ids already supplied.
+   *
+   * `fields` is accepted here and does **not** narrow the return type: TypeScript erases a
+   * method's type parameter when it infers through `Owned`'s conditional, so a navigated
+   * call answers the full row. Call the resource flat for the narrowed one.
+   */
+  readonly states: Owned<WorkspaceStates, WorkspaceIds>;
 }
 
 /**

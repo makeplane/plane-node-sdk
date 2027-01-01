@@ -1,4 +1,6 @@
+import axios from "axios";
 import { BaseResource } from "../BaseResource";
+import { checkedDownloadUrl, DEFAULT_CONTENT_TYPE, FileUpload, uploadToStorage } from "../storage";
 import { Configuration } from "../../Configuration";
 import {
   WorkItemAttachment,
@@ -16,7 +18,8 @@ export class Attachments extends BaseResource {
   }
 
   /**
-   * Retrieve an attachment by ID
+   * @deprecated The API answers this with a redirect to the file, so it resolves to the file's contents
+   * and not to an attachment. Use `getDownloadUrl` for the file, or `list` for the record.
    */
   async retrieve(
     workspaceSlug: string,
@@ -45,7 +48,50 @@ export class Attachments extends BaseResource {
   }
 
   /**
-   * Create/upload an attachment for a work item
+   * The URL the file downloads from. It needs no Plane credentials and expires, so use it at once
+   * and treat it as a secret.
+   */
+  async getDownloadUrl(
+    workspaceSlug: string,
+    projectId: string,
+    workItemId: string,
+    attachmentId: string
+  ): Promise<string> {
+    const endpoint = `/workspaces/${workspaceSlug}/projects/${projectId}/work-items/${workItemId}/attachments/${attachmentId}/`;
+    const response = await axios
+      .get(this.buildUrl(endpoint), {
+        headers: this.getHeaders(),
+        // The redirect is the answer. Following it would send the Plane key to storage.
+        maxRedirects: 0,
+        validateStatus: (status) => status >= 200 && status < 400,
+      })
+      .catch((error) => this.handleError(error));
+    return checkedDownloadUrl(response.status, response.headers.location);
+  }
+
+  /**
+   * Attach a file: register it, send the bytes to storage, confirm.
+   */
+  async uploadFromBytes(
+    workspaceSlug: string,
+    projectId: string,
+    workItemId: string,
+    file: FileUpload
+  ): Promise<WorkItemAttachment> {
+    const endpoint = `/workspaces/${workspaceSlug}/projects/${projectId}/work-items/${workItemId}/attachments/`;
+    const upload = await this.post<{
+      upload_data: { url: string; fields: Record<string, string> };
+      asset_id: string;
+      attachment: WorkItemAttachment;
+    }>(endpoint, { name: file.name, type: file.type ?? DEFAULT_CONTENT_TYPE, size: file.data.byteLength });
+    await uploadToStorage(upload.upload_data, file);
+    await this.patch(`${endpoint}${upload.asset_id}/`, { is_uploaded: true });
+    // The row was read before the upload, and the confirmation answers no body.
+    return { ...upload.attachment, is_uploaded: true };
+  }
+
+  /**
+   * Register an attachment. This is the first step of an upload; `uploadFromBytes` does all of it.
    */
   async create(
     workspaceSlug: string,

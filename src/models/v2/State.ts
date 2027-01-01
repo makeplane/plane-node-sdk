@@ -14,6 +14,10 @@ export interface State {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  project_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** POST body. `name` and `color` are required by the API. */
@@ -30,3 +34,11 @@ export interface CreateState {
 
 /** PATCH body — every field optional. v2 has no PUT. */
 export type UpdateState = Partial<CreateState>;
+
+/** POST body for a workspace-level state. `group` is required here too, and `triage` is not one you can create. */
+export interface CreateWorkspaceState extends Omit<CreateState, "group" | "is_default"> {
+  group: Exclude<StateGroup, "triage">;
+}
+
+/** PATCH body — every field optional. v2 has no PUT. */
+export type UpdateWorkspaceState = Partial<CreateWorkspaceState>;

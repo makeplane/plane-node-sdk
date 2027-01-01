@@ -84,20 +84,23 @@ export class WorkItems extends BaseResource {
     workspaceSlug: string,
     projectId: string,
     workItemId: string,
-    expand: E[]
+    expand: E[],
+    fields?: string[]
   ): Promise<WorkItem<E>>;
 
   /**
-   * Retrieve a work item by ID
+   * Retrieve a work item by ID. With `fields`, only those fields come back.
    */
   async retrieve<E extends WorkItemExpandableFieldName>(
     workspaceSlug: string,
     projectId: string,
     workItemId: string,
-    expand?: E[]
+    expand?: E[],
+    fields?: string[]
   ): Promise<WorkItem<E>> {
     return this.get<WorkItem<E>>(`/workspaces/${workspaceSlug}/projects/${projectId}/work-items/${workItemId}/`, {
       expand: expand?.join(","),
+      fields: fields?.join(","),
     });
   }
 
@@ -213,17 +216,22 @@ export class WorkItems extends BaseResource {
   async retrieveByIdentifier<E extends WorkItemExpandableFieldName>(
     workspaceSlug: string,
     identifier: string,
-    expand: E[]
+    expand: E[],
+    fields?: string[]
   ): Promise<WorkItem<E>>;
 
-  // Implementation
+  /**
+   * Retrieve a work item by its identifier, such as `PROJ-123`. With `fields`, only those fields come back.
+   */
   async retrieveByIdentifier<E extends WorkItemExpandableFieldName>(
     workspaceSlug: string,
     identifier: string,
-    expand?: E[]
+    expand?: E[],
+    fields?: string[]
   ): Promise<WorkItem<E> | WorkItemBase> {
     return this.get<WorkItem<E>>(`/workspaces/${workspaceSlug}/work-items/${identifier}/`, {
       expand: expand?.join(","),
+      fields: fields?.join(","),
     });
   }
 

@@ -42,6 +42,8 @@ export interface CustomerProperty {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `display_name` and `property_type` are required; `name` is server-derived and not writable. */

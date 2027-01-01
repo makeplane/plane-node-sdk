@@ -10,6 +10,8 @@ export interface ReleaseComment {
   is_resolved?: boolean;
   parent_id?: string | null;
   release_id?: string;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `comment_html` is required by the API. */

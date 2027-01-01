@@ -7,6 +7,7 @@ export interface GroupSyncConfig {
   is_enabled?: boolean;
   sync_offline?: boolean;
   sync_on_login?: boolean;
+  updated_at?: string;
 }
 
 /** PATCH body — every field optional. There is no create body; the config row is provisioned server-side. */

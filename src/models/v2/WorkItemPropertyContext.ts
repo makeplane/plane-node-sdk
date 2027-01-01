@@ -29,6 +29,8 @@ export interface WorkItemPropertyContext {
   project_ids?: string[];
   settings?: unknown;
   sort_order?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body — every field optional per the golden (no `required` list). */

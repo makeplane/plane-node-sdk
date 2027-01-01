@@ -1,3 +1,5 @@
+import type { WorkItemRelationEntries } from "../WorkItems/RelationEntries";
+import type { WorkItemPages } from "../WorkItems/Pages";
 import type { WorkItem } from "../../../models/v2/WorkItem";
 import type { Loaded, Owned } from "../kernel/loaded";
 import type { Activities } from "../WorkItems/Activities";
@@ -90,6 +92,22 @@ export interface WorkItemNavigation {
    * call answers the full row. Call the resource flat for the narrowed one.
    */
   readonly subscribers: Owned<Subscribers, WorkItemIds>;
+  /**
+   * WorkItemPages with this row's ids already supplied.
+   *
+   * `fields` is accepted here and does **not** narrow the return type: TypeScript erases a
+   * method's type parameter when it infers through `Owned`'s conditional, so a navigated
+   * call answers the full row. Call the resource flat for the narrowed one.
+   */
+  readonly pages: Owned<WorkItemPages, WorkItemIds>;
+  /**
+   * WorkItemRelationEntries with this row's ids already supplied.
+   *
+   * `fields` is accepted here and does **not** narrow the return type: TypeScript erases a
+   * method's type parameter when it infers through `Owned`'s conditional, so a navigated
+   * call answers the full row. Call the resource flat for the narrowed one.
+   */
+  readonly relationEntries: Owned<WorkItemRelationEntries, WorkItemIds>;
 }
 
 /**

@@ -48,3 +48,9 @@ export interface BulkWriteResponse {
 
 /** One row of a bulk update: the target id plus the fields to change. */
 export type BulkUpdateItem<TPatch> = TPatch & { id: string };
+
+/** A presigned storage form: POST `fields`, then the file in a field named `file`, as `multipart/form-data` to `url`. */
+export interface PresignedUpload {
+  url: string;
+  fields: Record<string, string>;
+}

@@ -4,7 +4,7 @@ import { Collection, UpdateCollection, CreateCollection } from "../../../models/
 import { PageAccess } from "../../../models/v2/Page";
 import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
-import { OperationId } from "../kernel/resource";
+import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
 import { COLLECTION_ID_NAMES, LoadedCollection, LoadedCollectionRow, CollectionNavigation } from "../loaded/Collection";
 import { CollectionMembers } from "./Members";
@@ -40,7 +40,7 @@ export class Collections extends LoadsNavigableRows<
   CollectionNavigation
 > {
   protected path = "/workspaces/{slug}/collections/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "pages_list",
     retrieve: "pages_retrieve",
     create: "pages_create",

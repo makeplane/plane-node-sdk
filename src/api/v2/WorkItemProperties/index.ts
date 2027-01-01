@@ -1,8 +1,8 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemProperty, UpdateWorkItemProperty, CreateWorkItemProperty } from "../../../models/v2/WorkItemProperty";
-import { FIELDS, ORDER_BY } from "../generated/constants";
+import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
-import { OperationId } from "../kernel/resource";
+import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
 import {
   LoadedWorkItemProperty,
@@ -13,10 +13,13 @@ import {
 import { WorkItemPropertyOptions } from "./Options";
 
 export type WorkItemPropertyField = (typeof FIELDS)["work_item_properties_list"][number];
+/** `options` and `contexts`, as full rows. */
+export type WorkItemPropertyExpand = (typeof EXPAND)["work_item_properties_list"][number];
 export type WorkItemPropertyOrderBy = (typeof ORDER_BY)["work_item_properties_list"][number];
 
 export interface ListWorkItemPropertiesParams {
   fields?: readonly WorkItemPropertyField[];
+  expand?: readonly WorkItemPropertyExpand[];
   name?: string;
   /** The label a user sees in the UI, as opposed to `name`, which is the server-derived slug. Case-insensitive exact match. */
   display_name?: string;
@@ -33,9 +36,10 @@ export interface ListWorkItemPropertiesParams {
   count?: boolean;
 }
 
-/** `?fields=` on a single-row read or write. The golden declares no `?expand=` on this family. */
+/** `?fields=`/`?expand=` on a single-row read or write. */
 export interface WorkItemPropertyShapeParams {
   fields?: readonly WorkItemPropertyField[];
+  expand?: readonly WorkItemPropertyExpand[];
 }
 
 /**
@@ -55,7 +59,7 @@ export class WorkItemProperties extends LoadsNavigableRows<
   WorkItemPropertyNavigation
 > {
   protected path = "/workspaces/{slug}/projects/{project_id}/work-item-properties/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "work_item_properties_list",
     retrieve: "work_item_properties_retrieve",
     create: "work_item_properties_create",
@@ -126,7 +130,7 @@ export class WorkItemProperties extends LoadsNavigableRows<
     slug: string,
     project: string,
     property: string,
-    params: { fields: readonly F[] }
+    params: WorkItemPropertyShapeParams & { fields: readonly F[] }
   ): Promise<LoadedWorkItemPropertyRow<Pick<WorkItemProperty, F | "id">>>;
   retrieve(
     slug: string,

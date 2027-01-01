@@ -32,6 +32,16 @@ export interface LoadedMeta {
    * builds a `fields` list dynamically can still ask what came back.
    */
   readonly present: ReadonlySet<string>;
+  /**
+   * What `?expand=` added under a name that is already a navigation property on this row.
+   *
+   * `project.states` is the states *resource*, and `expand: ["states"]` asks the server to put a
+   * `states` field on the same row. The navigation property keeps the name and the expanded value
+   * is here: `project.$loaded.expanded.states`. Every other expansion is an ordinary field of the
+   * row. Which names this applies to is declared per resource — see
+   * {@link LoadsNavigableRows.expandedUnderLoaded}.
+   */
+  readonly expanded: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -369,7 +379,8 @@ export type NavigationFactories<TNavigation> = { [K in keyof TNavigation]: () =>
  * So the collision is refused, loudly, at the point the row is built. The fix is always to
  * name the navigation property something the row does not already use (and record the
  * mapping in `NAVIGATION_ALIASES`, which is what the loaded-navigation sweep compares
- * against) — never to drop the field.
+ * against) — never to drop the field. An `?expand=` name is the one exception, because it is
+ * on the row only when a caller asks for it: see {@link LoadedMeta.expanded}.
  */
 function defineOver(loaded: Record<string, unknown>, name: string, descriptor: PropertyDescriptor): void {
   if (Object.prototype.hasOwnProperty.call(loaded, name)) {
@@ -396,14 +407,21 @@ export function loadRow<TRow extends object, TNavigation extends object>(
   ids: readonly string[],
   idNames: readonly string[],
   navigation: (meta: LoadedMeta) => NavigationFactories<TNavigation>,
-  fields?: readonly string[]
+  fields?: readonly string[],
+  expandedUnderLoaded: readonly string[] = []
 ): Loaded<TRow, TNavigation> {
   const returned = new Set(Object.keys(row));
   const present =
     fields === undefined ? returned : new Set([...returned].filter((name) => name === "id" || fields.includes(name)));
-  const meta: LoadedMeta = { ids: [...ids], idNames: [...idNames], present };
-
   const loaded = { ...row } as Record<string, unknown>;
+  const expanded: Record<string, unknown> = {};
+  for (const name of expandedUnderLoaded) {
+    if (!(name in loaded)) continue;
+    expanded[name] = loaded[name];
+    delete loaded[name];
+  }
+  const meta: LoadedMeta = { ids: [...ids], idNames: [...idNames], present, expanded };
+
   defineOver(loaded, "$loaded", { value: meta, enumerable: false });
   for (const [name, factory] of Object.entries(navigation(meta)) as [string, () => unknown][]) {
     defineOver(loaded, name, { get: factory, enumerable: false, configurable: true });
@@ -443,6 +461,13 @@ export abstract class LoadsNavigableRows<TRead, TWrite, TPatch, TNavigation exte
    */
   protected abstract loadedIdNames: readonly string[];
 
+  /**
+   * The `?expand=` names that are also navigation properties of this resource. Their values go to
+   * `$loaded.expanded` instead of the row — see {@link LoadedMeta.expanded}. Only ever an
+   * expansion: a *field* of that name still has to be resolved by renaming the navigation property.
+   */
+  protected expandedUnderLoaded: readonly string[] = [];
+
   /** The navigation properties a row of this resource carries, as lazy factories. */
   protected abstract navigationOf(meta: LoadedMeta): NavigationFactories<TNavigation>;
 
@@ -465,7 +490,7 @@ export abstract class LoadsNavigableRows<TRead, TWrite, TPatch, TNavigation exte
     fields?: readonly string[]
   ): Loaded<TRow, TNavigation> {
     const ids = [...parentIds, this.rowId(row as unknown as TRead)];
-    return loadRow(row, ids, this.loadedIdNames, (meta) => this.navigationOf(meta), fields);
+    return loadRow(row, ids, this.loadedIdNames, (meta) => this.navigationOf(meta), fields, this.expandedUnderLoaded);
   }
 
   /** {@link load} across a page. */

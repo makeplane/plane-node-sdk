@@ -54,6 +54,12 @@ export interface Module extends BaseModel {
   workspace: string;
   lead?: string;
   members?: string[];
+  total_issues?: number;
+  cancelled_issues?: number;
+  completed_issues?: number;
+  started_issues?: number;
+  unstarted_issues?: number;
+  backlog_issues?: number;
 }
 
 export type ModuleStatusEnum = "backlog" | "planned" | "in-progress" | "paused" | "completed" | "cancelled";

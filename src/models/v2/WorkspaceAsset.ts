@@ -1,3 +1,5 @@
+import { PresignedUpload } from "./common";
+
 /** A workspace-scoped file asset (two-step S3 upload). Every field except `id` is optional. */
 export interface WorkspaceAsset {
   id: string;
@@ -12,9 +14,20 @@ export interface WorkspaceAsset {
   is_uploaded?: boolean;
   name?: string | null;
   size?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
-/** POST body for the upload-credential step. Golden documents 200 as flat {@link WorkspaceAsset}, but the live view returns `{ ..., asset }` — read `.asset`. */
+/** Answer of the upload-credential step. `upload_data` exists only here: send `fields`, then the file, to `url`. */
+export interface WorkspaceAssetUpload {
+  /** The id to confirm with `update`. */
+  asset_id: string;
+  asset_url: string | null;
+  asset: WorkspaceAsset;
+  upload_data: PresignedUpload | null;
+}
+
+/** POST body for the upload-credential step. */
 export interface WorkspaceAssetUploadRequest {
   name: string;
   size: number;

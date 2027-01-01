@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { View, ViewAccess, UpdateView, CreateView } from "../../models/v2/View";
 import { EXPAND, FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type ViewField = (typeof FIELDS)["project_views_list"][number];
 export type ProjectViewOrderBy = (typeof ORDER_BY)["project_views_list"][number];
@@ -38,7 +38,7 @@ export interface ViewShapeParams {
  */
 export class ProjectViews extends V2Resource<View, CreateView, UpdateView> {
   protected path = "/workspaces/{slug}/projects/{project_id}/views/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "project_views_list",
     retrieve: "project_views_retrieve",
     create: "project_views_create",

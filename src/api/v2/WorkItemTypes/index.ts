@@ -5,7 +5,7 @@ import {
   CreateWorkItemType,
 } from "../../../models/v2/WorkItemType";
 import { Page } from "../../../models/v2/common";
-import { FIELDS, ORDER_BY } from "../generated/constants";
+import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
 import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
@@ -18,11 +18,13 @@ import {
 import { WorkItemTypeProperties } from "./Properties";
 
 export type WorkItemTypeField = (typeof FIELDS)["work_item_types_list"][number];
+/** The type's custom properties as full rows, answered under `$loaded.expanded.properties`. */
+export type WorkItemTypeExpand = (typeof EXPAND)["work_item_types_list"][number];
 export type WorkItemTypeOrderBy = (typeof ORDER_BY)["work_item_types_list"][number];
 
-/** Shared with `WorkspaceWorkItemTypes` — both ops have identical `fields`/`order_by` enums. */
 export interface ListWorkItemTypesParams {
   fields?: readonly WorkItemTypeField[];
+  expand?: readonly WorkItemTypeExpand[];
   name?: string;
   external_id?: string;
   external_source?: string;
@@ -37,9 +39,10 @@ export interface ListWorkItemTypesParams {
   count?: boolean;
 }
 
-/** `?fields=` on a single-row read or write. The golden declares no `?expand=` on this family. */
+/** `?fields=`/`?expand=` on a single-row read or write. */
 export interface WorkItemTypeShapeParams {
   fields?: readonly WorkItemTypeField[];
+  expand?: readonly WorkItemTypeExpand[];
 }
 
 /**
@@ -63,6 +66,7 @@ export class WorkItemTypes extends LoadsNavigableRows<
     // `operations` key has to be the method name (`operations-coverage.test.ts`). A
     // template override carries the spelling so neither has to bend.
     markDefault: "/workspaces/{slug}/projects/{project_id}/work-item-types/{type_id}/mark-default/",
+    removeImported: "/workspaces/{slug}/projects/{project_id}/work-item-types/import/",
   };
   protected operations: Record<string, AnyOperationId> = {
     list: "work_item_types_list",
@@ -73,9 +77,11 @@ export class WorkItemTypes extends LoadsNavigableRows<
     markDefault: "work_item_types_mark_default",
     delete: "work_item_types_destroy",
     import: "work_item_types_import",
+    removeImported: "work_item_types_remove_imported",
     schema: "work_item_types_schema",
   };
   protected loadedIdNames = WORK_ITEM_TYPE_ID_NAMES;
+  protected expandedUnderLoaded = ["properties"];
 
   /** The custom properties attached to a type. */
   public properties: WorkItemTypeProperties;
@@ -135,7 +141,7 @@ export class WorkItemTypes extends LoadsNavigableRows<
     slug: string,
     project: string,
     type: string,
-    params: { fields: readonly F[] }
+    params: WorkItemTypeShapeParams & { fields: readonly F[] }
   ): Promise<LoadedWorkItemTypeRow<Pick<WorkItemType, F | "id">>>;
   retrieve(slug: string, project: string, type: string, params?: WorkItemTypeShapeParams): Promise<LoadedWorkItemType>;
   async retrieve(
@@ -261,13 +267,42 @@ export class WorkItemTypes extends LoadsNavigableRows<
     return this.load(row, [slug, project], params?.fields);
   }
 
-  /** Import given workspace-level types into this project as project-scoped copies. No response body. */
-  async import(slug: string, project: string, workItemTypeIds: string[]): Promise<void> {
-    await this.doCustomAction<void>("import", {
-      method: "POST",
+  /** Add workspace-level types (1..100) to this project. Answers the types, as rows of this project. */
+  import<F extends Exclude<WorkItemTypeField, "all"> & keyof WorkItemType>(
+    slug: string,
+    project: string,
+    workItemTypeIds: string[],
+    params: WorkItemTypeShapeParams & { fields: readonly F[] }
+  ): Promise<LoadedWorkItemTypeRow<Pick<WorkItemType, F | "id">>[]>;
+  /** Add workspace-level types (1..100) to this project. Answers the types, as rows of this project. */
+  import(
+    slug: string,
+    project: string,
+    workItemTypeIds: string[],
+    params?: WorkItemTypeShapeParams
+  ): Promise<LoadedWorkItemType[]>;
+  async import(
+    slug: string,
+    project: string,
+    workItemTypeIds: string[],
+    params?: WorkItemTypeShapeParams
+  ): Promise<LoadedWorkItemType[]> {
+    const rows = await this.doCustomAction<WorkItemType[]>("import", {
       pathParams: { slug, project_id: project },
       data: { work_item_types: workItemTypeIds },
+      params: params as Record<string, unknown>,
       onCollection: true,
+    });
+    // An API from before this answered rows sends 200 with no body; the import still happened.
+    return Array.isArray(rows) ? rows.map((row) => this.load(row, [slug, project], params?.fields)) : [];
+  }
+
+  /** Take workspace-level types out of this project. All or nothing: if one cannot go, none do, and the 409 says why. */
+  removeImported(slug: string, project: string, workItemTypeIds: string[]): Promise<void> {
+    return this.doCustomAction<void>("removeImported", {
+      method: "DELETE",
+      pathParams: { slug, project_id: project },
+      data: { work_item_types: workItemTypeIds },
     });
   }
 }
@@ -275,6 +310,8 @@ export class WorkItemTypes extends LoadsNavigableRows<
 export { PROPERTY_LINK_MAX_IDS, WorkItemTypeProperties } from "./Properties";
 export type {
   ListWorkItemTypePropertiesParams,
+  WorkItemTypePropertyExpand,
   WorkItemTypePropertyField,
   WorkItemTypePropertyOrderBy,
+  WorkItemTypePropertyShapeParams,
 } from "./Properties";

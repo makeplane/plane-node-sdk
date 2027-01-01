@@ -76,10 +76,14 @@ export class Customers extends BaseResource {
   // ===== CUSTOMER ISSUES API METHODS =====
 
   /**
-   * List customer issues
+   * List customer issues, optionally only those of one request or those matching a search
    */
-  async listCustomerIssues(workspaceSlug: string, customerId: string): Promise<any[]> {
-    return this.get<any[]>(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/`);
+  async listCustomerIssues(
+    workspaceSlug: string,
+    customerId: string,
+    params?: { search?: string; customer_request_id?: string }
+  ): Promise<any[]> {
+    return this.get<any[]>(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/`, params);
   }
 
   /**

@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemLink, UpdateWorkItemLink, CreateWorkItemLink } from "../../../models/v2/WorkItemLink";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkItemLinkField = (typeof FIELDS)["links_list"][number];
 export type WorkItemLinkOrderBy = (typeof ORDER_BY)["links_list"][number];
@@ -32,7 +32,7 @@ export class Links extends V2Resource<WorkItemLink, CreateWorkItemLink, UpdateWo
   static readonly publicName = "WorkItemLinks";
 
   protected path = "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/links/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "links_list",
     retrieve: "links_retrieve",
     create: "links_create",

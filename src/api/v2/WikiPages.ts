@@ -2,7 +2,7 @@ import { MultipleMatchesFoundError, NoMatchFoundError } from "../../errors/Plane
 import { Page } from "../../models/v2/common";
 import { Page as WikiPage, UpdatePage, CreatePage } from "../../models/v2/Page";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "./kernel/loaded";
-import { OperationId } from "./kernel/resource";
+import { AnyOperationId } from "./kernel/resource";
 import { V2Transport } from "./kernel/transport";
 import { WIKI_PAGE_ID_NAMES, LoadedWikiPage, LoadedWikiPageRow, WikiPageNavigation } from "./loaded/WikiPage";
 import { PageLabels } from "./PageLabels";
@@ -16,12 +16,14 @@ import { ListWikiPagesParams, WikiPageExpand, WikiPageField, WikiPageShapeParams
  */
 export class WikiPages extends LoadsNavigableRows<WikiPage, CreatePage, UpdatePage, WikiPageNavigation> {
   protected path = "/workspaces/{slug}/pages/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workspace_pages_list",
     retrieve: "workspace_pages_retrieve",
     create: "workspace_pages_create",
     update: "workspace_pages_partial_update",
     delete: "workspace_pages_destroy",
+    archive: "workspace_pages_archive",
+    unarchive: "workspace_pages_unarchive",
   };
   protected loadedIdNames = WIKI_PAGE_ID_NAMES;
 
@@ -120,5 +122,15 @@ export class WikiPages extends LoadsNavigableRows<WikiPage, CreatePage, UpdatePa
 
   delete(slug: string, page: string): Promise<void> {
     return this.doDelete({ slug, pk: page });
+  }
+
+  /** Archive a page and its sub-pages; it is also unpublished. Archiving it again changes nothing. `204` — no response body. */
+  archive(slug: string, page: string): Promise<void> {
+    return this.doVoidAction("archive", { slug, pk: page });
+  }
+
+  /** Restore an archived page and its sub-pages; an archived parent must be restored first (400 otherwise). `204` — no response body. */
+  unarchive(slug: string, page: string): Promise<void> {
+    return this.doVoidAction("unarchive", { slug, pk: page });
   }
 }

@@ -1,16 +1,19 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemProperty } from "../../../models/v2/WorkItemProperty";
-import { FIELDS, ORDER_BY } from "../generated/constants";
+import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
 import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 /** The attach endpoint's own cap on one call's ids — lower than `BRIDGE_MAX_IDS`. */
 export const PROPERTY_LINK_MAX_IDS = 50;
 
 export type WorkItemTypePropertyField = (typeof FIELDS)["work_item_type_properties_list"][number];
+/** `options` and `contexts`, as full rows. */
+export type WorkItemTypePropertyExpand = (typeof EXPAND)["work_item_type_properties_list"][number];
 export type WorkItemTypePropertyOrderBy = (typeof ORDER_BY)["work_item_type_properties_list"][number];
 
 export interface ListWorkItemTypePropertiesParams {
   fields?: readonly WorkItemTypePropertyField[];
+  expand?: readonly WorkItemTypePropertyExpand[];
   order_by?: WorkItemTypePropertyOrderBy;
   offset?: number;
   per_page?: number;
@@ -19,6 +22,12 @@ export interface ListWorkItemTypePropertiesParams {
   /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
   cursor?: string;
   count?: boolean;
+}
+
+/** `?fields=`/`?expand=` on a single linked property. */
+export interface WorkItemTypePropertyShapeParams {
+  fields?: readonly WorkItemTypePropertyField[];
+  expand?: readonly WorkItemTypePropertyExpand[];
 }
 
 /**
@@ -101,21 +110,21 @@ export class WorkItemTypeProperties extends V2Resource<WorkItemProperty, never, 
     project: string,
     type: string,
     property: string,
-    params: { fields: readonly F[] }
+    params: WorkItemTypePropertyShapeParams & { fields: readonly F[] }
   ): Promise<Pick<WorkItemProperty, F | "id">>;
   retrieve(
     slug: string,
     project: string,
     type: string,
     property: string,
-    params?: { fields?: readonly WorkItemTypePropertyField[] }
+    params?: WorkItemTypePropertyShapeParams
   ): Promise<WorkItemProperty>;
   retrieve(
     slug: string,
     project: string,
     type: string,
     property: string,
-    params?: { fields?: readonly WorkItemTypePropertyField[] }
+    params?: WorkItemTypePropertyShapeParams
   ): Promise<WorkItemProperty> {
     return this.doRetrieve(this._at(slug, project, type, property), params as Record<string, unknown>);
   }

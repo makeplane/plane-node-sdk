@@ -30,7 +30,12 @@ describe("Assets (v2, workspace-scoped)", () => {
     const createBody = { name: "logo.png", size: 2048 };
     nock(BASE)
       .post(collection, createBody)
-      .reply(201, { id: "a1", name: "logo.png", is_uploaded: false, asset_url: "https://upload.example.com/a1" });
+      .reply(200, {
+        asset_id: "a1",
+        asset_url: null,
+        asset: { id: "a1", name: "logo.png", is_uploaded: false },
+        upload_data: { url: "https://storage.example.com/", fields: { key: "a1" } },
+      });
     // The confirm PATCH sends no body at all — assert the exact empty object, not `.query(true)`-style laxity,
     // so a regression that starts sending `{ is_uploaded: true }` (copying the WorkItemAttachment shape) would fail here.
     nock(BASE).patch(`${collection}a1/`, {}).reply(200, { id: "a1", is_uploaded: true });
@@ -38,10 +43,10 @@ describe("Assets (v2, workspace-scoped)", () => {
 
     const assets = makeAssets();
     const created = await assets.create(SLUG, createBody);
-    expect(created.is_uploaded).toBe(false);
-    expect(created.asset_url).toBeTruthy();
+    expect(created.asset.is_uploaded).toBe(false);
+    expect(created.upload_data?.fields).toEqual({ key: "a1" });
 
-    const confirmed = await assets.update(SLUG, "a1");
+    const confirmed = await assets.update(SLUG, created.asset_id);
     expect(confirmed.is_uploaded).toBe(true);
 
     await expect(assets.delete(SLUG, "a1")).resolves.toBeUndefined();
@@ -72,15 +77,22 @@ describe("UserAssets (v2, not workspace-scoped)", () => {
 
   it("is a two-step upload: create returns credentials, update (empty body) confirms", async () => {
     const createBody = { entity_type: "USER_AVATAR" as const, name: "avatar.png", size: 512 };
-    nock(BASE).post(collection, createBody).reply(201, { id: "u1", name: "avatar.png", is_uploaded: false });
+    nock(BASE)
+      .post(collection, createBody)
+      .reply(200, {
+        asset_id: "u1",
+        asset_url: null,
+        asset: { id: "u1", name: "avatar.png", is_uploaded: false },
+        upload_data: null,
+      });
     nock(BASE).patch(`${collection}u1/`, {}).reply(200, { id: "u1", is_uploaded: true });
     nock(BASE).delete(`${collection}u1/`).reply(204);
 
     const userAssets = makeUserAssets();
     const created = await userAssets.create(createBody);
-    expect(created.is_uploaded).toBe(false);
+    expect(created.asset.is_uploaded).toBe(false);
 
-    const confirmed = await userAssets.update("u1");
+    const confirmed = await userAssets.update(created.asset_id);
     expect(confirmed.is_uploaded).toBe(true);
 
     await expect(userAssets.delete("u1")).resolves.toBeUndefined();

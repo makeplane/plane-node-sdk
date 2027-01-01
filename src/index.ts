@@ -163,6 +163,7 @@ export type { CreateInitiative as V2CreateInitiative } from "./models/v2/Initiat
 export type { CreateInitiativeLabel as V2CreateInitiativeLabel } from "./models/v2/InitiativeLabel";
 export type { CreateLabel as V2CreateLabel } from "./models/v2/Label";
 export type { CreatePage as V2CreatePage } from "./models/v2/Page";
+export type { CreatePageTemplate as V2CreatePageTemplate } from "./models/v2/PageTemplate";
 export type { CreateProject as V2CreateProject } from "./models/v2/Project";
 export type { CreateRelease as V2CreateRelease } from "./models/v2/Release";
 export type { CreateReleaseComment as V2CreateReleaseComment } from "./models/v2/ReleaseComment";
@@ -180,13 +181,17 @@ export type { CreateWorkItemTemplate as V2CreateWorkItemTemplate } from "./model
 export type { CreateWorkItemType as V2CreateWorkItemType } from "./models/v2/WorkItemType";
 export type { CreateWorkflow as V2CreateWorkflow } from "./models/v2/Workflow";
 export type { CreateWorkflowTransition as V2CreateWorkflowTransition } from "./models/v2/WorkflowTransition";
+export type { CreateWorkspaceState as V2CreateWorkspaceState } from "./models/v2/State";
 export type { UpdateCollection as V2UpdateCollection } from "./models/v2/Collection";
+export type { UpdateCollectionMember as V2UpdateCollectionMember } from "./models/v2/Collection";
+export type { UpdateCollectionPage as V2UpdateCollectionPage } from "./models/v2/Collection";
 export type { UpdateCustomer as V2UpdateCustomer } from "./models/v2/Customer";
 export type { UpdateCustomerRequest as V2UpdateCustomerRequest } from "./models/v2/CustomerRequest";
 export type { UpdateInitiative as V2UpdateInitiative } from "./models/v2/Initiative";
 export type { UpdateInitiativeLabel as V2UpdateInitiativeLabel } from "./models/v2/InitiativeLabel";
 export type { UpdateLabel as V2UpdateLabel } from "./models/v2/Label";
 export type { UpdatePage as V2UpdatePage } from "./models/v2/Page";
+export type { UpdatePageTemplate as V2UpdatePageTemplate } from "./models/v2/PageTemplate";
 export type { UpdateProject as V2UpdateProject } from "./models/v2/Project";
 export type { UpdateRelease as V2UpdateRelease } from "./models/v2/Release";
 export type { UpdateReleaseChangelog as V2UpdateReleaseChangelog } from "./models/v2/ReleaseChangelog";
@@ -206,6 +211,7 @@ export type { UpdateWorkItemType as V2UpdateWorkItemType } from "./models/v2/Wor
 export type { UpdateWorkflow as V2UpdateWorkflow } from "./models/v2/Workflow";
 export type { UpdateWorkflowState as V2UpdateWorkflowState } from "./models/v2/WorkflowState";
 export type { UpdateWorkflowTransition as V2UpdateWorkflowTransition } from "./models/v2/WorkflowTransition";
+export type { UpdateWorkspaceState as V2UpdateWorkspaceState } from "./models/v2/State";
 // `V2Page` names the wiki page model (`models/v2/Page.ts`), matching the golden
 // schema name and the Python SDK — see that file's own doc comment on why every
 // *consuming* file still imports it under a local `WikiPage` alias. The generic
@@ -244,12 +250,14 @@ export type { AgentRunActivityType as V2AgentRunActivityType } from "./models/v2
 export type { Collection as V2Collection } from "./models/v2/Collection";
 export type { CollectionMember as V2CollectionMember } from "./models/v2/Collection";
 export type { CollectionMemberAccess as V2CollectionMemberAccess } from "./models/v2/Collection";
+export type { CollectionPage as V2CollectionPage } from "./models/v2/Collection";
 export type { Customer as V2Customer } from "./models/v2/Customer";
 export type { CustomerProperty as V2CustomerProperty } from "./models/v2/CustomerProperty";
 // v1 declares `CustomerPropertyType` too (`src/models/common.ts`). The two unions hold
 // the same nine values, so the bare name moving to v1 changes nothing a consumer sees.
 export type { CustomerPropertyType as V2CustomerPropertyType } from "./models/v2/CustomerProperty";
 export type { CustomerRequest as V2CustomerRequest } from "./models/v2/CustomerRequest";
+export type { CycleLite as V2CycleLite } from "./models/v2/Expanded";
 export type { Estimate as V2Estimate } from "./models/v2/Estimate";
 export type { EstimatePoint as V2EstimatePoint } from "./models/v2/EstimatePoint";
 export type { EstimateType as V2EstimateType } from "./models/v2/Estimate";
@@ -257,7 +265,11 @@ export type { Initiative as V2Initiative } from "./models/v2/Initiative";
 export type { InitiativeLabel as V2InitiativeLabel } from "./models/v2/InitiativeLabel";
 export type { InitiativeState as V2InitiativeState } from "./models/v2/Initiative";
 export type { IntakeWorkItem as V2IntakeWorkItem } from "./models/v2/IntakeWorkItem";
+export type { MilestoneLite as V2MilestoneLite } from "./models/v2/Expanded";
+export type { ModuleLite as V2ModuleLite } from "./models/v2/Expanded";
+export type { PageTemplate as V2PageTemplate } from "./models/v2/PageTemplate";
 export type { Project as V2Project } from "./models/v2/Project";
+export type { ProjectLite as V2ProjectLite } from "./models/v2/Expanded";
 export type { ProjectMember as V2ProjectMember } from "./models/v2/Member";
 export type { ProjectRoleDistribution as V2ProjectRoleDistribution } from "./models/v2/ProjectRoleDistribution";
 export type { ProjectRoleDistributionEntry as V2ProjectRoleDistributionEntry } from "./models/v2/ProjectRoleDistribution";
@@ -279,11 +291,13 @@ export type { WorkItemActivity as V2WorkItemActivity } from "./models/v2/WorkIte
 export type { WorkItemAttachment as V2WorkItemAttachment } from "./models/v2/WorkItemAttachment";
 export type { WorkItemAttachmentUploadRequest as V2WorkItemAttachmentUploadRequest } from "./models/v2/WorkItemAttachment";
 export type { WorkItemComment as V2WorkItemComment } from "./models/v2/WorkItemComment";
+export type { WorkItemPage as V2WorkItemPage } from "./models/v2/WorkItemPage";
 export type { WorkItemProperty as V2WorkItemProperty } from "./models/v2/WorkItemProperty";
 export type { WorkItemRelationCreateRequest as V2WorkItemRelationCreateRequest } from "./models/v2/WorkItemRelation";
 export type { WorkItemRelationDefinition as V2WorkItemRelationDefinition } from "./models/v2/WorkItemRelationDefinition";
 export type { WorkItemTemplate as V2WorkItemTemplate } from "./models/v2/WorkItemTemplate";
 export type { WorkItemType as V2WorkItemType } from "./models/v2/WorkItemType";
+export type { WorkItemTypeGovernance as V2WorkItemTypeGovernance } from "./models/v2/WorkItemType";
 export type { Workflow as V2Workflow } from "./models/v2/Workflow";
 export type { WorkflowState as V2WorkflowState } from "./models/v2/WorkflowState";
 export type { WorkflowTransition as V2WorkflowTransition } from "./models/v2/WorkflowTransition";
@@ -334,6 +348,12 @@ export type { ListWorkItemRelationDefinitionsParams as V2ListWorkItemRelationDef
 export type { ListWorkItemRelationDefinitionsParams } from "./models/WorkItemRelationDefinition";
 export type { ListWorkItemsParams as V2ListWorkItemsParams } from "./api/v2/WorkItems";
 export type { ListWorkItemsParams } from "./models/WorkItem";
+export type { ListCollectionPagesParams as V2ListCollectionPagesParams } from "./api/v2/Collections/Pages";
+export type { ListCollectionPagesParams } from "./models/Collection";
+export type { ListInitiativeWorkItemsParams as V2ListInitiativeWorkItemsParams } from "./api/v2/Initiatives/WorkItems";
+export type { ListInitiativeWorkItemsParams } from "./models/Initiative";
+export type { ListWorkspaceStatesParams as V2ListWorkspaceStatesParams } from "./api/v2/WorkspaceStates";
+export type { ListWorkspaceStatesParams } from "./models/State";
 
 export type { WorkItemPropertyValues as WorkItemPropertyValueMap } from "./models/WorkItemProperty";
 

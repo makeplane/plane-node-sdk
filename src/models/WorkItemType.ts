@@ -13,6 +13,8 @@ export interface WorkItemType extends BaseModel {
   level: number;
   workspace: string;
   project: string;
+  /** The projects that use the type. Set by the API; a write ignores it. */
+  project_ids?: string[];
 }
 
 export type CreateWorkItemType = Partial<WorkItemType>;
