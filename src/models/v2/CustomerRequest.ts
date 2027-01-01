@@ -32,5 +32,8 @@ export interface CreateCustomerRequest {
   work_item_ids?: string[];
 }
 
-/** PATCH body — every field optional. `work_item_ids` is accepted but ignored on update. */
+/**
+ * PATCH body — every field optional. `work_item_ids` replaces the request's list, and `[]` empties it; leave it out to
+ * keep the list. To add or remove a few, use `customers.requests.workItems`.
+ */
 export type UpdateCustomerRequest = Partial<CreateCustomerRequest>;

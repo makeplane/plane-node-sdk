@@ -53,5 +53,11 @@ export interface CreateWorkItemPropertyContext {
   sort_order?: number;
 }
 
-/** PATCH body — every field optional (already true of the write request, but kept distinct for symmetry). v2 has no PUT. */
+/**
+ * PATCH body — every field optional. v2 has no PUT.
+ *
+ * `options` replaces the whole list. Send every option you want to keep, with its `id`, and `is_default: true` on the
+ * default: one you leave out is deleted, and work items lose that value. With an `id`, a `name` or `description` is
+ * ignored.
+ */
 export type UpdateWorkItemPropertyContext = Partial<CreateWorkItemPropertyContext>;

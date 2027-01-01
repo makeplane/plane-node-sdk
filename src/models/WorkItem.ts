@@ -50,9 +50,14 @@ type WorkItemExpandableFields = {
   assignees: User[];
   state: State;
   project: Project;
-  parent: Pick<WorkItemBase, "id" | "sequence_id"> & { project_id?: string };
-  estimate_point: EstimatePoint;
-  milestone: MilestoneLite | null;
+  workspace: { id: string; name: string; slug: string };
+  created_by: User;
+  updated_by: User;
+  // A work item without a parent or an estimate answers an object without an `id` here, not `null`.
+  parent: Partial<Pick<WorkItemBase, "id" | "sequence_id">> & { project_id?: string };
+  estimate_point: Partial<EstimatePoint>;
+  /** Left out when milestones are off in the project. */
+  milestone: MilestoneLite | null | undefined;
 };
 
 export type WorkItemExpandableFieldName = keyof WorkItemExpandableFields;

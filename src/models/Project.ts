@@ -39,16 +39,19 @@ export interface Project extends BaseModel {
   estimate: string | null;
   default_state: string | null;
   logo_props?: LogoProps;
-  sort_order?: number;
+  /** The caller's own ordering. It is `null` for a public project they have not joined. */
+  sort_order?: number | null;
   priority?: PriorityEnum;
-  state_id?: string | null;
+  /** The project state. Write it as `state_id`. */
+  state?: string | null;
   start_date?: string | null;
   target_date?: string | null;
 }
 
-export type CreateProject = Pick<Project, "name" | "identifier"> & Partial<Omit<Project, "name" | "identifier">>;
+export type CreateProject = Pick<Project, "name" | "identifier"> &
+  Partial<Omit<Project, "name" | "identifier" | "state">> & { state_id?: string | null };
 
-export type UpdateProject = Partial<Project>;
+export type UpdateProject = Partial<Omit<Project, "state">> & { state_id?: string | null };
 
 export interface ListProjectsParams extends RowListParams {
   order_by?: string;

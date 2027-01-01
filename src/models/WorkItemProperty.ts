@@ -120,7 +120,10 @@ export type CreateWorkItemProperty =
   | CreateRatingWorkItemProperty
   | CreateSliderWorkItemProperty;
 
-export type UpdateWorkItemProperty = Partial<WorkItemProperty>;
+export type UpdateWorkItemProperty = Partial<Omit<WorkItemProperty, "settings">> & {
+  /** `{}` takes a `DECIMAL` property back to the default format. */
+  settings?: WorkItemPropertySettings | Record<string, never>;
+};
 
 export interface ListWorkItemPropertiesParams {
   project?: string;

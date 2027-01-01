@@ -40,17 +40,20 @@ describe("collection page links", () => {
     nock(BASE)
       .post(url, { add: ["pg1"], include_memberships: true })
       .reply(200, { added: ["pg1"], removed: [], memberships: [link] });
-    expect(await wiki.collections.pages.addWithMemberships("acme", "c1", ["pg1"])).toEqual([link]);
+    const { memberships } = await wiki.collections.pages.addWithMemberships("acme", "c1", ["pg1"]);
+    expect(memberships).toEqual([link]);
   });
 
-  it("takes links out in the same request", async () => {
+  it("takes pages out in the same request, by page id or by link id", async () => {
+    const answer = { added: ["pg1"], removed: ["pg2", "pg3"], memberships: [link] };
     nock(BASE)
-      .post(url, { add: ["pg1"], remove_membership_ids: ["m2"], include_memberships: true })
-      .reply(200, { added: ["pg1"], removed: ["pg2"], memberships: [link] });
-    const swap = (removeMemberships: string[]) =>
-      wiki.collections.pages.addWithMemberships("acme", "c1", ["pg1"], { removeMemberships });
-    expect(await swap(["m2"])).toEqual([link]);
-    await expect(swap([])).rejects.toThrow(RangeError);
+      .post(url, { add: ["pg1"], remove: ["pg3"], remove_membership_ids: ["m2"], include_memberships: true })
+      .reply(200, answer);
+    const swap = (options: { remove?: string[]; removeMemberships?: string[] }) =>
+      wiki.collections.pages.addWithMemberships("acme", "c1", ["pg1"], options);
+    expect(await swap({ remove: ["pg3"], removeMemberships: ["m2"] })).toEqual(answer);
+    await expect(swap({ remove: [] })).rejects.toThrow(RangeError);
+    await expect(swap({ removeMemberships: [] })).rejects.toThrow(RangeError);
   });
 
   it("removes pages by link id and answers the page ids", async () => {

@@ -94,7 +94,7 @@ export class Customers extends BaseResource {
     workspaceSlug: string,
     customerId: string,
     issueIds: string[],
-    params?: { customer_request_id?: string }
+    params?: { customer_request_id: string }
   ): Promise<LinkIssuesToCustomerResponse> {
     return this.post<LinkIssuesToCustomerResponse>(
       `/workspaces/${workspaceSlug}/customers/${customerId}/issues/`,
@@ -111,10 +111,10 @@ export class Customers extends BaseResource {
     workspaceSlug: string,
     customerId: string,
     issueId: string,
-    params?: { customer_request_id?: string }
+    params?: { customer_request_id: string }
   ): Promise<void> {
-    // The API takes an empty id for none at all, and would remove every link.
-    if (params?.customer_request_id === "") throw new PlaneError("customer_request_id is empty.");
+    // The API takes a missing or empty id for none at all, and would remove every link.
+    if (params && !params.customer_request_id) throw new PlaneError("customer_request_id is empty.");
     return this.httpDelete(
       `/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`,
       undefined,

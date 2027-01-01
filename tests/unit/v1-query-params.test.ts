@@ -123,10 +123,12 @@ describe("v1 query parameters (offline)", () => {
     await client.customers.unlinkIssueFromCustomer("acme", "c1", "w1", { customer_request_id: "r1" });
     expect(scope.isDone()).toBe(true);
 
-    // The server takes an empty id for none, and would remove every link.
-    await expect(
-      client.customers.unlinkIssueFromCustomer("acme", "c1", "w1", { customer_request_id: "" })
-    ).rejects.toThrow("customer_request_id is empty");
+    // The server takes an empty or missing id for none, and would remove every link.
+    for (const id of ["", undefined as unknown as string]) {
+      await expect(
+        client.customers.unlinkIssueFromCustomer("acme", "c1", "w1", { customer_request_id: id })
+      ).rejects.toThrow("customer_request_id is empty");
+    }
   });
 
   it("links properties to a workspace work item type by id", async () => {

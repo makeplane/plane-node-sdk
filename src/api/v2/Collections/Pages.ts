@@ -134,22 +134,23 @@ export class CollectionPages extends V2Resource<AttachedCollectionPage, never, n
   }
 
   /**
-   * `add`, answering the link rows instead of the page ids. A link's `id` is what `removeMemberships` takes, and
-   * `options.removeMemberships` takes those links out in the same step: either all of it happens or none of it.
+   * `add`, answering the link rows too. A link's `id` is what `removeMemberships` takes. `options` takes pages out in
+   * the same step, by page id (`remove`) or by link id (`removeMemberships`): either all of it happens or none of it.
    */
   async addWithMemberships(
     slug: string,
     collection: string,
     pageIds: readonly string[],
-    options: { removeMemberships?: readonly string[] } = {}
-  ): Promise<CollectionPage[]> {
+    options: { remove?: readonly string[]; removeMemberships?: readonly string[] } = {}
+  ): Promise<{ added: string[]; removed: string[]; memberships: CollectionPage[] }> {
+    const { remove, removeMemberships } = options;
     this.checkBridge("add", pageIds);
-    if (options.removeMemberships) this.checkBridge("remove", options.removeMemberships);
-    const response = await this.doCustomAction<{ memberships: CollectionPage[] }>("addWithMemberships", {
+    if (remove) this.checkBridge("remove", remove);
+    if (removeMemberships) this.checkBridge("remove", removeMemberships);
+    return this.doCustomAction("addWithMemberships", {
       pathParams: { slug, collection_id: collection },
-      data: { add: pageIds, remove_membership_ids: options.removeMemberships, include_memberships: true },
+      data: { add: pageIds, remove, remove_membership_ids: removeMemberships, include_memberships: true },
     });
-    return response.memberships;
   }
 
   /**
