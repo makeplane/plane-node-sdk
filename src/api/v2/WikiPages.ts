@@ -1,11 +1,20 @@
 import { MultipleMatchesFoundError, NoMatchFoundError } from "../../errors/PlaneApiError";
 import { Page } from "../../models/v2/common";
 import { Page as WikiPage, UpdatePage, CreatePage } from "../../models/v2/Page";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "./kernel/loaded";
+import { OperationId } from "./kernel/resource";
+import { V2Transport } from "./kernel/transport";
+import { WIKI_PAGE_ID_NAMES, LoadedWikiPage, LoadedWikiPageRow, WikiPageNavigation } from "./loaded/WikiPage";
+import { PageLabels } from "./PageLabels";
 import { ListWikiPagesParams, WikiPageExpand, WikiPageField, WikiPageShapeParams } from "./Pages";
 
-/** Workspace-scoped wiki pages (`is_global=true`) — distinct from `ProjectPages`, reusing its param/field types. */
-export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
+/**
+ * Workspace-scoped wiki pages (`is_global=true`) — distinct from `ProjectPages`, reusing its param/field types.
+ *
+ * Every row-returning method answers a {@link LoadedWikiPage}, which reaches the page's
+ * labels as `page.labels.add([...])`. The page label catalog is `v2.workspaces.wiki.pages.labels`.
+ */
+export class WikiPages extends LoadsNavigableRows<WikiPage, CreatePage, UpdatePage, WikiPageNavigation> {
   protected path = "/workspaces/{slug}/pages/";
   protected operations: Record<string, OperationId> = {
     list: "workspace_pages_list",
@@ -14,6 +23,20 @@ export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
     update: "workspace_pages_partial_update",
     delete: "workspace_pages_destroy",
   };
+  protected loadedIdNames = WIKI_PAGE_ID_NAMES;
+
+  /** Page label catalog plus `listAttached`/`add`/`remove` on one page — see {@link PageLabels}. */
+  public labels: PageLabels;
+
+  constructor(transport: V2Transport) {
+    super(transport);
+    this.labels = new PageLabels(transport);
+  }
+
+  protected navigationOf(meta: LoadedMeta): NavigationFactories<WikiPageNavigation> {
+    const ids = meta.ids as [string, string];
+    return { labels: () => owned(this.labels, ids, meta.idNames) };
+  }
 
   /**
    * One page of `WikiPage` rows. Use `iterate` to follow pages automatically.
@@ -23,37 +46,39 @@ export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
   list<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(
     slug: string,
     params: ListWikiPagesParams & { fields: readonly F[] }
-  ): Promise<Page<Pick<WikiPage, F | "id">>>;
+  ): Promise<Page<LoadedWikiPageRow<Pick<WikiPage, F | "id">>>>;
   /** One page of `WikiPage` rows. Use `iterate` to follow pages automatically. */
-  list(slug: string, params?: ListWikiPagesParams): Promise<Page<WikiPage>>;
-  list(slug: string, params?: ListWikiPagesParams): Promise<Page<WikiPage>> {
-    return this.doList({ slug }, params as Record<string, unknown>);
+  list(slug: string, params?: ListWikiPagesParams): Promise<Page<LoadedWikiPage>>;
+  async list(slug: string, params?: ListWikiPagesParams): Promise<Page<LoadedWikiPage>> {
+    const page = await this.doList({ slug }, params as Record<string, unknown>);
+    return this.loadPage(page, [slug], params?.fields);
   }
 
   /** Every global page in the workspace, following pages automatically. */
   iterate<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(
     slug: string,
     params: Omit<ListWikiPagesParams, "offset" | "count"> & { fields: readonly F[] }
-  ): AsyncGenerator<Pick<WikiPage, F | "id">>;
+  ): AsyncGenerator<LoadedWikiPageRow<Pick<WikiPage, F | "id">>>;
   /** Every global page in the workspace, following pages automatically. */
-  iterate(slug: string, params?: Omit<ListWikiPagesParams, "offset" | "count">): AsyncGenerator<WikiPage>;
-  iterate(slug: string, params?: Omit<ListWikiPagesParams, "offset" | "count">): AsyncGenerator<WikiPage> {
-    return this.doIterate({ slug }, params as Record<string, unknown>);
+  iterate(slug: string, params?: Omit<ListWikiPagesParams, "offset" | "count">): AsyncGenerator<LoadedWikiPage>;
+  iterate(slug: string, params?: Omit<ListWikiPagesParams, "offset" | "count">): AsyncGenerator<LoadedWikiPage> {
+    return this.loadIterate(this.doIterate({ slug }, params as Record<string, unknown>), [slug], params?.fields);
   }
 
   retrieve<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(
     slug: string,
     page: string,
     params: { fields: readonly F[]; expand?: readonly WikiPageExpand[] }
-  ): Promise<Pick<WikiPage, F | "id">>;
-  retrieve(slug: string, page: string, params?: WikiPageShapeParams): Promise<WikiPage>;
-  retrieve(slug: string, page: string, params?: WikiPageShapeParams): Promise<WikiPage> {
-    return this.doRetrieve({ slug, pk: page }, params as Record<string, unknown>);
+  ): Promise<LoadedWikiPageRow<Pick<WikiPage, F | "id">>>;
+  retrieve(slug: string, page: string, params?: WikiPageShapeParams): Promise<LoadedWikiPage>;
+  async retrieve(slug: string, page: string, params?: WikiPageShapeParams): Promise<LoadedWikiPage> {
+    const row = await this.doRetrieve({ slug, pk: page }, params as Record<string, unknown>);
+    return this.load(row, [slug], params?.fields);
   }
 
   /** The one wiki page with this name; throws if none or several match (filters client-side — see `ProjectPages.findByName`). */
-  async findByName(slug: string, name: string): Promise<WikiPage> {
-    const matches: WikiPage[] = [];
+  async findByName(slug: string, name: string): Promise<LoadedWikiPage> {
+    const matches: LoadedWikiPage[] = [];
     for await (const row of this.iterate(slug)) {
       if (row.name === name) matches.push(row);
     }
@@ -73,11 +98,12 @@ export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
     slug: string,
     data: CreatePage,
     params: WikiPageShapeParams & { fields: readonly F[] }
-  ): Promise<Pick<WikiPage, F | "id">>;
+  ): Promise<LoadedWikiPageRow<Pick<WikiPage, F | "id">>>;
   /** Omitting `collection_id` lands **public** pages in the default ("General") collection; **private** pages need one explicitly. */
-  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<WikiPage>;
-  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<WikiPage> {
-    return this.doCreate(data, { slug }, params as Record<string, unknown>);
+  create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage>;
+  async create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage> {
+    const row = await this.doCreate(data, { slug }, params as Record<string, unknown>);
+    return this.load(row, [slug], params?.fields);
   }
 
   update<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(
@@ -85,10 +111,11 @@ export class WikiPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
     page: string,
     data: UpdatePage,
     params: WikiPageShapeParams & { fields: readonly F[] }
-  ): Promise<Pick<WikiPage, F | "id">>;
-  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<WikiPage>;
-  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<WikiPage> {
-    return this.doUpdate(data, { slug, pk: page }, params as Record<string, unknown>);
+  ): Promise<LoadedWikiPageRow<Pick<WikiPage, F | "id">>>;
+  update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage>;
+  async update(slug: string, page: string, data: UpdatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage> {
+    const row = await this.doUpdate(data, { slug, pk: page }, params as Record<string, unknown>);
+    return this.load(row, [slug], params?.fields);
   }
 
   delete(slug: string, page: string): Promise<void> {
