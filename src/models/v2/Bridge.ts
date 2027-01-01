@@ -8,7 +8,10 @@ export interface BridgeRequest<TItem = string> {
   remove?: TItem[];
 }
 
-/** The ids the server actually changed — idempotent no-ops and unknown/out-of-scope ids are omitted. */
+/**
+ * The ids the server reports. `removed` holds what was there to remove; `added` leaves out an id that was already in on
+ * most routes, but not on collection pages and page labels.
+ */
 export interface BridgeResponse {
   added?: string[];
   removed?: string[];

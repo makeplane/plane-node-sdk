@@ -84,7 +84,7 @@ export class Attachments extends BaseResource {
       asset_id: string;
       attachment: WorkItemAttachment;
     }>(endpoint, { name: file.name, type: file.type ?? DEFAULT_CONTENT_TYPE, size: file.data.byteLength });
-    await uploadToStorage(upload.upload_data, file);
+    await uploadToStorage(upload.upload_data, file, upload.asset_id);
     await this.patch(`${endpoint}${upload.asset_id}/`, { is_uploaded: true });
     // The row was read before the upload, and the confirmation answers no body.
     return { ...upload.attachment, is_uploaded: true };

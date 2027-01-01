@@ -96,13 +96,19 @@ export class WikiPages extends LoadsNavigableRows<WikiPage, CreatePage, UpdatePa
     return matches[0];
   }
 
-  /** Omitting `collection_id` lands **public** pages in the default ("General") collection; **private** pages need one explicitly. */
+  /**
+   * Omitting `collection_id` lands **public** pages in the default ("General") collection; **private** pages need one
+   * explicitly. A sub-page takes `parent_id` instead and goes where its parent is; sending both is a 400.
+   */
   create<F extends Exclude<WikiPageField, "all"> & keyof WikiPage>(
     slug: string,
     data: CreatePage,
     params: WikiPageShapeParams & { fields: readonly F[] }
   ): Promise<LoadedWikiPageRow<Pick<WikiPage, F | "id">>>;
-  /** Omitting `collection_id` lands **public** pages in the default ("General") collection; **private** pages need one explicitly. */
+  /**
+   * Omitting `collection_id` lands **public** pages in the default ("General") collection; **private** pages need one
+   * explicitly. A sub-page takes `parent_id` instead and goes where its parent is; sending both is a 400.
+   */
   create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage>;
   async create(slug: string, data: CreatePage, params?: WikiPageShapeParams): Promise<LoadedWikiPage> {
     const row = await this.doCreate(data, { slug }, params as Record<string, unknown>);

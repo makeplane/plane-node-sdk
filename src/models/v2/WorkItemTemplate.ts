@@ -12,6 +12,15 @@ export interface WorkItemTemplateData {
   properties?: unknown;
   state?: unknown;
   type?: unknown;
+  parent?: Record<string, unknown>;
+  sub_workitems?: WorkItemTemplateChild[];
+}
+
+/** A sub-work item of a template, and its own sub-work items in turn. */
+export interface WorkItemTemplateChild extends WorkItemTemplateData {
+  id?: string;
+  project?: string | null;
+  workspace?: string;
 }
 
 /** A work-item template (api_v2) — a reusable seed instantiated via `use`. Project- or workspace-scoped, same row shape. */
@@ -46,7 +55,9 @@ export interface CreateWorkItemTemplate {
 }
 
 /** PATCH body — every field optional. v2 has no PUT. */
-export type UpdateWorkItemTemplate = Partial<CreateWorkItemTemplate>;
+export type UpdateWorkItemTemplate = Partial<Omit<CreateWorkItemTemplate, "template_data">> & {
+  template_data?: Partial<WorkItemTemplateData>;
+};
 
 /** Body for `POST .../work-item-templates/{id}/use/` — optional overrides on top of the template's seed data. */
 export interface WorkItemTemplateUseRequest {

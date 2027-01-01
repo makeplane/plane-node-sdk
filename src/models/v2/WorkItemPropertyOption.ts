@@ -36,9 +36,15 @@ export interface CreateWorkItemPropertyOption {
 /** PATCH body — every field optional. v2 has no PUT. */
 export type UpdateWorkItemPropertyOption = Partial<CreateWorkItemPropertyOption>;
 
-/** One option seeded inline on `CreateWorkItemProperty.options` on create — write-only, no `id`/`sort_order`. */
+/** One option written inline through `options` on a property. On an update, a new name is added; the rest stay as they are. */
 export interface WorkItemPropertyOptionSeed {
   name: string;
+  /** An option the property already has. It is left as it is. */
+  id?: string;
+  color?: string | null;
+  is_active?: boolean;
+  /** Display settings for the option, such as `{"color": "#DC2626"}`. */
+  settings?: unknown;
   description?: string;
   external_id?: string | null;
   external_source?: string | null;

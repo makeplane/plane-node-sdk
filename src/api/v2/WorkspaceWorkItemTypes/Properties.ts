@@ -92,9 +92,27 @@ export class WorkspaceWorkItemTypeProperties extends V2Resource<WorkItemProperty
   /**
    * Link already-defined workspace properties to the workspace-scoped type: 1..`PROPERTY_LINK_MAX_IDS` (50) ids per
    * call. Resolves to the ids newly linked — one that was already linked is left out.
+   *
+   * `unlink` takes properties off the type in the same step, so either all of it happens or none of it. `propertyIds` can
+   * be empty then.
    */
-  link(slug: string, type: string, propertyIds: string[]): Promise<string[]> {
-    return this.doBridgeAt(this.urlFor("link", this._at(slug, type)), "add", propertyIds, PROPERTY_LINK_MAX_IDS);
+  async link(
+    slug: string,
+    type: string,
+    propertyIds: string[],
+    options: { unlink?: string[] } = {}
+  ): Promise<string[]> {
+    const { unlink } = options;
+    if (unlink === undefined) {
+      return this.doBridgeAt(this.urlFor("link", this._at(slug, type)), "add", propertyIds, PROPERTY_LINK_MAX_IDS);
+    }
+    if (propertyIds.length > 0) this.checkBridge("add", propertyIds, PROPERTY_LINK_MAX_IDS);
+    this.checkBridge("remove", unlink, PROPERTY_LINK_MAX_IDS);
+    const response = await this.doCustomAction<{ added: string[] }>("link", {
+      pathParams: this._at(slug, type),
+      data: { add: propertyIds, remove: unlink },
+    });
+    return response.added;
   }
 
   /** Unlink one property from the workspace-scoped type. Deletes that property's values on every work item of the type; the definition itself stays. */

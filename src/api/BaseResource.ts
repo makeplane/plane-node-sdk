@@ -59,6 +59,8 @@ export abstract class BaseResource {
       const response = await axios.get<T>(this.buildUrl(endpoint), {
         headers: this.getHeaders(),
         params,
+        // Not followed to another host, as axios already does for Authorization: file routes redirect to storage.
+        sensitiveHeaders: ["X-Api-Key"],
       });
       return response.data;
     } catch (error) {

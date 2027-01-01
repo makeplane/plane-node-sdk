@@ -22,6 +22,18 @@ describe("v1 work item attachment files (offline)", () => {
     expect(storage.isDone()).toBe(false);
   });
 
+  it("keeps the Plane key from storage when the deprecated `retrieve` follows the redirect", async () => {
+    nock(BASE)
+      .get(`${PATH}a1/`)
+      .matchHeader("x-api-key", "test-key")
+      .reply(302, undefined, { Location: `${STORAGE}/file` });
+    const storage = nock(STORAGE, { badheaders: ["x-api-key", "authorization"] })
+      .get("/file")
+      .reply(200, "bytes");
+    await attachments.retrieve("acme", "p1", "w1", "a1");
+    expect(storage.isDone()).toBe(true);
+  });
+
   it("raises the API's error for an attachment that was never uploaded", async () => {
     nock(BASE).get(`${PATH}a1/`).reply(400, { error: "The asset is not uploaded." });
     await expect(attachments.getDownloadUrl("acme", "p1", "w1", "a1")).rejects.toMatchObject({

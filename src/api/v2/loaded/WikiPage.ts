@@ -23,7 +23,7 @@ export interface WikiPageNavigation {
    * method's type parameter when it infers through `Owned`'s conditional, so a navigated
    * call answers the full row. Call the resource flat for the narrowed one.
    */
-  readonly labels: Owned<PageLabels, WikiPageIds>;
+  readonly labels: Owned<Pick<PageLabels, "listAttached" | "add" | "remove">, WikiPageIds>;
 }
 
 /** A fetched wiki page row that is also the place its labels live. */

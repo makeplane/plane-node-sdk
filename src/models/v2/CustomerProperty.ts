@@ -64,5 +64,12 @@ export interface CreateCustomerProperty {
   external_source?: string | null;
 }
 
-/** PATCH body — every field optional. v2 has no PUT. */
-export type UpdateCustomerProperty = Partial<CreateCustomerProperty>;
+/** With an `id`, a change to that option. Without one, a new option. Options left out stay as they are. */
+export type UpdateCustomerPropertyOption =
+  | (Partial<CreateCustomerPropertyOption> & { id: string })
+  | CreateCustomerPropertyOption;
+
+/** PATCH body — every field optional. What kind of property it is can't change. v2 has no PUT. */
+export type UpdateCustomerProperty = Partial<
+  Omit<CreateCustomerProperty, "property_type" | "is_multi" | "settings" | "options">
+> & { options?: UpdateCustomerPropertyOption[] };

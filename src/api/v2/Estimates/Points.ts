@@ -1,5 +1,10 @@
 import { BulkUpdateItem, BulkWriteResponse, Page } from "../../../models/v2/common";
-import { EstimatePoint, UpdateEstimatePoint, CreateEstimatePoint } from "../../../models/v2/EstimatePoint";
+import {
+  CreateEstimatePoint,
+  EstimatePoint,
+  EstimatePointBulkCreateResponse,
+  UpdateEstimatePoint,
+} from "../../../models/v2/EstimatePoint";
 import { FIELDS, ORDER_BY } from "../generated/constants";
 import { AnyOperationId, V2Resource } from "../kernel/resource";
 
@@ -225,7 +230,7 @@ export class EstimatePoints extends V2Resource<EstimatePoint, CreateEstimatePoin
     estimate: string,
     items: CreateEstimatePoint[],
     allOrNone = false
-  ): Promise<BulkWriteResponse> {
+  ): Promise<EstimatePointBulkCreateResponse> {
     return this.doBulkCreate(items, this._at(slug, project, estimate), allOrNone);
   }
 

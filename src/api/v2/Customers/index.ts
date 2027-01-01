@@ -173,6 +173,7 @@ export class Customers extends LoadsNavigableRows<Customer, CreateCustomer, Upda
 
 export { CustomerPropertyValues } from "./PropertyValues";
 export { CustomerWorkItems } from "./WorkItems";
+export type { CustomerWorkItemExpand, CustomerWorkItemField, ListCustomerWorkItemsParams } from "./WorkItems";
 export { CustomerRequests } from "./Requests";
 export { CustomerRequestWorkItems } from "./RequestWorkItems";
 export type { ListCustomerRequestsParams, CustomerRequestField, CustomerRequestOrderBy } from "./Requests";

@@ -91,7 +91,7 @@ export interface WorkItem {
   start_date?: string | null;
   /** You get this only if you send `expand=state`. */
   state?: StateLite | null;
-  state_id?: string;
+  state_id?: string | null;
   target_date?: string | null;
   /** You get this only if you send `expand=type`. */
   type?: WorkItemTypeLite | null;

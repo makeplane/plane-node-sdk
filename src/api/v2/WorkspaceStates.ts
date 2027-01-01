@@ -34,7 +34,7 @@ export interface WorkspaceStateFieldsParams {
  * States across the workspace: the ones it shares with its projects, and the projects' own.
  *
  * `create` defines a state at the workspace level. A project's states stay on
- * `v2.workspaces.projects.states`, which also has `upsert`, the bulk writes and `markDefault`.
+ * `v2.workspaces.projects.states`, which also has `upsert` and the bulk writes.
  */
 export class WorkspaceStates extends V2Resource<State, CreateWorkspaceState, UpdateWorkspaceState> {
   protected path = "/workspaces/{slug}/states/";

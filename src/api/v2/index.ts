@@ -283,6 +283,7 @@ export type {
 } from "./Releases/Labels";
 export { ReleaseTags } from "./Releases/Tags";
 export { ReleaseWorkItems } from "./Releases/WorkItems";
+export type { ListReleaseWorkItemsParams, ReleaseWorkItemExpand, ReleaseWorkItemField } from "./Releases/WorkItems";
 export type { ListReleaseTagsParams, ReleaseTagField, ReleaseTagOrderBy } from "./Releases/Tags";
 export type { ListReleaseCommentsParams, ReleaseCommentField, ReleaseCommentOrderBy } from "./Releases/Comments";
 export type { ListReleaseLinksParams, ReleaseLinkField, ReleaseLinkOrderBy } from "./Releases/Links";

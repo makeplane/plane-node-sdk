@@ -170,8 +170,12 @@ export class Collections extends LoadsNavigableRows<
     return this.load(row, [slug], params?.fields);
   }
 
-  delete(slug: string, collection: string): Promise<void> {
-    return this.doDelete({ slug, pk: collection });
+  /**
+   * The pages of a public collection stay in the wiki, unless `archive_pages` says to archive them. The pages of a
+   * private collection are always archived.
+   */
+  delete(slug: string, collection: string, params?: { archive_pages?: boolean }): Promise<void> {
+    return this.doDelete({ slug, pk: collection }, params);
   }
 
   /** The workspace's default ("General") collection — the one with `is_default: true`. Every workspace has exactly one. */
@@ -184,4 +188,10 @@ export class Collections extends LoadsNavigableRows<
 export { CollectionMembers } from "./Members";
 export { CollectionPages } from "./Pages";
 export type { CollectionMemberExpand, CollectionMemberField, ListCollectionMembersParams } from "./Members";
-export type { CollectionPageSearchField } from "./Pages";
+export type {
+  AttachedCollectionPageExpand,
+  AttachedCollectionPageField,
+  CollectionPageField,
+  CollectionPageSearchField,
+  ListCollectionPagesParams,
+} from "./Pages";

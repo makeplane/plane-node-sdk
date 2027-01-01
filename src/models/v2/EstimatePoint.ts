@@ -1,3 +1,5 @@
+import { BulkWriteResponse } from "./common";
+
 /** One value on an {@link Estimate}'s scale (e.g. "XS", "3", "1 day"), nested under `estimates.points`. */
 export interface EstimatePoint {
   id: string;
@@ -28,3 +30,9 @@ export interface CreateEstimatePoint {
 
 /** PATCH body — every field optional. v2 has no PUT. */
 export type UpdateEstimatePoint = Partial<CreateEstimatePoint>;
+
+/** The answer to a bulk create. */
+export interface EstimatePointBulkCreateResponse extends BulkWriteResponse {
+  /** The new points, in the order they were sent. Only with `allOrNone`. */
+  points?: EstimatePoint[];
+}

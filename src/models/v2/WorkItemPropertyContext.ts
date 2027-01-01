@@ -1,13 +1,13 @@
 import { WorkItemPropertyOptionLite } from "./WorkItemPropertyOption";
 
-/** One option seeded/reconciled inline on write; unlike {@link WorkItemPropertyOptionSeed}, carries optional `id` + `sort_order`. */
-export interface WorkItemPropertyContextOptionInput {
-  name: string;
-  id?: string;
+/** One option written inline: with an `id`, a change to that option; without one, a new option, which needs a `name`. */
+export type WorkItemPropertyContextOptionInput = {
   description?: string;
   is_default?: boolean;
+  /** Display settings for the option, such as `{"color": "#DC2626"}`. */
+  settings?: unknown;
   sort_order?: number;
-}
+} & ({ id: string; name?: string } | { id?: undefined; name: string });
 
 /** Workspace-scoped context scoping a property's applicability/default to projects or work item types. */
 export interface WorkItemPropertyContext {

@@ -70,7 +70,7 @@ export interface CollectionPageSearch {
 
 /** PATCH body for one membership row. */
 export interface UpdateCollectionMember {
-  access?: CollectionMemberAccess;
+  access: CollectionMemberAccess;
 }
 
 /** The short form of a page that `fields: ["page_summary"]` puts on an {@link AttachedCollectionPage}. */

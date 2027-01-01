@@ -18,6 +18,8 @@ export class V2Transport {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       // A 4xx must reach our own decoder rather than axios' generic error.
       validateStatus: () => true,
+      // A network error keeps the request it failed on, so `JSON.stringify(error)` would print the key.
+      redact: ["X-Api-Key", "Authorization"],
     });
   }
 

@@ -1,4 +1,5 @@
 import { Page } from "../../../models/v2/common";
+import { EXPAND } from "../generated/constants";
 import { V2Resource } from "./resource";
 
 /**
@@ -490,7 +491,15 @@ export abstract class LoadsNavigableRows<TRead, TWrite, TPatch, TNavigation exte
     fields?: readonly string[]
   ): Loaded<TRow, TNavigation> {
     const ids = [...parentIds, this.rowId(row as unknown as TRead)];
-    return loadRow(row, ids, this.loadedIdNames, (meta) => this.navigationOf(meta), fields, this.expandedUnderLoaded);
+    // `"all"` narrows nothing, and an expansion comes back on top of `fields`.
+    const asked = fields?.includes("all") ? undefined : fields && [...fields, ...this.expansions()];
+    return loadRow(row, ids, this.loadedIdNames, (meta) => this.navigationOf(meta), asked, this.expandedUnderLoaded);
+  }
+
+  /** Every `?expand=` name of this resource. One is on a row only when the caller asked for it. */
+  private expansions(): string[] {
+    const expand: Partial<Record<string, readonly string[]>> = EXPAND;
+    return Object.values(this.operations).flatMap((operation) => expand[operation] ?? []);
   }
 
   /** {@link load} across a page. */

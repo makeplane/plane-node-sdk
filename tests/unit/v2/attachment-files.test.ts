@@ -105,6 +105,40 @@ describe("downloading", () => {
     expect((await attachments.download(...IDS, "a1", { maxBytes: 10 })).data).toHaveLength(10);
   });
 
+  it.each([-1, NaN])("does not read a `maxBytes` of %d as no limit", async (maxBytes) => {
+    redirect(SIGNED);
+    nock(STORAGE).get("/bucket/a1").query(true).reply(200, "x");
+    expect((await failure(attachments.download(...IDS, "a1", { maxBytes }))).message).toContain("byte limit");
+  });
+
+  it("reports the status of a refused download, whatever `maxBytes` says about its body", async () => {
+    redirect(SIGNED);
+    nock(STORAGE).get("/bucket/a1").query(true).reply(403, "x".repeat(11));
+    expect((await failure(attachments.download(...IDS, "a1", { maxBytes: 10 }))).statusCode).toBe(403);
+  });
+
+  it("refuses a type that is not in `allowedContentTypes`", async () => {
+    const allowedContentTypes = ["image/png"];
+    const stored = (type: string) =>
+      nock(STORAGE)
+        .get("/bucket/a1")
+        .query(true)
+        .reply(200, "x", type === "" ? {} : { "Content-Type": type });
+
+    redirect(SIGNED);
+    stored("text/html; charset=utf-8");
+    const error = await failure(attachments.download(...IDS, "a1", { allowedContentTypes }));
+    expect(error.message).toContain('"text/html". Supported: image/png.');
+
+    redirect(SIGNED);
+    stored("");
+    expect((await failure(attachments.download(...IDS, "a1", { allowedContentTypes }))).message).toContain("unknown");
+
+    redirect(SIGNED);
+    stored("image/png");
+    expect((await attachments.download(...IDS, "a1", { allowedContentTypes })).contentType).toBe("image/png");
+  });
+
   it.each([
     ["refuses", SIGNED],
     // Port 1 refuses for real: nock's simulated failure errors again on a later tick, in another test.
@@ -159,7 +193,10 @@ describe("uploading", () => {
 
   it("says so when the server gives no upload URL", async () => {
     registered(null);
-    expect((await failure(attachments.uploadFromBytes(...IDS, FILE))).message).toContain("no upload URL");
+    const { message } = await failure(attachments.uploadFromBytes(...IDS, FILE));
+    expect(message).toContain("no upload URL");
+    // The record exists all the same, and this is the only place its id turns up.
+    expect(message).toContain("Attachment a1 has no file");
   });
 
   it("rejects an unknown field before it registers anything", async () => {

@@ -397,6 +397,14 @@ describe("V2Resource", () => {
     );
   });
 
+  it("refuses a row action whose row id is undefined rather than posting to the collection", async () => {
+    const { workspaces } = new V2Namespace(new Configuration({ baseUrl: BASE, apiKey: "secret" }));
+    const missing = undefined as unknown as string;
+    await expect(
+      workspaces.projectTemplates.use("acme", missing, { name: "x", project_identifier: "X" } as never)
+    ).rejects.toThrow(/needs the path id 'pk'/);
+  });
+
   it("treats an empty path id as missing rather than building a URL with a hole in it", async () => {
     class Rows2 extends V2Resource<Row, { name: string }, { name?: string }> {
       protected path = "/workspaces/{slug}/projects/{project_id}/states/";

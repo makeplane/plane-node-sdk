@@ -206,8 +206,9 @@ export class WorkspaceWorkItemProperties extends LoadsNavigableRows<
     return this.load(row, [slug], params?.fields);
   }
 
-  delete(slug: string, property: string): Promise<void> {
-    return this.doDelete({ slug, pk: property });
+  /** A property that work items have values for is a 409, unless `force` says to delete the values with it. */
+  delete(slug: string, property: string, params?: { force?: boolean }): Promise<void> {
+    return this.doDelete({ slug, pk: property }, params);
   }
 }
 

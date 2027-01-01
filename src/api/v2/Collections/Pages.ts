@@ -46,6 +46,8 @@ export class CollectionPages extends V2Resource<AttachedCollectionPage, never, n
     // One operation, two verbs — see `CycleWorkItems.operations`.
     add: "collections_pages",
     remove: "collections_pages",
+    addWithMemberships: "collections_pages",
+    removeMemberships: "collections_pages",
   };
 
   /**
@@ -121,7 +123,7 @@ export class CollectionPages extends V2Resource<AttachedCollectionPage, never, n
     return this.doUpdateSingleton<CollectionPage>(data, ids, "update", params as Record<string, unknown>);
   }
 
-  /** Move pages into the collection (1..100 ids); resolves to the ids actually added. */
+  /** Move pages into the collection (1..100 ids); resolves to their ids, the ones that were already in it included. */
   add(slug: string, collection: string, pageIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", pageIds, { slug, collection_id: collection });
   }
@@ -129,6 +131,29 @@ export class CollectionPages extends V2Resource<AttachedCollectionPage, never, n
   /** Take pages out of the collection (1..100 ids); resolves to the ids actually removed. */
   remove(slug: string, collection: string, pageIds: readonly string[]): Promise<string[]> {
     return this.doBridge("remove", pageIds, { slug, collection_id: collection });
+  }
+
+  /** `add`, answering the link rows instead of the page ids. A link's `id` is what `removeMemberships` takes. */
+  async addWithMemberships(slug: string, collection: string, pageIds: readonly string[]): Promise<CollectionPage[]> {
+    this.checkBridge("add", pageIds);
+    const response = await this.doCustomAction<{ memberships: CollectionPage[] }>("addWithMemberships", {
+      pathParams: { slug, collection_id: collection },
+      data: { add: pageIds, include_memberships: true },
+    });
+    return response.memberships;
+  }
+
+  /**
+   * Take pages out by the id of their link to the collection (1..100 ids) — a page's `page_collection_id`. Resolves to
+   * the ids of the pages removed. An id that is not in this collection is a 404, and nothing is removed.
+   */
+  async removeMemberships(slug: string, collection: string, membershipIds: readonly string[]): Promise<string[]> {
+    this.checkBridge("remove", membershipIds);
+    const response = await this.doCustomAction<{ removed: string[] }>("removeMemberships", {
+      pathParams: { slug, collection_id: collection },
+      data: { remove_membership_ids: membershipIds },
+    });
+    return response.removed;
   }
 
   /** Pages that can be added to the collection; raw array, no pagination. */

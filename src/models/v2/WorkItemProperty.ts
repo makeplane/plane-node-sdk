@@ -13,7 +13,9 @@ export type WorkItemPropertyType =
   | "FILE"
   | "FORMULA"
   | "RATING"
-  | "SLIDER";
+  | "SLIDER"
+  | "CASCADING"
+  | "EXTERNAL_DROPDOWN";
 
 export type WorkItemPropertyRelationType = "ISSUE" | "USER" | "RELEASE" | "RICH_TEXT";
 
@@ -48,7 +50,7 @@ export interface WorkItemProperty {
   workspace_id?: string;
 }
 
-/** POST body. `display_name`/`property_type` required. `options` (write-only) seeds OPTION values on create only. */
+/** POST body. `display_name`/`property_type` required. `options` (write-only) adds OPTION values. */
 export interface CreateWorkItemProperty {
   display_name: string;
   property_type: WorkItemPropertyType;

@@ -134,7 +134,8 @@ export class CustomerProperties extends V2Resource<CustomerProperty, CreateCusto
     return this.doUpdate(data, { slug, pk: property }, params as Record<string, unknown>);
   }
 
-  delete(slug: string, property: string): Promise<void> {
-    return this.doDelete({ slug, pk: property });
+  /** A property that customers have values for is a 409, unless `force` says to delete the values with it. */
+  delete(slug: string, property: string, params?: { force?: boolean }): Promise<void> {
+    return this.doDelete({ slug, pk: property }, params);
   }
 }

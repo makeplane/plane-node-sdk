@@ -1,4 +1,3 @@
-import { PlaneError } from "../../../errors/PlaneError";
 import { Page } from "../../../models/v2/common";
 import {
   WorkItemAttachment,
@@ -193,8 +192,7 @@ export class Attachments extends V2Resource<
       type: file.type ?? DEFAULT_CONTENT_TYPE,
       size: file.data.byteLength,
     });
-    if (!upload.upload_data) throw new PlaneError("The server gave no upload URL for the attachment.");
-    await uploadToStorage(upload.upload_data, file);
+    await uploadToStorage(upload.upload_data, file, upload.asset_id);
     return this.update(slug, project, workItem, upload.asset_id, { is_uploaded: true }, params);
   }
 

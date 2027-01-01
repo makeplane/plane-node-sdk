@@ -93,7 +93,9 @@ export interface CreateProjectTemplate {
 }
 
 /** PATCH body — every field optional. v2 has no PUT. */
-export type UpdateProjectTemplate = Partial<CreateProjectTemplate>;
+export type UpdateProjectTemplate = Partial<Omit<CreateProjectTemplate, "template_data">> & {
+  template_data?: Partial<ProjectTemplateData>;
+};
 
 /** POST body for `ProjectTemplates.use`: the project to create. The two people are `default_assignee`/`project_lead` here, without the `_id`. */
 export interface ProjectTemplateUseRequest extends Omit<

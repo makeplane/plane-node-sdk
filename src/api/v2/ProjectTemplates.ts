@@ -8,6 +8,8 @@ import {
 } from "../../models/v2/ProjectTemplate";
 import { EXPAND, FIELDS, ORDER_BY } from "./generated/constants";
 import { AnyOperationId, V2Resource } from "./kernel/resource";
+import { LoadedProject, LoadedProjectRow } from "./loaded/Project";
+import { Projects } from "./Projects";
 
 export type ProjectTemplateField = (typeof FIELDS)["project_templates_list"][number];
 export type ProjectTemplateOrderBy = (typeof ORDER_BY)["project_templates_list"][number];
@@ -167,25 +169,27 @@ export class ProjectTemplates extends V2Resource<ProjectTemplate, CreateProjectT
     template: string,
     data: ProjectTemplateUseRequest,
     params: ProjectTemplateUseParams & { fields: readonly F[] }
-  ): Promise<Pick<Project, F | "id">>;
+  ): Promise<LoadedProjectRow<Pick<Project, F | "id">>>;
   /** Create a project from this template. Its labels, estimates, work item types, modules and work items are filled in by a background job, so they can appear a little later. */
   use(
     slug: string,
     template: string,
     data: ProjectTemplateUseRequest,
     params?: ProjectTemplateUseParams
-  ): Promise<Project>;
-  use(
+  ): Promise<LoadedProject>;
+  async use(
     slug: string,
     template: string,
     data: ProjectTemplateUseRequest,
     params?: ProjectTemplateUseParams
-  ): Promise<Project> {
-    return this.doCustomAction<Project>("use", {
+  ): Promise<LoadedProject> {
+    const row = await this.doCustomAction<Project>("use", {
       pathParams: { slug },
       pk: template,
       data,
       params: params as Record<string, unknown>,
     });
+    // The new project is navigable like one that `projects.create` answers. `load` is protected, hence the brackets.
+    return new Projects(this.transport)["load"](row, [slug], params?.fields);
   }
 }

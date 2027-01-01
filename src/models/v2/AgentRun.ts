@@ -15,7 +15,13 @@ export type AgentRunStatus =
   | "stale";
 
 /** The golden's `AgentRunTypeEnum` — what started the run. */
-export type AgentRunType = "comment_thread" | "scheduled" | "assignment" | "event_triggered" | "integration_triggered";
+export type AgentRunType =
+  | "comment_thread"
+  | "scheduled"
+  | "assignment"
+  | "event_triggered"
+  | "integration_triggered"
+  | "local_session";
 
 /** The golden's `AgentRunUpdateStatusEnum`: the only status an agent may PATCH its run to. */
 export type AgentRunUpdateStatus = "completed";

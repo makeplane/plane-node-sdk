@@ -87,6 +87,7 @@ describe("V2Transport", () => {
       expect(error).not.toBeInstanceOf(PlaneApiError);
       expect((error as PlaneNetworkError).message).toMatch(/ECONNREFUSED/);
       expect((error as PlaneNetworkError).cause).toBeDefined();
+      expect(JSON.stringify(error)).not.toContain("secret");
     }
   });
 });
