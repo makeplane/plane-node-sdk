@@ -57,7 +57,7 @@ export class AuditLogs extends V2Resource<AuditLog, never, never> {
   /** One page of `AuditLog` rows. Use `iterate` to follow pages automatically. */
   list(slug: string, params?: ListAuditLogsParams): Promise<Page<AuditLog>>;
   list(slug: string, params?: ListAuditLogsParams): Promise<Page<AuditLog>> {
-    return this.doList({ slug }, { paginate: "cursor", ...params });
+    return this.doList({ slug }, { ...params, paginate: params?.paginate ?? "cursor" });
   }
 
   /** Every audit log entry, following pages automatically. */
@@ -68,7 +68,7 @@ export class AuditLogs extends V2Resource<AuditLog, never, never> {
   /** Every audit log entry, following pages automatically. */
   iterate(slug: string, params?: Omit<ListAuditLogsParams, "offset" | "count">): AsyncGenerator<AuditLog>;
   iterate(slug: string, params?: Omit<ListAuditLogsParams, "offset" | "count">): AsyncGenerator<AuditLog> {
-    return this.doIterate({ slug }, { paginate: "cursor", ...params });
+    return this.doIterate({ slug }, { ...params, paginate: params?.paginate ?? "cursor" });
   }
 
   retrieve<F extends Exclude<AuditLogField, "all"> & keyof AuditLog>(

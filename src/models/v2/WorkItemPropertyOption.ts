@@ -33,6 +33,12 @@ export interface CreateWorkItemPropertyOption {
   settings?: unknown;
 }
 
+/** POST body on a workspace property. */
+export interface CreateWorkspaceWorkItemPropertyOption extends CreateWorkItemPropertyOption {
+  /** The context to put the option in. Left out, it goes in the property's default one. */
+  context_id?: string;
+}
+
 /** PATCH body — every field optional. v2 has no PUT. */
 export type UpdateWorkItemPropertyOption = Partial<CreateWorkItemPropertyOption>;
 

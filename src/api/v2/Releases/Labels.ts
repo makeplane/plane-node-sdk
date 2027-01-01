@@ -169,7 +169,7 @@ export class ReleaseLabels extends V2Resource<ReleaseLabel, CreateReleaseLabel, 
     );
   }
 
-  /** Put catalog labels on a release (1..100 ids); resolves to the ids actually added. */
+  /** Put catalog labels on a release (1..100 ids); resolves to their ids, the ones that were already on it included. */
   add(slug: string, release: string, labelIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", labelIds, { slug, release_id: release });
   }

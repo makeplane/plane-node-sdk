@@ -133,12 +133,21 @@ export class CollectionPages extends V2Resource<AttachedCollectionPage, never, n
     return this.doBridge("remove", pageIds, { slug, collection_id: collection });
   }
 
-  /** `add`, answering the link rows instead of the page ids. A link's `id` is what `removeMemberships` takes. */
-  async addWithMemberships(slug: string, collection: string, pageIds: readonly string[]): Promise<CollectionPage[]> {
+  /**
+   * `add`, answering the link rows instead of the page ids. A link's `id` is what `removeMemberships` takes, and
+   * `options.removeMemberships` takes those links out in the same step: either all of it happens or none of it.
+   */
+  async addWithMemberships(
+    slug: string,
+    collection: string,
+    pageIds: readonly string[],
+    options: { removeMemberships?: readonly string[] } = {}
+  ): Promise<CollectionPage[]> {
     this.checkBridge("add", pageIds);
+    if (options.removeMemberships) this.checkBridge("remove", options.removeMemberships);
     const response = await this.doCustomAction<{ memberships: CollectionPage[] }>("addWithMemberships", {
       pathParams: { slug, collection_id: collection },
-      data: { add: pageIds, include_memberships: true },
+      data: { add: pageIds, remove_membership_ids: options.removeMemberships, include_memberships: true },
     });
     return response.memberships;
   }

@@ -297,7 +297,10 @@ export class WorkItemTypes extends LoadsNavigableRows<
     return Array.isArray(rows) ? rows.map((row) => this.load(row, [slug, project], params?.fields)) : [];
   }
 
-  /** Take workspace-level types out of this project. All or nothing: if one cannot go, none do, and the 409 says why. */
+  /**
+   * Take workspace-level types out of this project. All or nothing: if one cannot go, none do, and `response.failures`
+   * on the error names the ones in the way.
+   */
   removeImported(slug: string, project: string, workItemTypeIds: string[]): Promise<void> {
     return this.doCustomAction<void>("removeImported", {
       method: "DELETE",

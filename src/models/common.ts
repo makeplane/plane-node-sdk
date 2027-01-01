@@ -40,7 +40,7 @@ export interface PagingParams {
 export interface RowListParams extends PagingParams {
   /** Comma-separated field list to return */
   fields?: string;
-  /** Comma-separated relations to expand */
+  /** Comma-separated relations to expand. Each comes back as an object where the row's type says it is an id. */
   expand?: string;
 }
 

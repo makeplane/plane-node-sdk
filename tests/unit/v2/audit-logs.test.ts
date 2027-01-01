@@ -19,7 +19,8 @@ describe("AuditLogs (v2)", () => {
         pagination: { style: "cursor" },
       });
 
-    const page = await makeLogs().list("acme");
+    // The API refuses this list without the cursor style, so an option left undefined must not clear it.
+    const page = await makeLogs().list("acme", { paginate: undefined });
 
     expect(page.data[0].category).toBe("member");
   });

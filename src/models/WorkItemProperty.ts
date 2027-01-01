@@ -1,6 +1,12 @@
 import { BaseModel, LogoProps, PropertyRelationType, PropertyType } from "./common";
 
-export type WorkItemPropertySettings = TextSettings | DateSettings | NumberSettings | SliderSettings | undefined;
+export type WorkItemPropertySettings =
+  | TextSettings
+  | DateSettings
+  | NumberSettings
+  | SliderSettings
+  | RichTextSettings
+  | undefined;
 
 /**
  * WorkItemProperty model interfaces
@@ -33,14 +39,15 @@ export interface WorkItemProperty extends BaseModel {
 
 // Base interface for creating work item properties (excluding auto-generated fields)
 interface BaseCreateWorkItemProperty {
-  name: string;
+  /** Ignored: the API derives it from `display_name`. */
+  name?: string;
   display_name: string;
   description?: string;
   property_type: PropertyType;
   settings?: WorkItemPropertySettings;
   logo_props?: LogoProps;
   sort_order?: number;
-  is_required: boolean;
+  is_required?: boolean;
   default_value?: any;
   is_active?: boolean;
   relation_type?: PropertyRelationType;
@@ -82,6 +89,10 @@ interface CreateRelationWorkItemProperty extends BaseCreateWorkItemProperty {
   relation_type?: PropertyRelationType;
 }
 
+interface CreatePlainWorkItemProperty extends BaseCreateWorkItemProperty {
+  property_type: "URL" | "EMAIL" | "FILE" | "FORMULA" | "CASCADING";
+}
+
 // A whole number from 1 to 5. Plane refuses settings, a default value and is_multi for it.
 interface CreateRatingWorkItemProperty extends BaseCreateWorkItemProperty {
   property_type: "RATING";
@@ -105,6 +116,7 @@ export type CreateWorkItemProperty =
   | CreateBooleanWorkItemProperty
   | CreateDateTimeWorkItemProperty
   | CreateRelationWorkItemProperty
+  | CreatePlainWorkItemProperty
   | CreateRatingWorkItemProperty
   | CreateSliderWorkItemProperty;
 
@@ -130,6 +142,11 @@ export type NumberSettings =
   | { display_format: "percentage"; decimal_places: number }
   /** `currency_code` is ISO 4217. Leave `decimal_places` out to take the currency's own. */
   | { display_format: "currency"; currency_code: string; decimal_places?: number };
+
+/** Where a rich text property (`relation_type: "RICH_TEXT"`) sits on the work item. */
+export type RichTextSettings = {
+  placement: "main" | "properties";
+};
 
 /** A Slider's bounds, as Plane returns them: always 0 and 10. */
 export type SliderSettings = {

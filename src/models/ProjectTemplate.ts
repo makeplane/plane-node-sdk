@@ -28,6 +28,7 @@ export interface PageTemplate extends BaseModel {
   description_html?: string;
   template_data?: Record<string, unknown>;
   template_type?: string;
+  page_count?: number;
   project: string;
   workspace: string;
 }

@@ -18,7 +18,7 @@ export class Intake extends BaseResource {
   }
 
   /**
-   * Retrieve an intake issue by ID
+   * Retrieve an intake issue by ID. `expand` answers an object for each relation it names, where the type says it is an id.
    */
   async retrieve(
     workspaceSlug: string,

@@ -48,6 +48,7 @@ export interface WorkspacePageTemplate extends BaseModel {
   description_html?: string;
   template_data?: Record<string, unknown>;
   logo_props?: Record<string, unknown>;
+  page_count?: number;
   workspace: string;
 }
 

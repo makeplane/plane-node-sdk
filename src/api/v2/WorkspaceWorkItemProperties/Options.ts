@@ -2,7 +2,7 @@ import { Page } from "../../../models/v2/common";
 import {
   WorkItemPropertyOptionLite,
   UpdateWorkItemPropertyOption,
-  CreateWorkItemPropertyOption,
+  CreateWorkspaceWorkItemPropertyOption,
 } from "../../../models/v2/WorkItemPropertyOption";
 import { ORDER_BY } from "../generated/constants";
 import { AnyOperationId, OperationId, V2Resource } from "../kernel/resource";
@@ -37,7 +37,7 @@ export interface ListWorkspaceWorkItemPropertyOptionsParams {
  */
 export class WorkspaceWorkItemPropertyOptions extends V2Resource<
   WorkItemPropertyOptionLite,
-  CreateWorkItemPropertyOption,
+  CreateWorkspaceWorkItemPropertyOption,
   UpdateWorkItemPropertyOption
 > {
   protected path = "/workspaces/{slug}/work-item-properties/{property_id}/options/";
@@ -82,7 +82,11 @@ export class WorkspaceWorkItemPropertyOptions extends V2Resource<
     return this.doFindOne({ name }, this._at(slug, property));
   }
 
-  create(slug: string, property: string, data: CreateWorkItemPropertyOption): Promise<WorkItemPropertyOptionLite> {
+  create(
+    slug: string,
+    property: string,
+    data: CreateWorkspaceWorkItemPropertyOption
+  ): Promise<WorkItemPropertyOptionLite> {
     return this.doCreate(data, this._at(slug, property));
   }
 

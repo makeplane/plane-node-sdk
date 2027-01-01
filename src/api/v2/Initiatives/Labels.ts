@@ -137,7 +137,7 @@ export class InitiativeLabels extends V2Resource<InitiativeLabel, CreateInitiati
     return this.doDelete({ slug, pk: label });
   }
 
-  /** Put catalog labels on an initiative (1..100 ids); resolves to the ids actually added. */
+  /** Put catalog labels on an initiative (1..100 ids); resolves to their ids, the ones that were already on it included. */
   add(slug: string, initiative: string, labelIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", labelIds, { slug, initiative_id: initiative });
   }

@@ -10,6 +10,9 @@ export interface WorkItemType extends BaseModel {
   is_epic: boolean;
   is_default: boolean;
   is_active: boolean;
+  /** On the project routes: whether this project has the type on, and whether it is the project's default */
+  is_active_in_project?: boolean;
+  is_default_in_project?: boolean;
   level: number;
   workspace: string;
   project: string;

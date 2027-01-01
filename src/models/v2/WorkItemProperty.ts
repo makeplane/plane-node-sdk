@@ -23,8 +23,6 @@ export type WorkItemPropertyRelationType = "ISSUE" | "USER" | "RELEASE" | "RICH_
 export interface WorkItemProperty {
   id: string;
   association_type_id?: string;
-  /** With `expand: ["contexts"]`. On a workspace property, `contexts` is the navigation property: read `$loaded.expanded.contexts`. */
-  contexts?: WorkItemPropertyContext[];
   created_at?: string;
   default_value?: string[];
   description?: string | null;
@@ -48,6 +46,15 @@ export interface WorkItemProperty {
   updated_by_id?: string | null;
   validation_rules?: unknown;
   workspace_id?: string;
+}
+
+/**
+ * A property as the project and work item type routes answer it. A workspace property has its contexts under
+ * `$loaded.expanded.contexts`, since `contexts` is a navigation property there.
+ */
+export interface WorkItemPropertyWithContexts extends WorkItemProperty {
+  /** With `expand: ["contexts"]`. */
+  contexts?: WorkItemPropertyContext[];
 }
 
 /** POST body. `display_name`/`property_type` required. `options` (write-only) adds OPTION values. */

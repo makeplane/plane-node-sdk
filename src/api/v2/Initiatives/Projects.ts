@@ -68,7 +68,7 @@ export class InitiativeProjects extends V2Resource<Project, never, never> {
     return this.doIterate({ slug, initiative_id: initiative }, params as Record<string, unknown>);
   }
 
-  /** Add projects to the initiative (1..100 ids); resolves to the ids actually added. */
+  /** Add projects to the initiative (1..100 ids); resolves to their ids, the ones that were already on it included. */
   add(slug: string, initiative: string, projectIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", projectIds, { slug, initiative_id: initiative });
   }

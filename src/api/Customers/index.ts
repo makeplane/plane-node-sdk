@@ -10,6 +10,7 @@ import {
 import { Properties } from "./Properties";
 import { Requests } from "./Requests";
 import { PaginatedResponse } from "../../models/common";
+import { PlaneError } from "../../errors";
 
 /**
  * Customers API resource
@@ -112,6 +113,8 @@ export class Customers extends BaseResource {
     issueId: string,
     params?: { customer_request_id?: string }
   ): Promise<void> {
+    // The API takes an empty id for none at all, and would remove every link.
+    if (params?.customer_request_id === "") throw new PlaneError("customer_request_id is empty.");
     return this.httpDelete(
       `/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`,
       undefined,

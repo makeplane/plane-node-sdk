@@ -399,7 +399,7 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
   }
 
   /** The client-side check behind every bridge call, for the ones whose body has more than one key. */
-  protected checkBridge(verb: "add" | "remove", items: readonly unknown[], max = BRIDGE_MAX_IDS): void {
+  protected checkBridge(verb: string, items: readonly unknown[], max = BRIDGE_MAX_IDS): void {
     if (!Array.isArray(items)) {
       throw new TypeError(`Expected an array of ids to ${verb} (received ${typeof items}).`);
     }

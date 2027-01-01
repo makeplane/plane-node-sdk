@@ -48,12 +48,13 @@ export class PlaneApiError extends PlaneError {
     if (payload && typeof payload === "object" && "code" in payload) {
       const problem = payload as Partial<ProblemDetail>;
       return new PlaneApiError({
+        // Some refusals add keys of their own, such as the `id` of the row already there. `response` has them.
+        ...problem,
         type: problem.type ?? "server_error",
         title: problem.title ?? "Request failed",
         status: problem.status ?? status,
         code: problem.code ?? "server_error",
         detail: problem.detail ?? "Request failed.",
-        errors: problem.errors,
       });
     }
     return new PlaneApiError({

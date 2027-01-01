@@ -18,8 +18,6 @@ export class V2Transport {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       // A 4xx must reach our own decoder rather than axios' generic error.
       validateStatus: () => true,
-      // A network error keeps the request it failed on, so `JSON.stringify(error)` would print the key.
-      redact: ["X-Api-Key", "Authorization"],
     });
   }
 
@@ -63,6 +61,9 @@ export class V2Transport {
         if (error.response) {
           throw PlaneApiError.fromPayload(error.response.status, error.response.data);
         }
+        // The error prints with its cause, and both of these carry the key.
+        error.request = undefined;
+        error.config?.headers.delete(["X-Api-Key", "Authorization"]);
         throw new PlaneNetworkError(error.message || "Network request failed.", error);
       }
       throw error;

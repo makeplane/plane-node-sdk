@@ -1,5 +1,7 @@
 import { WorkItemType } from "./WorkItemType";
 import { BaseModel, PriorityEnum } from "./common";
+import { EstimatePoint } from "./Estimate";
+import { MilestoneLite } from "./Milestone";
 import { Module } from "./Module";
 import { Label } from "./Label";
 import { Project } from "./Project";
@@ -23,6 +25,12 @@ export interface WorkItemBase extends BaseModel {
   state?: string;
   parent?: string;
   workspace?: string;
+  cycle_id?: string | null;
+  milestone_id?: string | null;
+  sub_work_items_progress?: Record<
+    "total" | "backlog" | "unstarted" | "started" | "completed" | "cancelled",
+    number
+  > | null;
   is_draft?: boolean;
   archived_at?: string;
   completed_at?: string;
@@ -42,6 +50,9 @@ type WorkItemExpandableFields = {
   assignees: User[];
   state: State;
   project: Project;
+  parent: Pick<WorkItemBase, "id" | "sequence_id"> & { project_id?: string };
+  estimate_point: EstimatePoint;
+  milestone: MilestoneLite | null;
 };
 
 export type WorkItemExpandableFieldName = keyof WorkItemExpandableFields;
@@ -181,9 +192,9 @@ export interface AdvancedSearchWorkItem {
    */
   pql?: string;
   limit?: number;
-  /** Search only this project, unless `workspace_search` is set. */
+  /** Search only this project. */
   project_id?: string;
-  /** Search every project, whatever `project_id` says. */
+  /** Search every project. Leave `project_id` out: a server that searches with OpenSearch still filters by it. */
   workspace_search?: boolean;
 }
 

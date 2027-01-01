@@ -82,7 +82,7 @@ export class ProjectReleaseWorkItems extends V2Resource<WorkItem, never, never> 
     return this.doIterate({ slug, project_id: project, release_id: release }, params as Record<string, unknown>);
   }
 
-  /** Add work items to the release; already-present ids are omitted from the result. */
+  /** Add work items to the release; resolves to their ids, the ones that were already on it included. */
   add(slug: string, project: string, release: string, workItemIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", workItemIds, { slug, project_id: project, release_id: release });
   }

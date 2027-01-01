@@ -16,7 +16,7 @@ export class MilestoneWorkItems extends V2Resource<never, never, never> {
     remove: "milestones_work_items",
   };
 
-  /** Add work items to the milestone; already-present ids are omitted from the result. */
+  /** Add work items to the milestone; resolves to their ids, the ones that were already on it included. */
   add(slug: string, project: string, milestone: string, workItemIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", workItemIds, { slug, project_id: project, milestone_id: milestone });
   }

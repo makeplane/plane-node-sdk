@@ -90,6 +90,8 @@ export class WorkItems extends BaseResource {
 
   /**
    * Retrieve a work item by ID. With `fields`, only those fields come back.
+   * The API always answers `labels` and `assignees` as objects here, not as ids. Name them in `expand` for the type to
+   * say so.
    */
   async retrieve<E extends WorkItemExpandableFieldName>(
     workspaceSlug: string,
@@ -222,6 +224,8 @@ export class WorkItems extends BaseResource {
 
   /**
    * Retrieve a work item by its identifier, such as `PROJ-123`. With `fields`, only those fields come back.
+   * The API always answers `labels` and `assignees` as objects here, not as ids. Name them in `expand` for the type to
+   * say so.
    */
   async retrieveByIdentifier<E extends WorkItemExpandableFieldName>(
     workspaceSlug: string,

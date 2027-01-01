@@ -12,6 +12,8 @@ export interface ProjectFeatures {
   workflows?: boolean;
   parallel_cycles?: boolean;
   project_updates?: boolean;
+  manually_start_end_cycles?: boolean;
+  milestones?: boolean;
 }
 
 export type UpdateProjectFeatures = Partial<ProjectFeatures>;

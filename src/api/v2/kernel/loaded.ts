@@ -491,8 +491,8 @@ export abstract class LoadsNavigableRows<TRead, TWrite, TPatch, TNavigation exte
     fields?: readonly string[]
   ): Loaded<TRow, TNavigation> {
     const ids = [...parentIds, this.rowId(row as unknown as TRead)];
-    // `"all"` narrows nothing, and an expansion comes back on top of `fields`.
-    const asked = fields?.includes("all") ? undefined : fields && [...fields, ...this.expansions()];
+    // `"all"` and an empty list narrow nothing, and an expansion comes back on top of `fields`.
+    const asked = !fields?.length || fields.includes("all") ? undefined : [...fields, ...this.expansions()];
     return loadRow(row, ids, this.loadedIdNames, (meta) => this.navigationOf(meta), asked, this.expandedUnderLoaded);
   }
 

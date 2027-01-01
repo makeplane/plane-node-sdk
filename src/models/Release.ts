@@ -62,6 +62,8 @@ export interface ReleaseTag extends BaseModel {
 export interface CreateReleaseTag {
   /** Must be unique in the workspace */
   version: string;
+  /** Put it in this project's own catalog instead of the workspace's */
+  project?: string;
   description?: string;
   commit_hash?: string;
   git_tag?: string;
@@ -89,7 +91,10 @@ export interface ReleaseLabel extends BaseModel {
   project?: string | null;
 }
 
-export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color" | "sort_order">;
+export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color" | "sort_order"> & {
+  /** Put it in this project's own catalog instead of the workspace's */
+  project?: string;
+};
 
 export interface UpdateReleaseLabel {
   name?: string;

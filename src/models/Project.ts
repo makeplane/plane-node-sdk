@@ -1,4 +1,4 @@
-import { BaseModel, LogoProps, RowListParams } from "./common";
+import { BaseModel, LogoProps, PriorityEnum, RowListParams } from "./common";
 
 /**
  * Project model interfaces
@@ -39,7 +39,11 @@ export interface Project extends BaseModel {
   estimate: string | null;
   default_state: string | null;
   logo_props?: LogoProps;
-  sort_order?: number | null;
+  sort_order?: number;
+  priority?: PriorityEnum;
+  state_id?: string | null;
+  start_date?: string | null;
+  target_date?: string | null;
 }
 
 export type CreateProject = Pick<Project, "name" | "identifier"> & Partial<Omit<Project, "name" | "identifier">>;

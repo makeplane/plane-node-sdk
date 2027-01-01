@@ -80,7 +80,7 @@ export class ProjectReleaseLabels extends V2Resource<ReleaseLabel, never, never>
     return this.doIterate({ slug, project_id: project, release_id: release }, params as Record<string, unknown>);
   }
 
-  /** Put labels on the release (1..100 ids): the ones all projects share, or this project's own. Resolves to the ids actually added. */
+  /** Put labels on the release (1..100 ids): the ones all projects share, or this project's own. Resolves to their ids, the ones that were already on it included. */
   add(slug: string, project: string, release: string, labelIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", labelIds, { slug, project_id: project, release_id: release });
   }

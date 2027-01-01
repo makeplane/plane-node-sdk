@@ -43,6 +43,16 @@ describe("collection page links", () => {
     expect(await wiki.collections.pages.addWithMemberships("acme", "c1", ["pg1"])).toEqual([link]);
   });
 
+  it("takes links out in the same request", async () => {
+    nock(BASE)
+      .post(url, { add: ["pg1"], remove_membership_ids: ["m2"], include_memberships: true })
+      .reply(200, { added: ["pg1"], removed: ["pg2"], memberships: [link] });
+    const swap = (removeMemberships: string[]) =>
+      wiki.collections.pages.addWithMemberships("acme", "c1", ["pg1"], { removeMemberships });
+    expect(await swap(["m2"])).toEqual([link]);
+    await expect(swap([])).rejects.toThrow(RangeError);
+  });
+
   it("removes pages by link id and answers the page ids", async () => {
     nock(BASE)
       .post(url, { remove_membership_ids: ["m1"] })
@@ -59,26 +69,34 @@ describe("collection page links", () => {
 describe.each([
   [
     "projects/ENG/work-item-types/t1/properties/",
-    (ids: string[], unlink: string[]) => projects.workItemTypes.properties.link("acme", "ENG", "t1", ids, { unlink }),
+    (link: string[], unlink: string[]) =>
+      projects.workItemTypes.properties.linkAndUnlink("acme", "ENG", "t1", link, unlink),
   ],
   [
     "work-item-types/t1/properties/",
-    (ids: string[], unlink: string[]) => workItemTypes.properties.link("acme", "t1", ids, { unlink }),
+    (link: string[], unlink: string[]) => workItemTypes.properties.linkAndUnlink("acme", "t1", link, unlink),
   ],
 ])("replacing properties at %s", (path, replace) => {
   it("links and unlinks in one request", async () => {
     nock(BASE)
       .post(`${WORKSPACE}/${path}`, { add: ["p1"], remove: ["p2"] })
       .reply(200, { added: ["p1"], removed: ["p2"] });
-    expect(await replace(["p1"], ["p2"])).toEqual(["p1"]);
+    expect(await replace(["p1"], ["p2"])).toEqual({ added: ["p1"], removed: ["p2"] });
   });
 
-  it("can only unlink, but not do nothing", async () => {
+  it("takes either list empty, but not both, and at most 50 ids in all", async () => {
     nock(BASE)
       .post(`${WORKSPACE}/${path}`, { add: [], remove: ["p2"] })
       .reply(200, { added: [], removed: ["p2"] });
-    expect(await replace([], ["p2"])).toEqual([]);
-    await expect(replace(["p1"], [])).rejects.toThrow(RangeError);
+    expect(await replace([], ["p2"])).toEqual({ added: [], removed: ["p2"] });
+    nock(BASE)
+      .post(`${WORKSPACE}/${path}`, { add: ["p1"], remove: [] })
+      .reply(200, { added: ["p1"], removed: [] });
+    expect(await replace(["p1"], [])).toEqual({ added: ["p1"], removed: [] });
+
+    await expect(replace([], [])).rejects.toThrow(RangeError);
+    const ids = Array.from({ length: 51 }, (_, index) => `p${index}`);
+    await expect(replace(ids.slice(0, 30), ids.slice(30))).rejects.toThrow("received 51");
   });
 });
 
@@ -102,6 +120,10 @@ describe("$loaded.present", () => {
 
   it("holds every field that came back for `all`", async () => {
     expect(await present({ fields: "all" }, { fields: ["all"] })).toEqual(Object.keys(row).sort());
+  });
+
+  it("holds every field that came back for an empty list, which the API reads as none", async () => {
+    expect(await present({ fields: "" }, { fields: [] })).toEqual(Object.keys(row).sort());
   });
 
   it("holds the expansions, which come back on top of `fields`", async () => {
