@@ -1,3 +1,5 @@
+import { RowListParams } from "./common";
+
 /**
  * State model interfaces
  */
@@ -36,7 +38,7 @@ export type CreateState = {
 
 export type UpdateState = Partial<CreateState>;
 
-export type ListStatesParams = {
+export type ListStatesParams = RowListParams & {
   project?: string;
   limit?: number;
   offset?: number;

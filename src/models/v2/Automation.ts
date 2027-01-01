@@ -18,6 +18,7 @@ export interface Automation {
   scope?: string;
   status?: AutomationStatus;
   updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `name`/`scope` required; `scope` is a free-form string (e.g. "WorkItem", "Cycle"), not an enum. */

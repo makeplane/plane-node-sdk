@@ -1,4 +1,4 @@
-import type { WorkItemProperty } from "../../../models/v2/WorkItemProperty";
+import type { WorkItemProperty, WorkItemPropertyWithContexts } from "../../../models/v2/WorkItemProperty";
 import type { Loaded, Owned } from "../kernel/loaded";
 import type { WorkItemPropertyOptions } from "../WorkItemProperties/Options";
 import type { WorkItemPropertyContexts } from "../WorkspaceWorkItemProperties/Contexts";
@@ -39,7 +39,7 @@ export interface WorkItemPropertyNavigation {
 /** A fetched project-scoped work item property row that is also the place its options live. */
 export type LoadedWorkItemPropertyRow<TRow> = Loaded<TRow, WorkItemPropertyNavigation>;
 
-export type LoadedWorkItemProperty = LoadedWorkItemPropertyRow<WorkItemProperty>;
+export type LoadedWorkItemProperty = LoadedWorkItemPropertyRow<WorkItemPropertyWithContexts>;
 
 /** The path ids a child of a workspace-scoped work item property row needs, in URL order. */
 export type WorkspaceWorkItemPropertyIds = [slug: string, property: string];
@@ -67,7 +67,12 @@ export interface WorkspaceWorkItemPropertyNavigation {
   readonly contexts: Owned<WorkItemPropertyContexts, WorkspaceWorkItemPropertyIds>;
 }
 
-/** A fetched workspace-scoped work item property row that is also the place its options and contexts live. */
+/**
+ * A fetched workspace-scoped work item property row that is also the place its options and contexts live.
+ *
+ * `contexts` is the navigation property here, so the rows `expand: ["contexts"]` adds are in
+ * `$loaded.expanded.contexts`.
+ */
 export type LoadedWorkspaceWorkItemPropertyRow<TRow> = Loaded<TRow, WorkspaceWorkItemPropertyNavigation>;
 
 export type LoadedWorkspaceWorkItemProperty = LoadedWorkspaceWorkItemPropertyRow<WorkItemProperty>;

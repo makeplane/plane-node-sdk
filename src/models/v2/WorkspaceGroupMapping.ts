@@ -4,6 +4,7 @@ export interface WorkspaceGroupMapping {
   created_at?: string;
   idp_group_name?: string;
   role_slug?: string | null;
+  updated_at?: string;
 }
 
 /** POST body. `idp_group_name` and `role_slug` are required by the API. */

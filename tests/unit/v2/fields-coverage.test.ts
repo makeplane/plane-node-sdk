@@ -32,12 +32,9 @@ import { methodsOffering } from "./tree-walk";
  * for one would silently also exempt the other. No entry here names a duplicated class
  * today, which is exactly why the key had to be fixed before one did.
  *
- * All four are here. `Webhooks.regenerate` was predicted by an earlier pass while the class
- * was still on the opt-out list, and landed unchanged when it migrated — it is the one
- * operation whose projectable field list actually contains `secret_key`, which is what
- * makes the hazard real rather than theoretical. `Webhooks.create` returns the same secret
- * and is *not* here, because the golden does not let that operation project `secret_key`
- * away.
+ * All three are presigned uploads. `Webhooks.regenerate` was a fourth while its operation declared
+ * `fields` and listed `secret_key` among them; the API has since dropped `fields` from every route
+ * that answers a webhook secret, so there is nothing left to exempt.
  *
  * A new entry needs a response that genuinely cannot be re-fetched; "large response" or
  * "nobody asked for it" is not one.
@@ -73,16 +70,9 @@ export const ONE_TIME_RESPONSES: Readonly<Record<string, OneTimeResponse>> = {
   },
   "WorkItems/Attachments#Attachments.create": {
     why:
-      "the live envelope is richer than the golden documents and its presigned upload data " +
-      "exists only in this reply, so a projection could strand the caller mid-upload",
-    docPhrase: "offers no `fields`, though `attachments_create` declares it: the live",
-  },
-  "Webhooks#Webhooks.regenerate": {
-    why:
-      "`webhooks_regenerate` is the only operation that lists `secret_key` among its " +
-      "projectable fields, and the secret is minted once and never shown again, so a " +
-      "`fields` omitting it would destroy the only copy",
-    docPhrase: "no `fields` option, deliberately.** `webhooks_regenerate` is the one operation whose",
+      "the presigned `upload_data` in the reply exists only there and cannot be re-fetched, " +
+      "so a projection could drop it beyond recovery and strand the caller mid-upload",
+    docPhrase: "offers no `fields`, though `attachments_create` declares it: the presigned",
   },
 };
 
@@ -93,7 +83,7 @@ export const ONE_TIME_RESPONSES: Readonly<Record<string, OneTimeResponse>> = {
  * the diff the only thing standing between a batch of dropped `fields` and a green build —
  * on the sweep that found nineteen live omissions.
  */
-export const ONE_TIME_CEILING = 4;
+export const ONE_TIME_CEILING = 3;
 
 /** The shortest a {@link OneTimeResponse.docPhrase} may be — a sentence, not a word. */
 const MIN_DOC_PHRASE = 40;

@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { GroupMapping, UpdateGroupMapping, CreateGroupMapping } from "../../../models/v2/GroupMapping";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type GroupSyncProjectMappingField = (typeof FIELDS)["group_sync_project_mappings_list"][number];
 export type GroupSyncProjectMappingOrderBy = (typeof ORDER_BY)["group_sync_project_mappings_list"][number];
@@ -34,7 +34,7 @@ export interface GroupSyncProjectMappingFieldsParams {
  */
 export class GroupSyncProjectMappings extends V2Resource<GroupMapping, CreateGroupMapping, UpdateGroupMapping> {
   protected path = "/workspaces/{slug}/group-sync/project-mappings/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "group_sync_project_mappings_list",
     retrieve: "group_sync_project_mappings_retrieve",
     create: "group_sync_project_mappings_create",

@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { WebhookLog } from "../../models/v2/WebhookLog";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type WebhookLogField = (typeof FIELDS)["webhook_logs_list"][number];
 export type WebhookLogOrderBy = (typeof ORDER_BY)["webhook_logs_list"][number];
@@ -33,7 +33,7 @@ export interface WebhookLogFieldsParams {
  */
 export class WebhookLogs extends V2Resource<WebhookLog, never, never> {
   protected path = "/workspaces/{slug}/webhook-logs/{webhook_id}/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "webhook_logs_list",
     retrieve: "webhook_logs_retrieve",
   };

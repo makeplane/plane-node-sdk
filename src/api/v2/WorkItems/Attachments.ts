@@ -2,10 +2,19 @@ import { Page } from "../../../models/v2/common";
 import {
   WorkItemAttachment,
   WorkItemAttachmentConfirmRequest,
+  WorkItemAttachmentUpload,
   WorkItemAttachmentUploadRequest,
 } from "../../../models/v2/WorkItemAttachment";
+import {
+  DEFAULT_CONTENT_TYPE,
+  DownloadedFile,
+  downloadFromStorage,
+  DownloadOptions,
+  FileUpload,
+  uploadToStorage,
+} from "../../storage";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkItemAttachmentField = (typeof FIELDS)["attachments_list"][number];
 export type WorkItemAttachmentOrderBy = (typeof ORDER_BY)["attachments_list"][number];
@@ -31,7 +40,8 @@ export interface WorkItemAttachmentFieldsParams {
 }
 
 /**
- * Work item attachments. `create` returns upload credentials; `update` confirms the upload.
+ * Work item attachments. `uploadFromBytes` does the whole upload; `create` and `update` are its first
+ * and last steps, for a caller that sends the bytes itself.
  */
 export class Attachments extends V2Resource<
   WorkItemAttachment,
@@ -42,12 +52,16 @@ export class Attachments extends V2Resource<
   static readonly publicName = "WorkItemAttachments";
 
   protected path = "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/attachments/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "attachments_list",
     retrieve: "attachments_retrieve",
     create: "attachments_create",
     update: "attachments_partial_update",
     delete: "attachments_destroy",
+    getDownloadUrl: "attachments_download",
+    download: "attachments_download",
+    // The composite answers what its last step does, so `fields` is checked against that step.
+    uploadFromBytes: "attachments_partial_update",
   };
 
   /**
@@ -131,10 +145,9 @@ export class Attachments extends V2Resource<
    * Step 1: get upload credentials. Follow up with `update(..., { is_uploaded: true })`
    * once the bytes land.
    *
-   * Deliberately offers no `fields`, though `attachments_create` declares it: the live
-   * envelope is richer than the golden documents and its presigned upload data exists
-   * only in this reply, so a projection could strand the caller mid-upload with no way
-   * to re-fetch it. Named in `ONE_TIME_RESPONSES` in
+   * Deliberately offers no `fields`, though `attachments_create` declares it: the presigned
+   * upload data exists only in this reply, so a projection could strand the caller mid-upload
+   * with no way to re-fetch it. Named in `ONE_TIME_RESPONSES` in
    * `tests/unit/v2/fields-coverage.test.ts`.
    */
   create(
@@ -142,8 +155,62 @@ export class Attachments extends V2Resource<
     project: string,
     workItem: string,
     data: WorkItemAttachmentUploadRequest
+  ): Promise<WorkItemAttachmentUpload> {
+    return this.doCustomAction<WorkItemAttachmentUpload>("create", {
+      pathParams: { slug, project_id: project, work_item_id: workItem },
+      data,
+    });
+  }
+
+  /** Attach a file: register it, send the bytes to storage, confirm. Answers the confirmed attachment. */
+  uploadFromBytes<F extends Exclude<WorkItemAttachmentField, "all"> & keyof WorkItemAttachment>(
+    slug: string,
+    project: string,
+    workItem: string,
+    file: FileUpload,
+    params: WorkItemAttachmentFieldsParams & { fields: readonly F[] }
+  ): Promise<Pick<WorkItemAttachment, F | "id">>;
+  /** Attach a file: register it, send the bytes to storage, confirm. Answers the confirmed attachment. */
+  uploadFromBytes(
+    slug: string,
+    project: string,
+    workItem: string,
+    file: FileUpload,
+    params?: WorkItemAttachmentFieldsParams
+  ): Promise<WorkItemAttachment>;
+  async uploadFromBytes(
+    slug: string,
+    project: string,
+    workItem: string,
+    file: FileUpload,
+    params?: WorkItemAttachmentFieldsParams
   ): Promise<WorkItemAttachment> {
-    return this.doCreate(data, { slug, project_id: project, work_item_id: workItem });
+    // A bad `fields` must fail before the file is stored, not after.
+    this.query(params as Record<string, unknown>, "uploadFromBytes");
+    const upload = await this.create(slug, project, workItem, {
+      name: file.name,
+      type: file.type ?? DEFAULT_CONTENT_TYPE,
+      size: file.data.byteLength,
+    });
+    await uploadToStorage(upload.upload_data, file, upload.asset_id);
+    return this.update(slug, project, workItem, upload.asset_id, { is_uploaded: true }, params);
+  }
+
+  /** A short-lived storage URL for the file. It needs no Plane credentials, so treat it as a secret. */
+  async getDownloadUrl(slug: string, project: string, workItem: string, attachment: string): Promise<string> {
+    const ids = { slug, project_id: project, work_item_id: workItem, pk: attachment };
+    return this.transport.redirectLocation(`${this.detailUrl(ids, "getDownloadUrl")}download/`);
+  }
+
+  /** Fetch the file's bytes from storage. */
+  async download(
+    slug: string,
+    project: string,
+    workItem: string,
+    attachment: string,
+    options?: DownloadOptions
+  ): Promise<DownloadedFile> {
+    return downloadFromStorage(await this.getDownloadUrl(slug, project, workItem, attachment), options);
   }
 
   /** Step 2: confirm the upload. */

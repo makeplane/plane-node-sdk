@@ -6,6 +6,8 @@ export interface ReleaseLink {
   metadata?: unknown;
   release_id?: string;
   title?: string;
+  updated_at?: string;
+  updated_by_id?: string | null;
   url?: string;
 }
 

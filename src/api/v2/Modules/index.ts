@@ -16,6 +16,10 @@ export interface ListModulesParams {
   lead_id?: string;
   status?: ModuleStatus;
   status__in?: readonly ModuleStatus[];
+  /** Archived modules are left out unless this is `true`. */
+  include_archived?: boolean;
+  /** `true` for only archived modules, `false` for only the others. */
+  is_archived?: boolean;
   external_id?: string;
   external_source?: string;
   search?: string;
@@ -55,6 +59,8 @@ export class Modules extends LoadsNavigableRows<Module, CreateModule, UpdateModu
     bulkCreate: "modules_bulk_create",
     bulkUpdate: "modules_bulk_update",
     bulkDelete: "modules_bulk_delete",
+    archive: "modules_archive",
+    unarchive: "modules_unarchive",
   };
   protected loadedIdNames = MODULE_ID_NAMES;
 
@@ -200,6 +206,16 @@ export class Modules extends LoadsNavigableRows<Module, CreateModule, UpdateModu
 
   bulkDelete(slug: string, project: string, ids: string[], allOrNone = false): Promise<BulkWriteResponse> {
     return this.doBulkDelete(ids, { slug, project_id: project }, allOrNone);
+  }
+
+  /** Archive a module, which must be completed or cancelled (409 otherwise). `204` — no response body. */
+  archive(slug: string, project: string, module: string): Promise<void> {
+    return this.doVoidAction("archive", { slug, project_id: project, pk: module });
+  }
+
+  /** Restore an archived module. `204` — no response body. */
+  unarchive(slug: string, project: string, module: string): Promise<void> {
+    return this.doVoidAction("unarchive", { slug, project_id: project, pk: module });
   }
 }
 

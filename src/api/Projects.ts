@@ -9,7 +9,7 @@ import {
   ListProjectsLiteParams,
 } from "../models/Project";
 import { PaginatedResponse } from "../models/common";
-import { ProjectMember, ListMembersLiteParams } from "../models/Member";
+import { ProjectMember, ListMembersLiteParams, MemberFilterParams } from "../models/Member";
 import { ProjectFeatures, UpdateProjectFeatures } from "../models/ProjectFeatures";
 
 /**
@@ -69,10 +69,10 @@ export class Projects extends BaseResource {
   }
 
   /**
-   * Get project members with their role information.
+   * Get project members with their role information, optionally filtered.
    */
-  async getMembers(workspaceSlug: string, projectId: string): Promise<ProjectMember[]> {
-    return this.get<ProjectMember[]>(`/workspaces/${workspaceSlug}/projects/${projectId}/project-members/`);
+  async getMembers(workspaceSlug: string, projectId: string, params?: MemberFilterParams): Promise<ProjectMember[]> {
+    return this.get<ProjectMember[]>(`/workspaces/${workspaceSlug}/projects/${projectId}/project-members/`, params);
   }
 
   /**

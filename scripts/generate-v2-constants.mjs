@@ -284,9 +284,8 @@ ${record(filters)}
  * \`paginate\` in particular is what selects the keyset envelope, and a method that offers
  * it must also offer \`cursor\` or the \`next_cursor\` it hands back cannot be spent.
  *
- * Note that \`cursor\` appears in no operation here: the golden documents the four the
- * server validates and leaves the cursor itself undeclared. The sweep therefore derives
- * the \`cursor\` requirement from \`paginate\` rather than from this map.
+ * The sweep derives that second requirement from \`paginate\`, so it holds even for an
+ * operation whose golden entry forgets to declare \`cursor\`.
  */
 export const PAGINATION = {
 ${record(pagination)}

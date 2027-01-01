@@ -54,6 +54,8 @@ export {
   Comments as WorkItemComments,
   Dependencies as WorkItemDependencies,
   Links as WorkItemLinks,
+  WorkItemPages,
+  WorkItemRelationEntries,
   Relations as WorkItemRelations,
   Subscribers as WorkItemSubscribersResource,
   WorkItems,
@@ -66,6 +68,8 @@ export type {
   ListWorkItemAttachmentsParams,
   ListWorkItemCommentsParams,
   ListWorkItemLinksParams,
+  ListWorkItemPagesParams,
+  ListWorkItemRelationEntriesParams,
   ListWorkItemsParams,
   ListWorkItemWorklogsParams,
   WorkItemActivityExpand,
@@ -76,8 +80,16 @@ export type {
   WorkItemCommentExpand,
   WorkItemCommentField,
   WorkItemCommentOrderBy,
+  WorkItemDetailField,
+  WorkItemDetailParams,
+  WorkItemFilters,
   WorkItemLinkField,
   WorkItemLinkOrderBy,
+  WorkItemPageExpand,
+  WorkItemPageField,
+  WorkItemPageOrderBy,
+  WorkItemPageShapeParams,
+  WorkItemShapeParams,
   WorkItemWorklogExpand,
   WorkItemWorklogField,
   WorkItemWorklogOrderBy,
@@ -113,6 +125,13 @@ export { COLLECTION_ID_NAMES } from "./loaded/Collection";
 export type { CollectionIds, CollectionNavigation, LoadedCollection, LoadedCollectionRow } from "./loaded/Collection";
 export { CUSTOMER_ID_NAMES } from "./loaded/Customer";
 export type { CustomerIds, CustomerNavigation, LoadedCustomer, LoadedCustomerRow } from "./loaded/Customer";
+export { CUSTOMER_REQUEST_ID_NAMES } from "./loaded/CustomerRequest";
+export type {
+  CustomerRequestIds,
+  CustomerRequestNavigation,
+  LoadedCustomerRequest,
+  LoadedCustomerRequestRow,
+} from "./loaded/CustomerRequest";
 export { DASHBOARD_ID_NAMES } from "./loaded/Dashboard";
 export type { DashboardIds, DashboardNavigation, LoadedDashboard, LoadedDashboardRow } from "./loaded/Dashboard";
 export { CYCLE_ID_NAMES } from "./loaded/Cycle";
@@ -127,8 +146,12 @@ export { MODULE_ID_NAMES } from "./loaded/Module";
 export type { LoadedModule, LoadedModuleRow, ModuleIds, ModuleNavigation } from "./loaded/Module";
 export { RELEASE_ID_NAMES } from "./loaded/Release";
 export type { LoadedRelease, LoadedReleaseRow, ReleaseIds, ReleaseNavigation } from "./loaded/Release";
+export { TEAMSPACE_ID_NAMES } from "./loaded/Teamspace";
+export type { LoadedTeamspace, LoadedTeamspaceRow, TeamspaceIds, TeamspaceNavigation } from "./loaded/Teamspace";
 export { AGENT_RUN_ID_NAMES } from "./loaded/AgentRun";
 export type { AgentRunIds, AgentRunNavigation, LoadedAgentRun, LoadedAgentRunRow } from "./loaded/AgentRun";
+export { WIKI_PAGE_ID_NAMES } from "./loaded/WikiPage";
+export type { LoadedWikiPage, LoadedWikiPageRow, WikiPageIds, WikiPageNavigation } from "./loaded/WikiPage";
 export { WEBHOOK_ID_NAMES } from "./loaded/Webhook";
 export type { LoadedWebhook, LoadedWebhookRow, WebhookIds, WebhookNavigation } from "./loaded/Webhook";
 export { WORKFLOW_ID_NAMES } from "./loaded/Workflow";
@@ -155,6 +178,8 @@ export type {
   WorkspaceWorkItemTypeIds,
   WorkspaceWorkItemTypeNavigation,
 } from "./loaded/WorkItemType";
+// What an upload takes and a download answers, and what bounds a download.
+export type { DownloadedFile, DownloadOptions, FileUpload } from "../storage";
 // Narrow a `Page<T>` to its offset or cursor envelope — see `docs/v2.md`.
 export { isCursorPage, isOffsetPage } from "./kernel/pagination";
 // Field-name/order_by unions for dynamically-built `fields`/`order_by` values, and the
@@ -212,8 +237,12 @@ export * from "./Members";
 export * from "./WorkspaceMembers";
 export * from "./Pages";
 export * from "./WikiPages";
+export * from "./PageLabels";
+export * from "./PageTemplates";
 export * from "./PermissionSchemes";
 export * from "./Permissions";
+export * from "./ProjectReleases";
+export * from "./ProjectTemplates";
 export * from "./ProjectWorklogs";
 export * from "./Projects";
 export * from "./Roles";
@@ -222,6 +251,7 @@ export * from "./Teamspaces";
 export * from "./UserAssets";
 export * from "./UsersMe";
 export * from "./Views";
+export * from "./WorkspaceStates";
 export * from "./WorkspaceViews";
 export * from "./WebhookLogs";
 export * from "./Webhooks";
@@ -244,9 +274,16 @@ export {
 } from "./Releases";
 export type { ListReleasesParams, ReleaseExpand, ReleaseField, ReleaseOrderBy, ReleaseStatusFilter } from "./Releases";
 export { ReleaseLabels } from "./Releases/Labels";
-export type { ListReleaseLabelsParams, ReleaseLabelField, ReleaseLabelOrderBy } from "./Releases/Labels";
+export type {
+  AttachedReleaseLabelField,
+  ListAttachedReleaseLabelsParams,
+  ListReleaseLabelsParams,
+  ReleaseLabelField,
+  ReleaseLabelOrderBy,
+} from "./Releases/Labels";
 export { ReleaseTags } from "./Releases/Tags";
 export { ReleaseWorkItems } from "./Releases/WorkItems";
+export type { ListReleaseWorkItemsParams, ReleaseWorkItemExpand, ReleaseWorkItemField } from "./Releases/WorkItems";
 export type { ListReleaseTagsParams, ReleaseTagField, ReleaseTagOrderBy } from "./Releases/Tags";
 export type { ListReleaseCommentsParams, ReleaseCommentField, ReleaseCommentOrderBy } from "./Releases/Comments";
 export type { ListReleaseLinksParams, ReleaseLinkField, ReleaseLinkOrderBy } from "./Releases/Links";

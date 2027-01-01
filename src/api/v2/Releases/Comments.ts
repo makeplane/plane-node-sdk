@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { ReleaseComment, UpdateReleaseComment, CreateReleaseComment } from "../../../models/v2/ReleaseComment";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type ReleaseCommentField = (typeof FIELDS)["release_comments_list"][number];
 export type ReleaseCommentOrderBy = (typeof ORDER_BY)["release_comments_list"][number];
@@ -37,7 +37,7 @@ export class Comments extends V2Resource<ReleaseComment, CreateReleaseComment, U
   static readonly publicName = "ReleaseComments";
 
   protected path = "/workspaces/{slug}/releases/{release_id}/comments/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "release_comments_list",
     retrieve: "release_comments_retrieve",
     create: "release_comments_create",

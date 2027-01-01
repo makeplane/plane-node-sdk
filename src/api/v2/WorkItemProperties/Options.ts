@@ -11,6 +11,8 @@ export type WorkItemPropertyOptionOrderBy = (typeof ORDER_BY)["work_item_propert
 
 export interface ListWorkItemPropertyOptionsParams {
   name?: string;
+  /** Only the options offered in this context. */
+  context_id?: string;
   external_id?: string;
   external_source?: string;
   search?: string;
@@ -40,9 +42,7 @@ export class WorkItemPropertyOptions extends V2Resource<
 > {
   protected path = "/workspaces/{slug}/projects/{project_id}/work-item-properties/{property_id}/options/";
   protected operations: Record<string, AnyOperationId> = {
-    // Cast: this id has no `fields` param so it's missing from `FIELDS`/`OperationId`,
-    // but `encodeOrderBy` validates the string at runtime against `ORDER_BY`.
-    list: "work_item_property_options_list" as OperationId,
+    list: "work_item_property_options_list",
     create: "work_item_property_options_create",
     delete: "work_item_property_options_destroy",
     update: "work_item_property_options_partial_update",

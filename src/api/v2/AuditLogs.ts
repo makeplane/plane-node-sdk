@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { AuditLog, AuditLogCategory, AuditLogOutcome } from "../../models/v2/AuditLog";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type AuditLogField = (typeof FIELDS)["audit_logs_list"][number];
 export type AuditLogOrderBy = (typeof ORDER_BY)["audit_logs_list"][number];
@@ -9,8 +9,9 @@ export type AuditLogOrderBy = (typeof ORDER_BY)["audit_logs_list"][number];
 export interface ListAuditLogsParams {
   fields?: readonly AuditLogField[];
   actor_id?: string;
-  category?: AuditLogCategory;
-  outcome?: AuditLogOutcome;
+  /** One, or several separated by commas. So are the id, name and type filters. */
+  category?: AuditLogCategory | (string & {});
+  outcome?: AuditLogOutcome | (string & {});
   event_name?: string;
   ip_address?: string;
   project_id?: string;
@@ -20,12 +21,14 @@ export interface ListAuditLogsParams {
   created_before?: string;
   search?: string;
   order_by?: AuditLogOrderBy;
+  /** @deprecated Audit logs page by cursor only; the API answers an offset with a 400. Use `cursor`. */
   offset?: number;
   per_page?: number;
-  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  /** Audit logs page by cursor only, and the SDK asks for that itself, so this changes nothing. */
   paginate?: "cursor";
   /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
   cursor?: string;
+  /** @deprecated A cursor page carries no total. */
   count?: boolean;
 }
 
@@ -34,10 +37,10 @@ export interface AuditLogFieldsParams {
   fields?: readonly AuditLogField[];
 }
 
-/** Workspace audit logs. Read-only, cursor- or offset-paginated. */
+/** Workspace audit logs. Read-only, cursor-paginated. */
 export class AuditLogs extends V2Resource<AuditLog, never, never> {
   protected path = "/workspaces/{slug}/audit-logs/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "audit_logs_list",
     retrieve: "audit_logs_retrieve",
   };
@@ -54,7 +57,7 @@ export class AuditLogs extends V2Resource<AuditLog, never, never> {
   /** One page of `AuditLog` rows. Use `iterate` to follow pages automatically. */
   list(slug: string, params?: ListAuditLogsParams): Promise<Page<AuditLog>>;
   list(slug: string, params?: ListAuditLogsParams): Promise<Page<AuditLog>> {
-    return this.doList({ slug }, params as Record<string, unknown>);
+    return this.doList({ slug }, { ...params, paginate: params?.paginate ?? "cursor" });
   }
 
   /** Every audit log entry, following pages automatically. */
@@ -65,7 +68,7 @@ export class AuditLogs extends V2Resource<AuditLog, never, never> {
   /** Every audit log entry, following pages automatically. */
   iterate(slug: string, params?: Omit<ListAuditLogsParams, "offset" | "count">): AsyncGenerator<AuditLog>;
   iterate(slug: string, params?: Omit<ListAuditLogsParams, "offset" | "count">): AsyncGenerator<AuditLog> {
-    return this.doIterate({ slug }, params as Record<string, unknown>);
+    return this.doIterate({ slug }, { ...params, paginate: params?.paginate ?? "cursor" });
   }
 
   retrieve<F extends Exclude<AuditLogField, "all"> & keyof AuditLog>(

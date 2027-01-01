@@ -35,7 +35,7 @@ export interface ReleaseNavigation {
    * method's type parameter when it infers through `Owned`'s conditional, so a navigated
    * call answers the full row. Call the resource flat for the narrowed one.
    */
-  readonly labels: Owned<ReleaseLabels, ReleaseIds>;
+  readonly labels: Owned<Pick<ReleaseLabels, "listAttached" | "add" | "remove">, ReleaseIds>;
   /**
    * Comments with this row's ids already supplied.
    *

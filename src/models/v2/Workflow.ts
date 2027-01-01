@@ -9,6 +9,8 @@ export interface Workflow {
   work_item_type_ids?: string[];
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `name` is required by the API. */

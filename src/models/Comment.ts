@@ -1,4 +1,4 @@
-import { AccessEnum } from "./common";
+import { AccessEnum, RowListParams } from "./common";
 
 export interface WorkItemComment {
   id: string;
@@ -40,7 +40,7 @@ export interface WorkItemCommentUpdateRequest {
   external_id?: string;
 }
 
-export interface ListCommentsParams {
+export interface ListCommentsParams extends RowListParams {
   issue?: string;
   project?: string;
   workspace?: string;

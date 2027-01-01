@@ -6,7 +6,7 @@ import {
   CreateIntakeWorkItem,
 } from "../../models/v2/IntakeWorkItem";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type IntakeWorkItemField = (typeof FIELDS)["intakes_list"][number];
 export type IntakeWorkItemOrderBy = (typeof ORDER_BY)["intakes_list"][number];
@@ -38,7 +38,7 @@ export interface IntakeWorkItemFieldsParams {
 /** A project's intake (triage queue) items; the wire path is `intake-issues`, kept as-is. No `upsert`/bulk endpoints. */
 export class Intakes extends V2Resource<IntakeWorkItem, CreateIntakeWorkItem, UpdateIntakeWorkItem> {
   protected path = "/workspaces/{slug}/projects/{project_id}/intake-issues/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "intakes_list",
     retrieve: "intakes_retrieve",
     create: "intakes_create",

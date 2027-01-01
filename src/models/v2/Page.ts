@@ -1,3 +1,5 @@
+import { PageLite, UserLite } from "./Expanded";
+
 /** `0` = Public, `1` = Private. Shared by wiki pages and collections. */
 export type PageAccess = 0 | 1;
 
@@ -10,10 +12,12 @@ export interface Page {
   access?: PageAccess;
   archived_at?: string | null;
   collection_id?: string | null;
+  collection_sort_order?: number;
   color?: string;
   created_at?: string;
   created_by_id?: string | null;
   description_html?: string;
+  description_json?: unknown;
   description_stripped?: string | null;
   external_id?: string | null;
   external_source?: string | null;
@@ -21,10 +25,20 @@ export interface Page {
   is_locked?: boolean;
   logo_props?: unknown;
   name?: string;
+  /** You get this only if you send `expand=owned_by`. */
+  owned_by?: UserLite | null;
   owned_by_id?: string;
+  page_collection_id?: string | null;
+  /** You get this only if you send `expand=parent`. */
+  parent?: PageLite | null;
   parent_id?: string | null;
+  /** The projects of the page. Empty for a wiki page. */
+  project_ids?: string[];
   sort_order?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
   view_props?: unknown;
+  workspace_id?: string;
 }
 
 /** POST body. `name` is required by the API. */

@@ -8,6 +8,7 @@ export interface AutomationEdge {
   source_node_id?: string;
   target_node_id?: string;
   updated_at?: string;
+  updated_by_id?: string | null;
   version_id?: string;
 }
 

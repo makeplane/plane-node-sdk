@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { PermissionScheme } from "../../models/v2/PermissionScheme";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type PermissionSchemeField = (typeof FIELDS)["permission_schemes_list"][number];
 export type PermissionSchemeOrderBy = (typeof ORDER_BY)["permission_schemes_list"][number];
@@ -12,9 +12,9 @@ export interface ListPermissionSchemesParams {
   order_by?: PermissionSchemeOrderBy;
   offset?: number;
   per_page?: number;
-  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  /** @deprecated This route pages by `offset` only. */
   paginate?: "cursor";
-  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
+  /** @deprecated This route pages by `offset` only. */
   cursor?: string;
   count?: boolean;
 }
@@ -27,7 +27,7 @@ export interface PermissionSchemeFieldsParams {
 /** Workspace permission schemes. Read-only: no create/update/delete. */
 export class PermissionSchemes extends V2Resource<PermissionScheme, never, never> {
   protected path = "/workspaces/{slug}/permission-schemes/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "permission_schemes_list",
     retrieve: "permission_schemes_retrieve",
   };

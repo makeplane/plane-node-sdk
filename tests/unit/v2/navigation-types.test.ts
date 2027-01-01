@@ -33,6 +33,7 @@ import { Page } from "../../../src/models/v2/common";
 import { Project } from "../../../src/models/v2/Project";
 import { WorkItem } from "../../../src/models/v2/WorkItem";
 import { WorkItemComment } from "../../../src/models/v2/WorkItemComment";
+import { WorkItemProperty } from "../../../src/models/v2/WorkItemProperty";
 import { Workspace } from "../../../src/models/v2/Workspace";
 import { Workspaces } from "../../../src/api/v2/Workspaces";
 import { ListWorkItemCommentsParams } from "../../../src/api/v2/WorkItems";
@@ -40,6 +41,7 @@ import { Loaded } from "../../../src/api/v2/kernel/loaded";
 import { CollectionNavigation } from "../../../src/api/v2/loaded/Collection";
 import { ProjectNavigation } from "../../../src/api/v2/loaded/Project";
 import { WorkItemNavigation } from "../../../src/api/v2/loaded/WorkItem";
+import { LoadedWorkspaceWorkItemProperty } from "../../../src/api/v2/loaded/WorkItemProperty";
 import { WorkspaceNavigation } from "../../../src/api/v2/loaded/Workspace";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
 
@@ -79,6 +81,10 @@ type _CommentPage = Expect<Equals<typeof commentPage, Page<WorkItemComment>>>;
 
 // A field of the deepest row is the model's own type, so the chain has not lost the model.
 type _CommentField = Expect<Equals<(typeof commentPage.data)[number]["comment_html"], string | undefined>>;
+
+// A navigable row is still its model: a field the model types differently from the navigation
+// property of the same name would break `const row: WorkItemProperty = await ...retrieve(...)`.
+type _WorkspacePropertyIsItsModel = Expect<LoadedWorkspaceWorkItemProperty extends WorkItemProperty ? true : false>;
 
 // The bound ids are gone at every level, and nothing else is: `Comments.list` is
 // `(slug, project, workItem, params?)` flat, and three fetches have supplied three ids.

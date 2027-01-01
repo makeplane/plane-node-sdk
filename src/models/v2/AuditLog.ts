@@ -9,11 +9,13 @@ export type AuditLogCategory =
   | "webhook"
   | "security"
   | "instance"
-  | "project";
+  | "project"
+  | "api"
+  | "wiki";
 
 export type AuditLogOutcome = "success" | "failure";
 
-export type AuditLogSource = "platform" | "api" | "graphql" | "auth" | "system";
+export type AuditLogSource = "platform" | "api" | "graphql" | "auth" | "admin" | "system";
 
 /** Read-only external audit-log entry; hash-chain fields stay private to the internal API. Every field except `id` is optional. */
 export interface AuditLog {
@@ -31,7 +33,7 @@ export interface AuditLog {
   target_type?: string;
   target_display_name?: string;
   workspace_id?: string;
-  project_id?: string;
+  project_id?: string | null;
   old_value?: unknown;
   new_value?: unknown;
   metadata?: unknown;

@@ -11,6 +11,26 @@ export type CustomerPropertyType =
 
 export type CustomerPropertyRelationType = "ISSUE" | "USER";
 
+/** One option of an `OPTION` property. Its `id` is what an update of the property names it by. */
+export interface CustomerPropertyOption {
+  id: string;
+  name?: string;
+  description?: string;
+  is_active?: boolean;
+  is_default?: boolean;
+  sort_order?: number;
+  logo_props?: unknown;
+  external_id?: string | null;
+  external_source?: string | null;
+  parent_id?: string | null;
+  property_id?: string;
+  workspace_id?: string;
+  created_at?: string;
+  updated_at?: string;
+  created_by_id?: string | null;
+  updated_by_id?: string | null;
+}
+
 /** One `OPTION`-type property's option row, on write. */
 export interface CreateCustomerPropertyOption {
   name: string;
@@ -32,8 +52,8 @@ export interface CustomerProperty {
   is_multi?: boolean;
   is_required?: boolean;
   default_value?: string[];
-  /** `OPTION`-type properties' option rows. Untyped in the golden (bare `array` of `{}`). */
-  options?: unknown[];
+  /** The options of an `OPTION` property; empty for any other type. */
+  options?: CustomerPropertyOption[];
   logo_props?: unknown;
   settings?: unknown;
   validation_rules?: unknown;
@@ -42,6 +62,8 @@ export interface CustomerProperty {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `display_name` and `property_type` are required; `name` is server-derived and not writable. */
@@ -62,5 +84,12 @@ export interface CreateCustomerProperty {
   external_source?: string | null;
 }
 
-/** PATCH body — every field optional. v2 has no PUT. */
-export type UpdateCustomerProperty = Partial<CreateCustomerProperty>;
+/** With an `id`, a change to that option. Without one, a new option. Options left out stay as they are. */
+export type UpdateCustomerPropertyOption =
+  | (Partial<CreateCustomerPropertyOption> & { id: string })
+  | CreateCustomerPropertyOption;
+
+/** PATCH body — every field optional. What kind of property it is can't change. v2 has no PUT. */
+export type UpdateCustomerProperty = Partial<
+  Omit<CreateCustomerProperty, "property_type" | "is_multi" | "settings" | "options">
+> & { options?: UpdateCustomerPropertyOption[] };

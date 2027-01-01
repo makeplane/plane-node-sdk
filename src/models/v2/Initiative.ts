@@ -1,3 +1,5 @@
+import { UserLite } from "./Expanded";
+
 /** `InitiativeStateEnum` in the golden. */
 export type InitiativeState = "DRAFT" | "PLANNED" | "ACTIVE" | "COMPLETED" | "CLOSED";
 
@@ -18,6 +20,11 @@ export interface Initiative {
   archived_at?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  /** You get this only if you send `expand=lead`. */
+  lead?: UserLite | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** POST body. `name` is required; `project_ids` is a full-replace write (see `Initiatives.projects.add`/`.remove` for incremental changes). */

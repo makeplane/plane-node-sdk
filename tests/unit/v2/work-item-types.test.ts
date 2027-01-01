@@ -87,11 +87,31 @@ describe("WorkItemTypes (v2, project-scoped)", () => {
     expect(result.is_epic).toBe(true);
   });
 
-  it("imports workspace types into the project via the collection-level import/ action, with no response body", async () => {
+  it("imports workspace types into the project and answers them as rows of the project", async () => {
+    nock(BASE)
+      .post(`${collection}import/`, { work_item_types: ["wt-1"] })
+      .query({ fields: "name" })
+      .reply(200, [{ id: "wt-1", name: "Bug" }]);
+    const properties = nock(BASE)
+      .get(`${collection}wt-1/properties/`)
+      .reply(200, { data: [], pagination: { style: "offset" } });
+
+    const [type] = await makeTypes().import(SLUG, PROJECT, ["wt-1"], { fields: ["name"] });
+    expect(type.name).toBe("Bug");
+    await type.properties.list();
+    expect(properties.isDone()).toBe(true);
+  });
+
+  it("imports against an API that still answers with no body", async () => {
+    nock(BASE).post(`${collection}import/`).reply(200);
+    await expect(makeTypes().import(SLUG, PROJECT, ["wt-1"])).resolves.toEqual([]);
+  });
+
+  it("removes imported types with a DELETE that carries the ids", async () => {
     const scope = nock(BASE)
-      .post(`${collection}import/`, { work_item_types: ["wt-1", "wt-2"] })
+      .delete(`${collection}import/`, { work_item_types: ["wt-1"] })
       .reply(200);
-    await expect(makeTypes().import(SLUG, PROJECT, ["wt-1", "wt-2"])).resolves.toBeUndefined();
+    await makeTypes().removeImported(SLUG, PROJECT, ["wt-1"]);
     expect(scope.isDone()).toBe(true);
   });
 });

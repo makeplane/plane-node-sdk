@@ -10,6 +10,7 @@ import {
 import { Properties } from "./Properties";
 import { Requests } from "./Requests";
 import { PaginatedResponse } from "../../models/common";
+import { PlaneError } from "../../errors";
 
 /**
  * Customers API resource
@@ -76,29 +77,48 @@ export class Customers extends BaseResource {
   // ===== CUSTOMER ISSUES API METHODS =====
 
   /**
-   * List customer issues
+   * List customer issues, optionally only those of one request or those matching a search
    */
-  async listCustomerIssues(workspaceSlug: string, customerId: string): Promise<any[]> {
-    return this.get<any[]>(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/`);
+  async listCustomerIssues(
+    workspaceSlug: string,
+    customerId: string,
+    params?: { search?: string; customer_request_id?: string }
+  ): Promise<any[]> {
+    return this.get<any[]>(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/`, params);
   }
 
   /**
-   * Link issues to customer
+   * Link issues to customer, or to one of the customer's requests
    */
   async linkIssuesToCustomer(
     workspaceSlug: string,
     customerId: string,
-    issueIds: string[]
+    issueIds: string[],
+    params?: { customer_request_id: string }
   ): Promise<LinkIssuesToCustomerResponse> {
-    return this.post<LinkIssuesToCustomerResponse>(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/`, {
-      issue_ids: issueIds,
-    });
+    return this.post<LinkIssuesToCustomerResponse>(
+      `/workspaces/${workspaceSlug}/customers/${customerId}/issues/`,
+      { issue_ids: issueIds },
+      params
+    );
   }
 
   /**
-   * Unlink issue from customer
+   * Unlink issue from customer. This removes every link between the two, the ones made through a
+   * request included; `customer_request_id` removes only that request's.
    */
-  async unlinkIssueFromCustomer(workspaceSlug: string, customerId: string, issueId: string): Promise<void> {
-    return this.httpDelete(`/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`);
+  async unlinkIssueFromCustomer(
+    workspaceSlug: string,
+    customerId: string,
+    issueId: string,
+    params?: { customer_request_id: string }
+  ): Promise<void> {
+    // The API takes a missing or empty id for none at all, and would remove every link.
+    if (params && !params.customer_request_id) throw new PlaneError("customer_request_id is empty.");
+    return this.httpDelete(
+      `/workspaces/${workspaceSlug}/customers/${customerId}/issues/${issueId}/`,
+      undefined,
+      params && { customer_request_id: params.customer_request_id }
+    );
   }
 }

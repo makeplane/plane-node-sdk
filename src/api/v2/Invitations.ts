@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { WorkspaceInvite, BulkCreateWorkspaceInvites, CreateWorkspaceInvite } from "../../models/v2/WorkspaceInvite";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type WorkspaceInviteField = (typeof FIELDS)["members_list"][number];
 export type WorkspaceInviteOrderBy = (typeof ORDER_BY)["members_list"][number];
@@ -33,7 +33,7 @@ export class Invitations extends V2Resource<WorkspaceInvite, CreateWorkspaceInvi
   // a verb on a row — declared here so `urlFor` builds it and the sweeps check `bulk`'s
   // leading parameters against this template, not against `path`.
   protected extraPaths = { bulk: "/workspaces/{slug}/invitations/bulk/" };
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "members_list",
     retrieve: "members_retrieve",
     create: "members_create",

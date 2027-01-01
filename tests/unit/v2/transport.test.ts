@@ -1,3 +1,4 @@
+import { inspect } from "util";
 import nock from "nock";
 import { Configuration } from "../../../src/Configuration";
 import { V2Transport } from "../../../src/api/v2/kernel/transport";
@@ -62,6 +63,21 @@ describe("V2Transport", () => {
     }
   });
 
+  it("keeps what a refusal says beyond the problem fields", async () => {
+    nock(BASE)
+      .post("/api/v2/workspaces/acme/stickies/")
+      .reply(409, { type: "conflict", code: "external_id_conflict", detail: "Already there.", id: "row-1" });
+    await expect(makeTransport().request("POST", "/workspaces/acme/stickies/")).rejects.toMatchObject({
+      status: 409,
+      response: { id: "row-1", title: "Request failed" },
+    });
+  });
+
+  it("refuses a 3xx that it was not asked to read", async () => {
+    nock(BASE).get("/api/v2/workspaces/acme/").reply(304);
+    await expect(makeTransport().request("GET", "/workspaces/acme/")).rejects.toBeInstanceOf(PlaneApiError);
+  });
+
   it("returns undefined for 204", async () => {
     nock(BASE).delete("/api/v2/workspaces/acme/projects/ENG/states/x/").reply(204);
 
@@ -72,7 +88,9 @@ describe("V2Transport", () => {
     // Real (unmocked) connection: nock's mock socket errors on a later tick after
     // the `it` callback settles, crashing the process instead of failing the test.
     // Port 1 is unassigned, so the OS refuses the connection immediately.
-    const transport = new V2Transport(new Configuration({ baseUrl: "http://127.0.0.1:1", apiKey: "secret" }));
+    const transport = new V2Transport(
+      new Configuration({ baseUrl: "http://127.0.0.1:1", apiKey: "secret", accessToken: "token" })
+    );
 
     try {
       await transport.request("GET", "/workspaces/acme/projects/ENG/states/");
@@ -82,6 +100,10 @@ describe("V2Transport", () => {
       expect(error).not.toBeInstanceOf(PlaneApiError);
       expect((error as PlaneNetworkError).message).toMatch(/ECONNREFUSED/);
       expect((error as PlaneNetworkError).cause).toBeDefined();
+      // `console.error` of an unhandled rejection prints the cause too.
+      for (const printed of [JSON.stringify(error), inspect(error, { depth: Infinity, showHidden: true })]) {
+        expect(printed).not.toMatch(/secret|Bearer/);
+      }
     }
   });
 });

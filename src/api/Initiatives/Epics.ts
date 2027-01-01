@@ -1,7 +1,7 @@
 import { BaseResource } from "../BaseResource";
 import { Configuration } from "../../Configuration";
 import { Epic } from "../../models/Epic";
-import { PaginatedResponse } from "../../models/common";
+import { PaginatedResponse, PagingParams } from "../../models/common";
 import { AddInitiativeEpicsRequest, RemoveInitiativeEpicsRequest } from "../../models/Initiative";
 
 /**
@@ -24,7 +24,7 @@ export class Epics extends BaseResource {
   async list(
     workspaceSlug: string,
     initiativeId: string,
-    params?: { limit?: number; offset?: number }
+    params?: PagingParams & { limit?: number; offset?: number }
   ): Promise<PaginatedResponse<Epic>> {
     return this.get<PaginatedResponse<Epic>>(`/workspaces/${workspaceSlug}/initiatives/${initiativeId}/epics/`, params);
   }

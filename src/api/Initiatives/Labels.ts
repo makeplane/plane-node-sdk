@@ -6,7 +6,7 @@ import {
   UpdateInitiativeLabel,
   ListInitiativeLabelsParams,
 } from "../../models/InitiativeLabel";
-import { PaginatedResponse } from "../../models/common";
+import { PaginatedResponse, PagingParams } from "../../models/common";
 import { AddInitiativeLabelsRequest, RemoveInitiativeLabelsRequest } from "../../models/Initiative";
 
 /**
@@ -88,7 +88,7 @@ export class Labels extends BaseResource {
   async listLabels(
     workspaceSlug: string,
     initiativeId: string,
-    params?: { limit?: number; offset?: number }
+    params?: PagingParams & { limit?: number; offset?: number }
   ): Promise<PaginatedResponse<InitiativeLabel>> {
     return this.get<PaginatedResponse<InitiativeLabel>>(
       `/workspaces/${workspaceSlug}/initiatives/${initiativeId}/labels/`,

@@ -1,6 +1,6 @@
 import { BaseResource } from "./BaseResource";
 import { Configuration } from "../Configuration";
-import { PaginatedResponse } from "../models/common";
+import { PaginatedResponse, RowListParams } from "../models/common";
 
 /**
  * Label model interfaces
@@ -10,6 +10,10 @@ export interface Label {
   name: string;
   color?: string;
   description?: string;
+  parent?: string;
+  sort_order?: number;
+  external_source?: string;
+  external_id?: string;
   project: string;
   created_at: string;
   updated_at: string;
@@ -19,15 +23,16 @@ export interface CreateLabel {
   name: string;
   color?: string;
   description?: string;
+  /** A top-level label of the same project */
+  parent?: string | null;
+  sort_order?: number;
+  external_source?: string | null;
+  external_id?: string | null;
 }
 
-export interface UpdateLabel {
-  name?: string;
-  color?: string;
-  description?: string;
-}
+export type UpdateLabel = Partial<CreateLabel>;
 
-export interface ListLabelsParams {
+export interface ListLabelsParams extends RowListParams {
   project?: string;
   limit?: number;
   offset?: number;

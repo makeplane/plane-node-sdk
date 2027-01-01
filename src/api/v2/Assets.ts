@@ -2,10 +2,11 @@ import { Page } from "../../models/v2/common";
 import {
   WorkspaceAsset,
   WorkspaceAssetConfirmRequest,
+  WorkspaceAssetUpload,
   WorkspaceAssetUploadRequest,
 } from "../../models/v2/WorkspaceAsset";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type WorkspaceAssetField = (typeof FIELDS)["assets_list"][number];
 export type WorkspaceAssetOrderBy = (typeof ORDER_BY)["assets_list"][number];
@@ -33,7 +34,7 @@ export class Assets extends V2Resource<WorkspaceAsset, WorkspaceAssetUploadReque
   static readonly publicName = "WorkspaceAssets";
 
   protected path = "/workspaces/{slug}/assets/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "assets_list",
     retrieve: "assets_retrieve",
     create: "assets_create",
@@ -85,8 +86,8 @@ export class Assets extends V2Resource<WorkspaceAsset, WorkspaceAssetUploadReque
    * could silently strand the caller mid-upload. Named in `ONE_TIME_RESPONSES` in
    * `tests/unit/v2/fields-coverage.test.ts`.
    */
-  create(slug: string, data: WorkspaceAssetUploadRequest): Promise<WorkspaceAsset> {
-    return this.doCreate(data, { slug });
+  create(slug: string, data: WorkspaceAssetUploadRequest): Promise<WorkspaceAssetUpload> {
+    return this.doCustomAction<WorkspaceAssetUpload>("create", { pathParams: { slug }, data });
   }
 
   /** Step 2: confirm the upload. Takes no body — see {@link WorkspaceAssetConfirmRequest}. */

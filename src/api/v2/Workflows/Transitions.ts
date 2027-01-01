@@ -5,7 +5,7 @@ import {
   CreateWorkflowTransition,
 } from "../../../models/v2/WorkflowTransition";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkflowTransitionField = (typeof FIELDS)["workflow_transitions_list"][number];
 export type WorkflowTransitionOrderBy = (typeof ORDER_BY)["workflow_transitions_list"][number];
@@ -40,7 +40,7 @@ export class WorkflowTransitions extends V2Resource<
   UpdateWorkflowTransition
 > {
   protected path = "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/state-transitions/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workflow_transitions_list",
     retrieve: "workflow_transitions_retrieve",
     create: "workflow_transitions_create",

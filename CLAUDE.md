@@ -67,8 +67,8 @@ and they are the same objects:
 sits at exactly one attribute path — the one its URL names. The bound `Workspace`/
 `Project` locator chain is **deleted**, and so is `V2Resource`'s `scope` constructor
 argument that fed it: path ids reach the kernel only as leading positional parameters.
-`Wiki.ts` and `GroupSync/` are grouping nodes: they consume no path id of their own, so
-they are never navigation properties on a row.
+`Wiki.ts`, `GroupSync/` and `ProjectReleases/` are grouping nodes: they consume no path
+id of their own, so they are never navigation properties on a row.
 
 `kernel/` holds the shared machinery (transport, pagination, generic `V2Resource`,
 bulk helpers, `loaded.ts`); `generated/constants.ts` is produced by `pnpm codegen:v2`
@@ -81,12 +81,12 @@ placeholders from `{...scope, ...pathParams}`, explicit `pathParams` winning.
 Membership bridges (`{add}`/`{remove}` POSTs answering `{added}`/`{removed}`) are never
 `manage*` methods: they are `add(...pathIds, parentId, ids)` / `remove(...)` on a
 sub-resource named for the noun (`cycles.workItems`, `initiatives.projects`,
-`releases.labels`, `wiki.collections.members`), each built on
+`releases.labels`, `wiki.pages.labels`, `wiki.collections.members`), each built on
 `V2Resource.doBridge`/`doBridgeAt`, which sends one verb per call, enforces
 1..`BRIDGE_MAX_IDS` (100) ids client-side and resolves to the plain id array. That is a
 different cap from `BULK_MAX_ITEMS` (50), which `checkCap` applies to `bulkCreate`/
-`bulkUpdate`/`bulkDelete`: the golden sets `maxItems: 100` on the 24 bridge schemas and
-`maxItems: 50` on the 21 bulk ones. A bridge verb copies the web app CTA —
+`bulkUpdate`/`bulkDelete`: the golden sets `maxItems: 100` on the bridge schemas and
+`maxItems: 50` on the bulk ones. A bridge verb copies the web app CTA —
 properties on a work item type are `link`/`unlink`, and that `link` is capped lower, at
 `PROPERTY_LINK_MAX_IDS` (50), the `maxItems` on its own `add`/`remove` schema.
 
@@ -111,7 +111,7 @@ in scope.
 **The sweeps.** The v2 rules are enforced by enumeration, not by review.
 `tests/unit/v2/tree-walk.ts` derives every resource class from the TypeScript AST under
 `src/api/v2/` (triangulated against the modules and the public barrel), and the rule
-sweeps run over all 97 of them:
+sweeps run over all 110 of them:
 
 | File                                                  | Refuses                                                                                                                                                                                           |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

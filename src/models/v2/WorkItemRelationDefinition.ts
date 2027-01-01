@@ -15,6 +15,9 @@ export interface WorkItemRelationDefinition {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** POST body. `name`/`inward`/`outward` are required; `is_default` is not writable. */

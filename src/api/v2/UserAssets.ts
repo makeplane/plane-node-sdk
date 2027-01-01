@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
-import { UserAsset, UserAssetConfirmRequest, UserAssetUploadRequest } from "../../models/v2/UserAsset";
+import { UserAsset, UserAssetConfirmRequest, UserAssetUpload, UserAssetUploadRequest } from "../../models/v2/UserAsset";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type UserAssetField = (typeof FIELDS)["user_assets_list"][number];
 export type UserAssetOrderBy = (typeof ORDER_BY)["user_assets_list"][number];
@@ -28,7 +28,7 @@ export interface UserAssetFieldsParams {
  */
 export class UserAssets extends V2Resource<UserAsset, UserAssetUploadRequest, UserAssetConfirmRequest> {
   protected path = "/users/me/assets/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "user_assets_list",
     retrieve: "user_assets_retrieve",
     create: "user_assets_create",
@@ -76,8 +76,8 @@ export class UserAssets extends V2Resource<UserAsset, UserAssetUploadRequest, Us
    * the presigned upload data is in this reply only and cannot be re-fetched. Named in
    * `ONE_TIME_RESPONSES` in `tests/unit/v2/fields-coverage.test.ts`.
    */
-  create(data: UserAssetUploadRequest): Promise<UserAsset> {
-    return this.doCreate(data, {});
+  create(data: UserAssetUploadRequest): Promise<UserAssetUpload> {
+    return this.doCustomAction<UserAssetUpload>("create", { data });
   }
 
   /** Step 2: confirm the upload. Takes no body — see {@link UserAssetConfirmRequest}. */

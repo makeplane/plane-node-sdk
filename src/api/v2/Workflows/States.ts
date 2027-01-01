@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { WorkflowState, WorkflowStateAttachRequest, UpdateWorkflowState } from "../../../models/v2/WorkflowState";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkflowStateField = (typeof FIELDS)["workflow_states_list"][number];
 export type WorkflowStateOrderBy = (typeof ORDER_BY)["workflow_states_list"][number];
@@ -32,7 +32,7 @@ export interface WorkflowStateShapeParams {
  */
 export class WorkflowStates extends V2Resource<WorkflowState, WorkflowStateAttachRequest, UpdateWorkflowState> {
   protected path = "/workspaces/{slug}/projects/{project_id}/workflows/{workflow_id}/states/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workflow_states_list",
     retrieve: "workflow_states_retrieve",
     attach: "workflow_states_create",

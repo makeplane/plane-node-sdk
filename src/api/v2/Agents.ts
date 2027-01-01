@@ -1,7 +1,7 @@
 import { Page } from "../../models/v2/common";
 import { Agent, CreateAgent, UpdateAgent } from "../../models/v2/Agent";
 import { FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type AgentField = (typeof FIELDS)["agents_list"][number];
 export type AgentOrderBy = (typeof ORDER_BY)["agents_list"][number];
@@ -33,7 +33,7 @@ export interface AgentFieldsParams {
  */
 export class Agents extends V2Resource<Agent, CreateAgent, UpdateAgent> {
   protected path = "/workspaces/{slug}/agents/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "agents_list",
     retrieve: "agents_retrieve",
     create: "agents_create",

@@ -111,6 +111,10 @@ export const CATALOG_SIBLINGS: Readonly<Record<string, string>> = {
     "`InitiativeLabels` has the identical two-route shape as `Releases.labels` — a " +
     "workspace-level catalog at `/initiatives/labels/` plus a per-initiative bridge at " +
     "`/initiatives/{initiative_id}/labels/` — and the same split applies",
+  "WikiPages#WikiPages.labels":
+    "`PageLabels` has the same two-route shape for wiki pages — a workspace-level catalog " +
+    "at `/pages/labels/` plus per-page `listAttached`/`add`/`remove` at " +
+    "`/pages/{page_id}/labels/` — and the same split applies",
 };
 
 const NAVIGABLE = navigableEntries();
@@ -365,6 +369,25 @@ describe.each(NAVIGABLE.map((entry) => [entry.key, entry] as const))("%s", (_key
     const resource = instantiate(entry);
 
     expect(() => fullRowOf(resource)).not.toThrow();
+  });
+
+  it("moves only real `?expand=` collisions under `$loaded.expanded`", () => {
+    // `expandedUnderLoaded` is the other way out of a collision, and it takes a key off the row, so
+    // it must never hide data nobody asked for: each name has to be an `?expand=` value, never a
+    // field the API sends unasked, and has to clash with a navigation property right now.
+    const resource = instantiate(entry);
+    const declared = (resource as unknown as { expandedUnderLoaded: readonly string[] }).expandedUnderLoaded;
+    const offered = (table: object): Set<string> =>
+      new Set(
+        Object.values(operationsOf(resource)).flatMap((id) => (table as Record<string, readonly string[]>)[id] ?? [])
+      );
+    const properties = navigationProperties(rowOf(resource));
+
+    expect({
+      notAnExpand: declared.filter((name) => !offered(EXPAND).has(name)),
+      aField: declared.filter((name) => offered(FIELDS).has(name)),
+      noCollision: declared.filter((name) => !properties.includes(name)),
+    }).toEqual({ notAnExpand: [], aField: [], noCollision: [] });
   });
 
   it("refuses a grandchild reached through the view, naming both routes it could take", () => {

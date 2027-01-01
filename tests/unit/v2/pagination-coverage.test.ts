@@ -17,13 +17,13 @@
  *    keyset envelope — and every route that only supports it — is unreachable; missing
  *    `count` means a caller cannot turn off the count query the way `doFindOne` does
  *    internally.
- * 2. **`paginate` obliges `cursor`.** The golden declares `cursor` nowhere: it documents
- *    the four parameters the server validates and leaves the cursor opaque. But a method
- *    that lets a caller opt into `paginate: "cursor"` hands back a `next_cursor` in the
- *    envelope, and without a `cursor` parameter to send it back that value is a dead end —
- *    the only consumer of a cursor would be the SDK's own `iterate` loop. So the
- *    requirement is *derived* from `paginate` rather than read off the golden, which is
- *    why it is stated here rather than in `generated/constants.ts`.
+ * 2. **`paginate` obliges `cursor`.** The golden declared `cursor` nowhere when this was
+ *    written and does now, but an operation can still forget it. A method that lets a caller
+ *    opt into `paginate: "cursor"` hands back a `next_cursor` in the envelope, and without a
+ *    `cursor` parameter to send it back that value is a dead end — the only consumer of a
+ *    cursor would be the SDK's own `iterate` loop. So the requirement is *derived* from
+ *    `paginate` rather than read off the golden, which is why it is stated here rather than
+ *    in `generated/constants.ts`.
  *
  * **Enumerated over every resource class**, like the `filters` and `order_by` sweeps and
  * for the same reason: a pagination parameter is a property of a params object, so nothing

@@ -1,3 +1,5 @@
+import { UserLite } from "./Expanded";
+
 /** `0` (Private) | `1` (Public) — the golden's `IssueViewAccessEnum`. */
 export type ViewAccess = 0 | 1;
 
@@ -13,12 +15,17 @@ export interface View {
   display_properties?: unknown;
   filters?: unknown;
   is_locked?: boolean;
+  last_used_filter?: "rich_filters" | "pql_filters" | "ai_filters";
   logo_props?: unknown;
   name?: string;
+  /** You get this only if you send `expand=owned_by`. */
+  owned_by?: UserLite | null;
   owned_by_id?: string;
   pql_filters?: unknown;
   query?: unknown;
   sort_order?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `name` is required by the API. */
@@ -30,6 +37,7 @@ export interface CreateView {
   display_properties?: unknown;
   filters?: unknown;
   is_locked?: boolean;
+  last_used_filter?: "rich_filters" | "pql_filters" | "ai_filters";
   logo_props?: unknown;
   pql_filters?: unknown;
   sort_order?: number;

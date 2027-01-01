@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { ReleaseLink, UpdateReleaseLink, CreateReleaseLink } from "../../../models/v2/ReleaseLink";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type ReleaseLinkField = (typeof FIELDS)["release_links_list"][number];
 export type ReleaseLinkOrderBy = (typeof ORDER_BY)["release_links_list"][number];
@@ -35,7 +35,7 @@ export class Links extends V2Resource<ReleaseLink, CreateReleaseLink, UpdateRele
   static readonly publicName = "ReleaseLinks";
 
   protected path = "/workspaces/{slug}/releases/{release_id}/links/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "release_links_list",
     retrieve: "release_links_retrieve",
     create: "release_links_create",

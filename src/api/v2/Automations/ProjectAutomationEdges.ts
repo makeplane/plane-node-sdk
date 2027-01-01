@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { AutomationEdge, UpdateAutomationEdge, CreateAutomationEdge } from "../../../models/v2/AutomationEdge";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type ProjectAutomationEdgeField = (typeof FIELDS)["project_automation_edges_list"][number];
 export type ProjectAutomationEdgeOrderBy = (typeof ORDER_BY)["project_automation_edges_list"][number];
@@ -32,7 +32,7 @@ export interface ProjectAutomationEdgeShapeParams {
  */
 export class ProjectAutomationEdges extends V2Resource<AutomationEdge, CreateAutomationEdge, UpdateAutomationEdge> {
   protected path = "/workspaces/{slug}/projects/{project_id}/automations/{automation_id}/edges/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "project_automation_edges_list",
     retrieve: "project_automation_edges_retrieve",
     create: "project_automation_edges_create",

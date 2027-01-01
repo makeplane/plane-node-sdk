@@ -29,6 +29,7 @@ export interface ListProjectAutomationsParams {
   scope?: string;
   status?: AutomationStatus | string;
   is_enabled?: boolean;
+  /** @deprecated Every automation on this route has the same scope, and the API no longer takes this filter. */
   is_global?: boolean;
   search?: string;
   order_by?: ProjectAutomationOrderBy;

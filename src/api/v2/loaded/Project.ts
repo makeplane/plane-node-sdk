@@ -1,3 +1,4 @@
+import type { ProjectPageTemplates } from "../PageTemplates/ProjectTemplates";
 import type { Project } from "../../../models/v2/Project";
 import type { ProjectAutomations } from "../Automations/ProjectAutomations";
 import type { Cycles } from "../Cycles";
@@ -196,6 +197,14 @@ export interface ProjectNavigation {
    * call answers the full row. Call the resource flat for the narrowed one.
    */
   readonly automations: Owned<ProjectAutomations, ProjectIds>;
+  /**
+   * ProjectPageTemplates with this row's ids already supplied.
+   *
+   * `fields` is accepted here and does **not** narrow the return type: TypeScript erases a
+   * method's type parameter when it infers through `Owned`'s conditional, so a navigated
+   * call answers the full row. Call the resource flat for the narrowed one.
+   */
+  readonly pageTemplates: Owned<ProjectPageTemplates, ProjectIds>;
 }
 
 /**

@@ -51,6 +51,8 @@ export interface ReleaseTag extends BaseModel {
   commit_hash?: string;
   git_tag?: string;
   workspace: string;
+  /** The project whose own catalog this is in, or null for the workspace's */
+  project?: string | null;
   /** @deprecated Ignored by the API. Kept for backward compatibility. */
   name?: string;
   /** @deprecated Ignored by the API. Kept for backward compatibility. */
@@ -60,6 +62,8 @@ export interface ReleaseTag extends BaseModel {
 export interface CreateReleaseTag {
   /** Must be unique in the workspace */
   version: string;
+  /** Put it in this project's own catalog instead of the workspace's */
+  project?: string;
   description?: string;
   commit_hash?: string;
   git_tag?: string;
@@ -83,9 +87,14 @@ export interface ReleaseLabel extends BaseModel {
   color?: string;
   sort_order?: number;
   workspace: string;
+  /** The project whose own catalog this is in, or null for the workspace's */
+  project?: string | null;
 }
 
-export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color">;
+export type CreateReleaseLabel = Pick<ReleaseLabel, "name" | "color" | "sort_order"> & {
+  /** Put it in this project's own catalog instead of the workspace's */
+  project?: string;
+};
 
 export interface UpdateReleaseLabel {
   name?: string;
@@ -190,4 +199,24 @@ export interface AddReleaseWorkItems {
 
 export interface RemoveReleaseWorkItems {
   work_item_ids: string[];
+}
+
+/**
+ * Paging for the release lists, which answer 20 rows unless told otherwise. They return the rows
+ * alone, so name the next page yourself: `cursor` is `"<per_page>:<page>:0"`, counting pages from 0.
+ */
+export interface ReleasePageParams {
+  per_page?: number;
+  cursor?: string;
+}
+
+export interface ReleaseListParams extends ReleasePageParams {
+  /** created_at | target_date | release_date | name, with a leading `-` to reverse */
+  order_by?: string;
+}
+
+/** Query params for the release tag and release label catalogs. */
+export interface ReleaseCatalogListParams extends ReleasePageParams {
+  /** List this project's own catalog instead of the workspace's. */
+  project_id?: string;
 }

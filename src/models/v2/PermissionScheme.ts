@@ -10,4 +10,5 @@ export interface PermissionScheme {
   permissions?: string[];
   slug?: string;
   sort_order?: number;
+  updated_at?: string;
 }

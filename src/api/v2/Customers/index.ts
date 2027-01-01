@@ -16,6 +16,7 @@ export interface ListCustomersParams {
   fields?: readonly CustomerField[];
   name?: string;
   domain?: string;
+  name__icontains?: string;
   stage?: string;
   contract_status?: string;
   external_id?: string;
@@ -172,5 +173,7 @@ export class Customers extends LoadsNavigableRows<Customer, CreateCustomer, Upda
 
 export { CustomerPropertyValues } from "./PropertyValues";
 export { CustomerWorkItems } from "./WorkItems";
+export type { CustomerWorkItemExpand, CustomerWorkItemField, ListCustomerWorkItemsParams } from "./WorkItems";
 export { CustomerRequests } from "./Requests";
+export { CustomerRequestWorkItems } from "./RequestWorkItems";
 export type { ListCustomerRequestsParams, CustomerRequestField, CustomerRequestOrderBy } from "./Requests";

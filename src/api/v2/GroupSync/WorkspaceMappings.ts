@@ -5,7 +5,7 @@ import {
   CreateWorkspaceGroupMapping,
 } from "../../../models/v2/WorkspaceGroupMapping";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type GroupSyncWorkspaceMappingField = (typeof FIELDS)["group_sync_workspace_mappings_list"][number];
 export type GroupSyncWorkspaceMappingOrderBy = (typeof ORDER_BY)["group_sync_workspace_mappings_list"][number];
@@ -35,7 +35,7 @@ export class GroupSyncWorkspaceMappings extends V2Resource<
   UpdateWorkspaceGroupMapping
 > {
   protected path = "/workspaces/{slug}/group-sync/workspace-mappings/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "group_sync_workspace_mappings_list",
     retrieve: "group_sync_workspace_mappings_retrieve",
     create: "group_sync_workspace_mappings_create",

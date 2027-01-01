@@ -9,11 +9,15 @@ export class CustomerPropertyValues extends V2Resource<CustomerPropertyValuesMap
     create: "customer_property_values_create",
   };
 
-  /** `{property_id: [value, ...]}` for this customer's active properties with stored values. */
-  list(slug: string, customer: string): Promise<CustomerPropertyValuesMap> {
+  /**
+   * `{property_id: [value, ...]}` for this customer's active properties with stored values.
+   * `property_id` narrows it to one property, and the answer is `{}` if that one has no value.
+   */
+  list(slug: string, customer: string, params?: { property_id?: string }): Promise<CustomerPropertyValuesMap> {
     return this.doCustomAction<CustomerPropertyValuesMap>("list", {
       method: "GET",
       pathParams: { slug, customer_id: customer },
+      params: params as Record<string, unknown>,
     });
   }
 

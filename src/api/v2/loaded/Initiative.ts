@@ -27,7 +27,7 @@ export interface InitiativeNavigation {
    * method's type parameter when it infers through `Owned`'s conditional, so a navigated
    * call answers the full row. Call the resource flat for the narrowed one.
    */
-  readonly labels: Owned<InitiativeLabels, InitiativeIds>;
+  readonly labels: Owned<Pick<InitiativeLabels, "add" | "remove">, InitiativeIds>;
   /**
    * InitiativeProjects with this row's ids already supplied.
    *

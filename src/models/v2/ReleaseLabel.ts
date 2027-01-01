@@ -5,7 +5,11 @@ export interface ReleaseLabel {
   created_at?: string;
   created_by_id?: string | null;
   name?: string;
+  project_id?: string | null;
   sort_order?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
+  workspace_id?: string;
 }
 
 /** POST body. `name` is required by the API. */

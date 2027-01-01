@@ -4,6 +4,7 @@ import { FIELDS, ORDER_BY } from "../generated/constants";
 import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type ReleaseLabelField = (typeof FIELDS)["release_labels_list"][number];
+export type AttachedReleaseLabelField = (typeof FIELDS)["releases_labels_list"][number];
 export type ReleaseLabelOrderBy = (typeof ORDER_BY)["release_labels_list"][number];
 
 export interface ListReleaseLabelsParams {
@@ -20,13 +21,25 @@ export interface ListReleaseLabelsParams {
   count?: boolean;
 }
 
+/** `listAttached` params. */
+export interface ListAttachedReleaseLabelsParams {
+  fields?: readonly AttachedReleaseLabelField[];
+  offset?: number;
+  per_page?: number;
+  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  paginate?: "cursor";
+  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
+  cursor?: string;
+  count?: boolean;
+}
+
 /**
  * The release label catalog **and** the per-release bridge, in one class because they are
- * one catalog: `create` defines a label at the workspace level, `add`/`remove` put one on
- * or take one off a release.
+ * one catalog: `create` defines a label at the workspace level, `listAttached` reads the ones on
+ * a release, and `add`/`remove` put one on or take one off.
  *
  * The two halves bind different numbers of ids, which is why a fetched release reaches only
- * `add`/`remove` through `release.labels` while the catalog stays flat at
+ * `listAttached`/`add`/`remove` through `release.labels` while the catalog stays flat at
  * `v2.workspaces.releases.labels.list(slug)`. Recorded in `CATALOG_SIBLINGS` in
  * `tests/unit/v2/loaded-navigation.test.ts`, which refuses the entry if the split ever
  * stops being real.
@@ -35,7 +48,8 @@ export class ReleaseLabels extends V2Resource<ReleaseLabel, CreateReleaseLabel, 
   protected path = "/workspaces/{slug}/releases/labels/";
   protected extraPaths = {
     // The per-release bridge, a different route from this catalog's own collection —
-    // `urlFor` picks it for `add`/`remove` and the sweeps read the same template.
+    // `urlFor` picks it for these three and the sweeps read the same template.
+    listAttached: "/workspaces/{slug}/releases/{release_id}/labels/",
     add: "/workspaces/{slug}/releases/{release_id}/labels/",
     remove: "/workspaces/{slug}/releases/{release_id}/labels/",
   };
@@ -45,6 +59,7 @@ export class ReleaseLabels extends V2Resource<ReleaseLabel, CreateReleaseLabel, 
     create: "release_labels_create",
     update: "release_labels_partial_update",
     delete: "release_labels_destroy",
+    listAttached: "releases_labels_list",
     // One operation, two verbs — see `CycleWorkItems.operations`.
     add: "releases_labels",
     remove: "releases_labels",
@@ -134,7 +149,27 @@ export class ReleaseLabels extends V2Resource<ReleaseLabel, CreateReleaseLabel, 
     return this.doDelete({ slug, pk: label });
   }
 
-  /** Put catalog labels on a release (1..100 ids); resolves to the ids actually added. */
+  /**
+   * One page of the labels on this release.
+   *
+   * @remarks The row shape returned when `fields` is a literal tuple. `id` is always present.
+   */
+  listAttached<F extends Exclude<AttachedReleaseLabelField, "all"> & keyof ReleaseLabel>(
+    slug: string,
+    release: string,
+    params: ListAttachedReleaseLabelsParams & { fields: readonly F[] }
+  ): Promise<Page<Pick<ReleaseLabel, F | "id">>>;
+  /** One page of the labels on this release. */
+  listAttached(slug: string, release: string, params?: ListAttachedReleaseLabelsParams): Promise<Page<ReleaseLabel>>;
+  listAttached(slug: string, release: string, params?: ListAttachedReleaseLabelsParams): Promise<Page<ReleaseLabel>> {
+    return this.doListAt(
+      this.urlFor("listAttached", { slug, release_id: release }),
+      "listAttached",
+      params as Record<string, unknown>
+    );
+  }
+
+  /** Put catalog labels on a release (1..100 ids); resolves to their ids, the ones that were already on it included. */
   add(slug: string, release: string, labelIds: readonly string[]): Promise<string[]> {
     return this.doBridge("add", labelIds, { slug, release_id: release });
   }

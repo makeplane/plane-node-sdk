@@ -1,4 +1,4 @@
-import { BaseModel } from "./common";
+import { BaseModel, LogoProps, PriorityEnum, RowListParams } from "./common";
 
 /**
  * Project model interfaces
@@ -11,14 +11,14 @@ export interface Project extends BaseModel {
   is_member: boolean;
   member_role: number;
   is_deployed: boolean;
-  cover_image_url: null;
+  cover_image_url: string | null;
   name: string;
   description: string;
   description_html?: string;
   network?: number;
   identifier?: string;
-  emoji?: null;
-  icon_prop?: null;
+  emoji?: string | null;
+  icon_prop?: Record<string, unknown> | null;
   module_view: boolean;
   cycle_view: boolean;
   issue_views_view: boolean;
@@ -33,18 +33,28 @@ export interface Project extends BaseModel {
   archived_at?: Date;
   timezone: string;
   workspace: string;
-  default_assignee: null;
-  project_lead: null;
-  cover_image_asset: null;
-  estimate: null;
-  default_state: null;
+  default_assignee: string | null;
+  project_lead: string | null;
+  cover_image_asset: string | null;
+  estimate: string | null;
+  default_state: string | null;
+  logo_props?: LogoProps;
+  /** The caller's own ordering. It is `null` for a public project they have not joined. */
+  sort_order?: number | null;
+  priority?: PriorityEnum;
+  /** The project state. Write it as `state_id`. */
+  state?: string | null;
+  start_date?: string | null;
+  target_date?: string | null;
 }
 
-export type CreateProject = Pick<Project, "name" | "identifier"> & Partial<Omit<Project, "name" | "identifier">>;
+export type CreateProject = Pick<Project, "name" | "identifier"> &
+  Partial<Omit<Project, "name" | "identifier" | "state" | "sort_order">> & { state_id?: string | null };
 
-export type UpdateProject = Partial<Project>;
+export type UpdateProject = Partial<Omit<Project, "state" | "sort_order">> & { state_id?: string | null };
 
-export interface ListProjectsParams {
+export interface ListProjectsParams extends RowListParams {
+  order_by?: string;
   limit?: number;
   offset?: number;
 }

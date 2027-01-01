@@ -1,6 +1,6 @@
 import { Page } from "../../models/v2/common";
 import { View, UpdateView, CreateView } from "../../models/v2/View";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 import { ListProjectViewsParams, ViewExpand, ViewField, ViewShapeParams, WorkspaceViewOrderBy } from "./Views";
 
 /** {@link ListProjectViewsParams} minus its project-only `order_by` enum. */
@@ -11,7 +11,7 @@ export interface ListWorkspaceViewsParams extends Omit<ListProjectViewsParams, "
 /** Workspace-scoped saved views (`project IS NULL`) — a distinct resource from `ProjectViews`, not a filter on it. */
 export class WorkspaceViews extends V2Resource<View, CreateView, UpdateView> {
   protected path = "/workspaces/{slug}/views/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "workspace_views_list",
     retrieve: "workspace_views_retrieve",
     create: "workspace_views_create",

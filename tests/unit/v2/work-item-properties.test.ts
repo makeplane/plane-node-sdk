@@ -419,7 +419,7 @@ describe("WorkspaceWorkItemProperties.options (v2)", () => {
   });
 
   it("creates, retrieves, updates, deletes an option", async () => {
-    const write = { name: "P0" };
+    const write = { name: "P0", context_id: "c1" };
     nock(BASE)
       .post(collection, write)
       .reply(201, { id: "o1", ...write });

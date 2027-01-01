@@ -13,13 +13,14 @@ describe("AuditLogs (v2)", () => {
   it("lists audit log entries", async () => {
     nock(BASE)
       .get("/api/v2/workspaces/acme/audit-logs/")
+      .query({ paginate: "cursor" })
       .reply(200, {
         data: [{ id: "1", event_name: "member.invited", category: "member", outcome: "success" }],
-        pagination: { style: "offset" },
-        total_count: 1,
+        pagination: { style: "cursor" },
       });
 
-    const page = await makeLogs().list("acme");
+    // The API refuses this list without the cursor style, so an option left undefined must not clear it.
+    const page = await makeLogs().list("acme", { paginate: undefined });
 
     expect(page.data[0].category).toBe("member");
   });
@@ -28,16 +29,17 @@ describe("AuditLogs (v2)", () => {
     const scope = nock(BASE)
       .get("/api/v2/workspaces/acme/audit-logs/")
       .query({
-        category: "webhook",
+        paginate: "cursor",
+        category: "webhook,auth",
         outcome: "failure",
         actor_id: "user-1",
         created_after: "2026-01-01T00:00:00Z",
         created_before: "2026-02-01T00:00:00Z",
       })
-      .reply(200, { data: [], pagination: { style: "offset" } });
+      .reply(200, { data: [], pagination: { style: "cursor" } });
 
     await makeLogs().list("acme", {
-      category: "webhook",
+      category: "webhook,auth",
       outcome: "failure",
       actor_id: "user-1",
       created_after: "2026-01-01T00:00:00Z",
@@ -63,14 +65,18 @@ describe("AuditLogs (v2)", () => {
     );
   });
 
-  it("cursor-paginates when asked", async () => {
+  it("iterates by cursor without being told to, since the API refuses anything else", async () => {
     nock(BASE)
       .get("/api/v2/workspaces/acme/audit-logs/")
-      .query({ paginate: "cursor", order_by: "created_at" })
-      .reply(200, { data: [{ id: "1" }], pagination: { style: "cursor" }, has_more: false, next_cursor: null });
+      .query({ paginate: "cursor" })
+      .reply(200, { data: [{ id: "1" }], pagination: { style: "cursor" }, has_more: true, next_cursor: "c2" })
+      .get("/api/v2/workspaces/acme/audit-logs/")
+      .query({ paginate: "cursor", cursor: "c2" })
+      .reply(200, { data: [{ id: "2" }], pagination: { style: "cursor" }, has_more: false, next_cursor: null });
 
-    const page = await makeLogs().list("acme", { paginate: "cursor", order_by: "created_at" });
+    const ids: string[] = [];
+    for await (const entry of makeLogs().iterate("acme")) ids.push(entry.id);
 
-    expect(page.pagination.style).toBe("cursor");
+    expect(ids).toEqual(["1", "2"]);
   });
 });

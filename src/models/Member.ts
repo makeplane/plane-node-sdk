@@ -10,6 +10,8 @@ import { User } from "./User";
 export interface ProjectMember extends User {
   role: number | null;
   role_slug: string | null;
+  is_active?: boolean;
+  is_bot?: boolean;
 }
 
 /**
@@ -20,6 +22,22 @@ export interface ProjectMember extends User {
 export interface WorkspaceMember extends User {
   role: number | null;
   role_slug: string | null;
+  is_active?: boolean;
+  is_bot?: boolean;
+}
+
+/**
+ * Filters shared by the workspace and project member endpoints. The name and email filters match a
+ * case-insensitive substring; `role_slug` matches exactly.
+ */
+export interface MemberFilterParams {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  display_name?: string;
+  role_slug?: string;
+  is_active?: boolean;
+  is_bot?: boolean;
 }
 
 /**

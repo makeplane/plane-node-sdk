@@ -1,3 +1,5 @@
+import { PresignedUpload } from "./common";
+
 /** A work item attachment. Two-step upload: `create` returns credentials, then `update` marks `is_uploaded: true`. */
 export interface WorkItemAttachment {
   id: string;
@@ -11,7 +13,18 @@ export interface WorkItemAttachment {
   is_uploaded?: boolean;
   name?: string | null;
   size?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
   work_item_id?: string | null;
+}
+
+/** Answer of the upload-credential step. `upload_data` exists only here: send `fields`, then the file, to `url`. */
+export interface WorkItemAttachmentUpload {
+  /** The id to confirm with `update(..., { is_uploaded: true })`. */
+  asset_id: string;
+  asset_url: string | null;
+  attachment: WorkItemAttachment;
+  upload_data: PresignedUpload | null;
 }
 
 /** POST body for the upload-credential step (create). `name`/`size` are required. */

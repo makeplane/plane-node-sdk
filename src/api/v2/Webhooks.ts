@@ -2,7 +2,7 @@ import { Page } from "../../models/v2/common";
 import { Webhook, WebhookCreateResponse, UpdateWebhook, CreateWebhook } from "../../models/v2/Webhook";
 import { FIELDS, ORDER_BY } from "./generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "./kernel/loaded";
-import { OperationId } from "./kernel/resource";
+import { AnyOperationId } from "./kernel/resource";
 import { V2Transport } from "./kernel/transport";
 import { WEBHOOK_ID_NAMES, LoadedWebhook, LoadedWebhookRow, WebhookNavigation } from "./loaded/Webhook";
 import { WebhookLogs } from "./WebhookLogs";
@@ -31,7 +31,7 @@ export interface ListWebhooksParams {
  */
 export class Webhooks extends LoadsNavigableRows<Webhook, CreateWebhook, UpdateWebhook, WebhookNavigation> {
   protected path = "/workspaces/{slug}/webhooks/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "webhooks_list",
     retrieve: "webhooks_retrieve",
     create: "webhooks_create",
@@ -101,51 +101,11 @@ export class Webhooks extends LoadsNavigableRows<Webhook, CreateWebhook, UpdateW
 
   /**
    * Returns `secret_key` once — store it now, it is never shown again outside of
-   * `regenerate`.
-   *
-   * `secret_key` survives a `fields` projection, and that is not a courtesy: it is not in
-   * `FIELDS.webhooks_create` at all, so it is not a name the server will accept in
-   * `?fields=` and not a field it can be asked to drop. (Contrast `webhooks_regenerate`,
-   * whose field list *does* include it — which is why `regenerate` takes no `fields` at
-   * all rather than letting a caller project away the only copy of a secret.) So the
-   * narrowed row keeps it, and a caller who projects a create still gets the one thing
-   * this call exists to hand back.
+   * `regenerate`. Takes no `fields`, so nothing can project that secret away.
    */
-  create<F extends Exclude<WebhookField, "all"> & keyof WebhookCreateResponse>(
-    slug: string,
-    data: CreateWebhook,
-    params: { fields: readonly F[] }
-  ): Promise<LoadedWebhookRow<Pick<WebhookCreateResponse, F | "id" | "secret_key">>>;
-  /**
-   * Returns `secret_key` once — store it now, it is never shown again outside of
-   * `regenerate`.
-   *
-   * `secret_key` survives a `fields` projection, and that is not a courtesy: it is not in
-   * `FIELDS.webhooks_create` at all, so it is not a name the server will accept in
-   * `?fields=` and not a field it can be asked to drop. (Contrast `webhooks_regenerate`,
-   * whose field list *does* include it — which is why `regenerate` takes no `fields` at
-   * all rather than letting a caller project away the only copy of a secret.) So the
-   * narrowed row keeps it, and a caller who projects a create still gets the one thing
-   * this call exists to hand back.
-   */
-  create(
-    slug: string,
-    data: CreateWebhook,
-    params?: { fields?: readonly WebhookField[] }
-  ): Promise<LoadedWebhookRow<WebhookCreateResponse>>;
-  async create(
-    slug: string,
-    data: CreateWebhook,
-    params?: { fields?: readonly WebhookField[] }
-  ): Promise<LoadedWebhookRow<WebhookCreateResponse>> {
-    const row: WebhookCreateResponse = await this.doCreate(data, { slug }, params as Record<string, unknown>);
-    // `secret_key` is added to the presence set alongside the caller's `fields`, not
-    // because it was asked for but because it cannot be asked for: it is absent from
-    // `FIELDS.webhooks_create`, so `?fields=` can neither request nor drop it, and the
-    // server sends it regardless. Passing `fields` alone would leave `$loaded.present`
-    // reporting the one field this call exists to return as missing while it sits in the
-    // row.
-    return this.load(row, [slug], params?.fields && [...params.fields, "secret_key"]);
+  async create(slug: string, data: CreateWebhook): Promise<LoadedWebhookRow<WebhookCreateResponse>> {
+    const row: WebhookCreateResponse = await this.doCreate(data, { slug });
+    return this.load(row, [slug]);
   }
 
   update<F extends Exclude<WebhookField, "all"> & keyof Webhook>(
@@ -176,13 +136,6 @@ export class Webhooks extends LoadsNavigableRows<Webhook, CreateWebhook, UpdateW
 
   /**
    * Issue a new `secret_key`, invalidating the old one. Returns it once, like `create`.
-   *
-   * **No `fields` option, deliberately.** `webhooks_regenerate` is the one operation whose
-   * projectable field list includes `secret_key`, so a `fields` that omitted it would ask
-   * the server to withhold the only copy of a secret that is never shown again —
-   * irrecoverable, and silent. `create` keeps its `fields` because the golden does not let
-   * `secret_key` be projected there. Recorded in `ONE_TIME_RESPONSES` in
-   * `tests/unit/v2/fields-coverage.test.ts`.
    */
   regenerate(slug: string, webhook: string): Promise<WebhookCreateResponse> {
     return this.doAction<WebhookCreateResponse>("regenerate", { slug, pk: webhook });

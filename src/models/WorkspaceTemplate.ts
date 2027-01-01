@@ -48,6 +48,7 @@ export interface WorkspacePageTemplate extends BaseModel {
   description_html?: string;
   template_data?: Record<string, unknown>;
   logo_props?: Record<string, unknown>;
+  page_count?: number;
   workspace: string;
 }
 
@@ -56,4 +57,5 @@ export type CreateWorkspacePageTemplate = Pick<
   "name" | "description" | "description_html" | "template_data" | "logo_props"
 >;
 
-export type UpdateWorkspacePageTemplate = Partial<CreateWorkspacePageTemplate>;
+/** An update that carries `template_data` is refused: a page template's content is not editable this way. */
+export type UpdateWorkspacePageTemplate = Partial<Omit<CreateWorkspacePageTemplate, "template_data">>;

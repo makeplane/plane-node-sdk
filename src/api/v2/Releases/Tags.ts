@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { ReleaseTag, UpdateReleaseTag, CreateReleaseTag } from "../../../models/v2/ReleaseTag";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type ReleaseTagField = (typeof FIELDS)["release_tags_list"][number];
 export type ReleaseTagOrderBy = (typeof ORDER_BY)["release_tags_list"][number];
@@ -27,7 +27,7 @@ export interface ListReleaseTagsParams {
  * per-release for a fetched row to bind. See `ReleaseNavigation` for the whole reasoning; a release points at one via `tag_id`. */
 export class ReleaseTags extends V2Resource<ReleaseTag, CreateReleaseTag, UpdateReleaseTag> {
   protected path = "/workspaces/{slug}/releases/tags/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "release_tags_list",
     retrieve: "release_tags_retrieve",
     create: "release_tags_create",

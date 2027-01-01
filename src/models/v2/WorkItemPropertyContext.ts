@@ -1,13 +1,13 @@
 import { WorkItemPropertyOptionLite } from "./WorkItemPropertyOption";
 
-/** One option seeded/reconciled inline on write; unlike {@link WorkItemPropertyOptionSeed}, carries optional `id` + `sort_order`. */
-export interface WorkItemPropertyContextOptionInput {
-  name: string;
-  id?: string;
+/** One option written inline: with an `id`, a change to that option; without one, a new option, which needs a `name`. */
+export type WorkItemPropertyContextOptionInput = {
   description?: string;
   is_default?: boolean;
+  /** Display settings for the option, such as `{"color": "#DC2626"}`. */
+  settings?: unknown;
   sort_order?: number;
-}
+} & ({ id: string; name?: string } | { id?: undefined; name: string });
 
 /** Workspace-scoped context scoping a property's applicability/default to projects or work item types. */
 export interface WorkItemPropertyContext {
@@ -29,6 +29,8 @@ export interface WorkItemPropertyContext {
   project_ids?: string[];
   settings?: unknown;
   sort_order?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body — every field optional per the golden (no `required` list). */
@@ -51,5 +53,11 @@ export interface CreateWorkItemPropertyContext {
   sort_order?: number;
 }
 
-/** PATCH body — every field optional (already true of the write request, but kept distinct for symmetry). v2 has no PUT. */
+/**
+ * PATCH body — every field optional. v2 has no PUT.
+ *
+ * `options` replaces the whole list. Send every option you want to keep, with its `id`, and `is_default: true` on the
+ * default: one you leave out is deleted, and work items lose that value. With an `id`, a `name` or `description` is
+ * ignored.
+ */
 export type UpdateWorkItemPropertyContext = Partial<CreateWorkItemPropertyContext>;

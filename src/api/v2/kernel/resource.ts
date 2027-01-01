@@ -1,5 +1,6 @@
 import { MissingPathIdError } from "../../../errors/MissingPathIdError";
 import { MultipleMatchesFoundError, NoMatchFoundError } from "../../../errors/PlaneApiError";
+import { PlaneError } from "../../../errors/PlaneError";
 import { BridgeRequest, BridgeResponse } from "../../../models/v2/Bridge";
 import { BulkUpdateItem, BulkWriteResponse, Page } from "../../../models/v2/common";
 import { BULK_MAX_ITEMS, EXPAND, FIELDS, OPERATION_IDS, ORDER_BY } from "../generated/constants";
@@ -113,6 +114,11 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
           .sort();
         throw new MissingPathIdError(this.constructor.name, action, template, key, supplied);
       }
+      // Encoding leaves dots alone, and URL parsing then resolves `..` to the parent: deleting `..`
+      // would delete the collection's owner.
+      if (value === "." || value === "..") {
+        throw new PlaneError(`${this.constructor.name}.${action}() was given "${value}" as the path id '${key}'.`);
+      }
       return encodeURIComponent(value);
     });
   }
@@ -127,17 +133,7 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
   }
 
   protected detailUrl(pathParams: Record<string, string>, action = "<call>"): string {
-    const { pk } = pathParams;
-    if (pk === undefined || pk === null || pk === "") {
-      throw new MissingPathIdError(
-        this.constructor.name,
-        action,
-        `${this.path}{pk}/`,
-        "pk",
-        Object.keys(pathParams).sort()
-      );
-    }
-    return `${this.collectionUrl(pathParams, action)}${encodeURIComponent(pk)}/`;
+    return this.formatPath(`${this.path}{pk}/`, action, pathParams);
   }
 
   /** The operation id for `action`, or throw — shared by the `fields` and `order_by` validators below. */
@@ -239,8 +235,10 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
     });
   }
 
-  protected async doDelete(pathParams: Record<string, string>): Promise<void> {
-    await this.transport.request<void>("DELETE", this.detailUrl(pathParams, "delete"));
+  protected async doDelete(pathParams: Record<string, string>, params?: Record<string, unknown>): Promise<void> {
+    await this.transport.request<void>("DELETE", this.detailUrl(pathParams, "delete"), {
+      params: this.query(params, "delete"),
+    });
   }
 
   /** POST a custom verb action on a detail row — `{pk}/{action}/`, e.g. `.../archive/`. */
@@ -322,10 +320,11 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
       onCollection?: boolean;
     } = {}
   ): Promise<TResult> {
-    const { method = "POST", pathParams = {}, pk, data, params, onCollection = false } = options;
+    const { method = "POST", pathParams = {}, data, params, onCollection = false } = options;
+    // `in`, so that a row id that is undefined at runtime is refused instead of reaching the collection.
     const url =
-      pk !== undefined
-        ? `${this.detailUrl({ ...pathParams, pk }, action)}${action}/`
+      "pk" in options
+        ? `${this.detailUrl({ ...pathParams, pk: options.pk as string }, action)}${action}/`
         : onCollection
           ? `${this.collectionUrl(pathParams, action)}${action}/`
           : this.urlFor(action, pathParams);
@@ -393,15 +392,20 @@ export abstract class V2Resource<TRead, TWrite, TPatch> {
     items: readonly TItem[],
     max = BRIDGE_MAX_IDS
   ): Promise<string[]> {
+    this.checkBridge(verb, items, max);
+    const body: BridgeRequest<TItem> = { [verb]: [...items] };
+    const response = await this.transport.request<BridgeResponse | undefined>("POST", url, { data: body });
+    return response?.[verb === "add" ? "added" : "removed"] ?? [];
+  }
+
+  /** The client-side check behind every bridge call, for the ones whose body has more than one key. */
+  protected checkBridge(verb: string, items: readonly unknown[], max = BRIDGE_MAX_IDS): void {
     if (!Array.isArray(items)) {
       throw new TypeError(`Expected an array of ids to ${verb} (received ${typeof items}).`);
     }
     if (items.length === 0 || items.length > max) {
       throw new RangeError(`Provide between 1 and ${max} ids to ${verb} per call (received ${items.length}).`);
     }
-    const body: BridgeRequest<TItem> = { [verb]: [...items] };
-    const response = await this.transport.request<BridgeResponse | undefined>("POST", url, { data: body });
-    return response?.[verb === "add" ? "added" : "removed"] ?? [];
   }
 
   /** `doBridgeAt` against this resource's own collection URL — for resources whose `path` *is* the bridge. */

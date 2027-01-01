@@ -1,4 +1,4 @@
-import { BaseModel, CustomerPropertyType, CustomerRelationType } from "./common";
+import { BaseModel, CustomerPropertyType, CustomerRelationType, PagingParams } from "./common";
 
 /**
  * Customer model interfaces
@@ -19,7 +19,9 @@ export type CreateCustomer = Partial<Customer>;
 
 export type UpdateCustomer = Partial<Customer>;
 
-export interface ListCustomersParams {
+export interface ListCustomersParams extends PagingParams {
+  /** Match customers by name */
+  query?: string;
   workspace?: string;
   limit?: number;
   offset?: number;
@@ -75,14 +77,16 @@ export type CreateCustomerRequest = Partial<CustomerRequest>;
 
 export type UpdateCustomerRequest = Partial<CustomerRequest>;
 
-export interface ListCustomerRequestsParams {
+export interface ListCustomerRequestsParams extends PagingParams {
+  /** Match requests by name */
+  query?: string;
   customer?: string;
   workspace?: string;
   limit?: number;
   offset?: number;
 }
 
-export interface ListCustomerPropertiesParams {
+export interface ListCustomerPropertiesParams extends PagingParams {
   workspace?: string;
   limit?: number;
   offset?: number;
@@ -103,6 +107,8 @@ export interface CustomerProperty extends BaseModel {
   is_multi?: boolean;
   validation_rules?: any;
   workspace?: string;
+  /** Only on an `OPTION` property. */
+  options?: (BaseModel & { name: string; description?: string; is_default?: boolean; sort_order?: number })[];
 }
 
 export interface CreateCustomerPropertyRequest {
@@ -123,6 +129,8 @@ export interface CreateCustomerPropertyRequest {
   external_id?: string;
   created_by?: string;
   updated_by?: string;
+  /** The choices of an `OPTION` property. */
+  options?: { name: string; description?: string; is_default?: boolean }[];
 }
 
 export interface UpdateCustomerPropertyRequest {
@@ -143,6 +151,11 @@ export interface UpdateCustomerPropertyRequest {
   external_id?: string;
   created_by?: string;
   updated_by?: string;
+  /** Changes the choices that carry an `id` and adds the ones that do not. The rest stay as they are. */
+  options?: (
+    | { id: string; name?: string; description?: string; is_default?: boolean }
+    | { name: string; description?: string; is_default?: boolean }
+  )[];
 }
 
 export interface LinkIssuesToCustomerResponse {

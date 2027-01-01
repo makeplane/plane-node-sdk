@@ -2,7 +2,7 @@ import { MultipleMatchesFoundError, NoMatchFoundError } from "../../errors/Plane
 import { Page } from "../../models/v2/common";
 import { Page as WikiPage, PageAccess, UpdatePage, PageTypeFilter, CreatePage } from "../../models/v2/Page";
 import { EXPAND, FIELDS, ORDER_BY } from "./generated/constants";
-import { OperationId, V2Resource } from "./kernel/resource";
+import { AnyOperationId, V2Resource } from "./kernel/resource";
 
 export type WikiPageField = (typeof FIELDS)["project_pages_list"][number];
 export type WikiPageOrderBy = (typeof ORDER_BY)["project_pages_list"][number];
@@ -41,12 +41,14 @@ export interface WikiPageShapeParams {
 /** Project-scoped wiki pages; the workspace-scoped sibling is `WikiPages`, at its own path. */
 export class ProjectPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
   protected path = "/workspaces/{slug}/projects/{project_id}/pages/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "project_pages_list",
     retrieve: "project_pages_retrieve",
     create: "project_pages_create",
     update: "project_pages_partial_update",
     delete: "project_pages_destroy",
+    archive: "project_pages_archive",
+    unarchive: "project_pages_unarchive",
   };
 
   /**
@@ -152,5 +154,15 @@ export class ProjectPages extends V2Resource<WikiPage, CreatePage, UpdatePage> {
 
   delete(slug: string, project: string, page: string): Promise<void> {
     return this.doDelete({ slug, project_id: project, pk: page });
+  }
+
+  /** Archive a page and its sub-pages; it is also unpublished. Archiving it again changes nothing. `204` — no response body. */
+  archive(slug: string, project: string, page: string): Promise<void> {
+    return this.doVoidAction("archive", { slug, project_id: project, pk: page });
+  }
+
+  /** Restore an archived page and its sub-pages; an archived parent must be restored first (400 otherwise). `204` — no response body. */
+  unarchive(slug: string, project: string, page: string): Promise<void> {
+    return this.doVoidAction("unarchive", { slug, project_id: project, pk: page });
   }
 }

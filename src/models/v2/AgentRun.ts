@@ -1,3 +1,5 @@
+import { CommentLite, UserLite, WorkItemLite } from "./Expanded";
+
 /**
  * The golden's `AgentRunStatusEnum`. `stopping` is transient: a person asked the run to
  * stop and the agent has not answered yet — its next response settles it as `stopped`.
@@ -13,7 +15,13 @@ export type AgentRunStatus =
   | "stale";
 
 /** The golden's `AgentRunTypeEnum` — what started the run. */
-export type AgentRunType = "comment_thread" | "scheduled" | "assignment" | "event_triggered" | "integration_triggered";
+export type AgentRunType =
+  | "comment_thread"
+  | "scheduled"
+  | "assignment"
+  | "event_triggered"
+  | "integration_triggered"
+  | "local_session";
 
 /** The golden's `AgentRunUpdateStatusEnum`: the only status an agent may PATCH its run to. */
 export type AgentRunUpdateStatus = "completed";
@@ -29,12 +37,18 @@ export type AgentRunUpdateStatus = "completed";
  */
 export interface AgentRun {
   id: string;
+  /** You get this only if you send `expand=agent_user`. */
+  agent_user?: UserLite | null;
   /** The agent's bot user — the actor its activities are posted as. */
   agent_user_id?: string;
+  /** You get this only if you send `expand=comment`. */
+  comment?: CommentLite | null;
   /** The comment that is the run's thread root, or null. */
   comment_id?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  /** You get this only if you send `expand=creator`. */
+  creator?: UserLite | null;
   creator_id?: string | null;
   /** Free-form usage the agent reports on settle; the golden leaves it untyped. */
   credit_usage?: unknown;
@@ -45,6 +59,8 @@ export interface AgentRun {
   external_trigger_source?: string | null;
   native_agent_id?: string | null;
   project_id?: string | null;
+  /** You get this only if you send `expand=source_comment`. */
+  source_comment?: CommentLite | null;
   /** The comment that triggered the run (a mention), when it differs from {@link AgentRun.comment_id}. */
   source_comment_id?: string | null;
   started_at?: string;
@@ -59,6 +75,8 @@ export interface AgentRun {
   type?: AgentRunType;
   updated_at?: string;
   updated_by_id?: string | null;
+  /** You get this only if you send `expand=work_item`. */
+  work_item?: WorkItemLite | null;
   /** Null for a run with no work item (a scheduled native-agent run, say). */
   work_item_id?: string | null;
 }

@@ -11,6 +11,8 @@ export interface Sticky {
   owner_id?: string;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. Every field is optional — an empty body creates a blank sticky. */

@@ -1,6 +1,6 @@
 import { BaseResource } from "../BaseResource";
 import { Configuration } from "../../Configuration";
-import { CreateReleaseTag, ReleaseTag, UpdateReleaseTag } from "../../models/Release";
+import { CreateReleaseTag, ReleaseCatalogListParams, ReleaseTag, UpdateReleaseTag } from "../../models/Release";
 
 /**
  * ReleaseTags sub-resource
@@ -11,9 +11,11 @@ export class Tags extends BaseResource {
     super(config);
   }
 
-  async list(workspaceSlug: string): Promise<ReleaseTag[]> {
+  /** One page of release tags, 20 by default. */
+  async list(workspaceSlug: string, params?: ReleaseCatalogListParams): Promise<ReleaseTag[]> {
     const data = await this.get<ReleaseTag[] | { results: ReleaseTag[] }>(
-      `/workspaces/${workspaceSlug}/releases/tags/`
+      `/workspaces/${workspaceSlug}/releases/tags/`,
+      params
     );
     return Array.isArray(data) ? data : data.results;
   }

@@ -1,6 +1,6 @@
 import { BaseResource } from "./BaseResource";
 import { Configuration } from "../Configuration";
-import { WorkspaceMember, ListMembersLiteParams, ProjectRoleDistribution } from "../models/Member";
+import { WorkspaceMember, ListMembersLiteParams, MemberFilterParams, ProjectRoleDistribution } from "../models/Member";
 import { PaginatedResponse } from "../models/common";
 import { WorkspaceAssetDownload } from "../models/WorkspaceAsset";
 import { UpdateWorkspaceFeatures, WorkspaceFeatures } from "../models/WorkspaceFeatures";
@@ -15,10 +15,10 @@ export class Workspace extends BaseResource {
   }
 
   /**
-   * Get workspace members with their role information.
+   * Get workspace members with their role information, optionally filtered.
    */
-  async getMembers(workspaceSlug: string): Promise<WorkspaceMember[]> {
-    return this.get<WorkspaceMember[]>(`/workspaces/${workspaceSlug}/members/`);
+  async getMembers(workspaceSlug: string, params?: MemberFilterParams): Promise<WorkspaceMember[]> {
+    return this.get<WorkspaceMember[]>(`/workspaces/${workspaceSlug}/members/`, params);
   }
 
   /**

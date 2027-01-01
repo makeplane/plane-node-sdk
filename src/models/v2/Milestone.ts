@@ -9,6 +9,8 @@ export interface Milestone {
   external_source?: string | null;
   created_at?: string;
   created_by_id?: string | null;
+  updated_at?: string;
+  updated_by_id?: string | null;
 }
 
 /** POST body. `title` is required by the API. */

@@ -39,10 +39,10 @@ describe("WorkspaceMembers (v2, workspace-scoped)", () => {
 
   it("changes a member's workspace role with a PATCH on the member row", async () => {
     const scope = nock(BASE)
-      .patch(`${workspaceCollection}m1/`, { role: "guest" })
+      .patch(`${workspaceCollection}m1/`, { role_id: "r1" })
       .reply(200, { id: "m1", member_id: "u1", role: "guest" });
 
-    const member = await makeMembers().update(SLUG, "m1", { role: "guest" });
+    const member = await makeMembers().update(SLUG, "m1", { role_id: "r1" });
 
     expect(member.role).toBe("guest");
     expect(scope.isDone()).toBe(true);

@@ -1,5 +1,7 @@
 import { WorkItemType } from "./WorkItemType";
 import { BaseModel, PriorityEnum } from "./common";
+import { EstimatePoint } from "./Estimate";
+import { MilestoneLite } from "./Milestone";
 import { Module } from "./Module";
 import { Label } from "./Label";
 import { Project } from "./Project";
@@ -17,9 +19,18 @@ export interface WorkItemBase extends BaseModel {
   labels?: string[];
   assignees?: string[];
   type?: string;
+  type_id?: string | null;
+  point?: number | null;
   estimate_point?: string;
   state?: string;
   parent?: string;
+  workspace?: string;
+  cycle_id?: string | null;
+  milestone_id?: string | null;
+  sub_work_items_progress?: Record<
+    "total" | "backlog" | "unstarted" | "started" | "completed" | "cancelled",
+    number
+  > | null;
   is_draft?: boolean;
   archived_at?: string;
   completed_at?: string;
@@ -39,6 +50,14 @@ type WorkItemExpandableFields = {
   assignees: User[];
   state: State;
   project: Project;
+  workspace: { id: string; name: string; slug: string };
+  created_by: User;
+  updated_by: User;
+  // A work item without a parent or an estimate answers an object without an `id` here, not `null`.
+  parent: Partial<Pick<WorkItemBase, "id" | "sequence_id">> & { project_id?: string };
+  estimate_point: Partial<EstimatePoint>;
+  /** Left out when milestones are off in the project. */
+  milestone: MilestoneLite | null | undefined;
 };
 
 export type WorkItemExpandableFieldName = keyof WorkItemExpandableFields;
@@ -58,12 +77,16 @@ export interface CreateWorkItem {
   assignees?: string[];
   labels?: string[];
   parent?: string;
+  point?: number;
   estimate_point?: string;
   type?: string;
+  type_id?: string;
   module?: string;
   target_date?: string;
   start_date?: string;
   priority?: PriorityEnum;
+  external_source?: string;
+  external_id?: string;
 }
 
 /**
@@ -78,12 +101,16 @@ export interface UpdateWorkItem {
   assignees?: string[];
   labels?: string[];
   parent?: string | null;
+  point?: number | null;
   estimate_point?: string | null;
   type?: string;
+  type_id?: string | null;
   module?: string;
   target_date?: string | null;
   start_date?: string | null;
   priority?: PriorityEnum;
+  external_source?: string | null;
+  external_id?: string | null;
 }
 
 export interface ListWorkItemsParams {
@@ -170,6 +197,10 @@ export interface AdvancedSearchWorkItem {
    */
   pql?: string;
   limit?: number;
+  /** Search only this project. */
+  project_id?: string;
+  /** Search every project. Leave `project_id` out: a server that searches with OpenSearch still filters by it. */
+  workspace_search?: boolean;
 }
 
 /**

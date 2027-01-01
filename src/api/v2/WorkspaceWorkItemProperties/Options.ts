@@ -2,7 +2,7 @@ import { Page } from "../../../models/v2/common";
 import {
   WorkItemPropertyOptionLite,
   UpdateWorkItemPropertyOption,
-  CreateWorkItemPropertyOption,
+  CreateWorkspaceWorkItemPropertyOption,
 } from "../../../models/v2/WorkItemPropertyOption";
 import { ORDER_BY } from "../generated/constants";
 import { AnyOperationId, OperationId, V2Resource } from "../kernel/resource";
@@ -12,6 +12,8 @@ export type WorkspaceWorkItemPropertyOptionOrderBy =
 
 export interface ListWorkspaceWorkItemPropertyOptionsParams {
   name?: string;
+  /** Only the options offered in this context. */
+  context_id?: string;
   external_id?: string;
   external_source?: string;
   search?: string;
@@ -35,13 +37,13 @@ export interface ListWorkspaceWorkItemPropertyOptionsParams {
  */
 export class WorkspaceWorkItemPropertyOptions extends V2Resource<
   WorkItemPropertyOptionLite,
-  CreateWorkItemPropertyOption,
+  CreateWorkspaceWorkItemPropertyOption,
   UpdateWorkItemPropertyOption
 > {
   protected path = "/workspaces/{slug}/work-item-properties/{property_id}/options/";
   protected operations: Record<string, AnyOperationId> = {
     // See `WorkItemPropertyOptions.operations` for why this cast is necessary and safe.
-    list: "workspace_work_item_property_options_list" as OperationId,
+    list: "workspace_work_item_property_options_list",
     create: "workspace_work_item_property_options_create",
     delete: "workspace_work_item_property_options_destroy",
     update: "workspace_work_item_property_options_partial_update",
@@ -80,7 +82,11 @@ export class WorkspaceWorkItemPropertyOptions extends V2Resource<
     return this.doFindOne({ name }, this._at(slug, property));
   }
 
-  create(slug: string, property: string, data: CreateWorkItemPropertyOption): Promise<WorkItemPropertyOptionLite> {
+  create(
+    slug: string,
+    property: string,
+    data: CreateWorkspaceWorkItemPropertyOption
+  ): Promise<WorkItemPropertyOptionLite> {
     return this.doCreate(data, this._at(slug, property));
   }
 

@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemActivity } from "../../../models/v2/WorkItemActivity";
 import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkItemActivityField = (typeof FIELDS)["activities_list"][number];
 export type WorkItemActivityOrderBy = (typeof ORDER_BY)["activities_list"][number];
@@ -39,7 +39,7 @@ export class Activities extends V2Resource<WorkItemActivity, never, never> {
   static readonly publicName = "WorkItemActivities";
 
   protected path = "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/activities/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "activities_list",
     retrieve: "activities_retrieve",
   };

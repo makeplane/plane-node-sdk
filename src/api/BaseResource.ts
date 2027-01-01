@@ -59,6 +59,8 @@ export abstract class BaseResource {
       const response = await axios.get<T>(this.buildUrl(endpoint), {
         headers: this.getHeaders(),
         params,
+        // Not followed to another host, as axios already does for Authorization: file routes redirect to storage.
+        sensitiveHeaders: ["X-Api-Key"],
       });
       return response.data;
     } catch (error) {
@@ -69,10 +71,11 @@ export abstract class BaseResource {
   /**
    * POST request
    */
-  protected async post<T>(endpoint: string, data?: any): Promise<T> {
+  protected async post<T>(endpoint: string, data?: any, params?: any): Promise<T> {
     try {
       const response = await axios.post<T>(this.buildUrl(endpoint), data, {
         headers: this.getHeaders(),
+        params,
       });
       return response.data;
     } catch (error) {

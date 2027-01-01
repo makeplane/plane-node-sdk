@@ -4,7 +4,7 @@ import { Collection, UpdateCollection, CreateCollection } from "../../../models/
 import { PageAccess } from "../../../models/v2/Page";
 import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
-import { OperationId } from "../kernel/resource";
+import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
 import { COLLECTION_ID_NAMES, LoadedCollection, LoadedCollectionRow, CollectionNavigation } from "../loaded/Collection";
 import { CollectionMembers } from "./Members";
@@ -40,7 +40,7 @@ export class Collections extends LoadsNavigableRows<
   CollectionNavigation
 > {
   protected path = "/workspaces/{slug}/collections/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "pages_list",
     retrieve: "pages_retrieve",
     create: "pages_create",
@@ -170,8 +170,12 @@ export class Collections extends LoadsNavigableRows<
     return this.load(row, [slug], params?.fields);
   }
 
-  delete(slug: string, collection: string): Promise<void> {
-    return this.doDelete({ slug, pk: collection });
+  /**
+   * The pages of a public collection stay in the wiki, unless `archive_pages` says to archive them. The pages of a
+   * private collection are always archived.
+   */
+  delete(slug: string, collection: string, params?: { archive_pages?: boolean }): Promise<void> {
+    return this.doDelete({ slug, pk: collection }, params);
   }
 
   /** The workspace's default ("General") collection — the one with `is_default: true`. Every workspace has exactly one. */
@@ -184,4 +188,10 @@ export class Collections extends LoadsNavigableRows<
 export { CollectionMembers } from "./Members";
 export { CollectionPages } from "./Pages";
 export type { CollectionMemberExpand, CollectionMemberField, ListCollectionMembersParams } from "./Members";
-export type { CollectionPageSearchField } from "./Pages";
+export type {
+  AttachedCollectionPageExpand,
+  AttachedCollectionPageField,
+  CollectionPageField,
+  CollectionPageSearchField,
+  ListCollectionPagesParams,
+} from "./Pages";

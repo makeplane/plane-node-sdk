@@ -1,7 +1,7 @@
 import { Page } from "../../../models/v2/common";
 import { WorkItemWorklog, UpdateWorkItemWorklog, CreateWorkItemWorklog } from "../../../models/v2/WorkItemWorklog";
 import { EXPAND, FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkItemWorklogField = (typeof FIELDS)["worklogs_list"][number];
 export type WorkItemWorklogOrderBy = (typeof ORDER_BY)["worklogs_list"][number];
@@ -37,7 +37,7 @@ export class WorkLogs extends V2Resource<WorkItemWorklog, CreateWorkItemWorklog,
   static readonly publicName = "WorkItemWorklogs";
 
   protected path = "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/worklogs/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "worklogs_list",
     retrieve: "worklogs_retrieve",
     create: "worklogs_create",

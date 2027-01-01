@@ -5,7 +5,7 @@ import {
   CreateWorkItemPropertyContext,
 } from "../../../models/v2/WorkItemPropertyContext";
 import { FIELDS, ORDER_BY } from "../generated/constants";
-import { OperationId, V2Resource } from "../kernel/resource";
+import { AnyOperationId, V2Resource } from "../kernel/resource";
 
 export type WorkItemPropertyContextField = (typeof FIELDS)["work_item_property_contexts_list"][number];
 export type WorkItemPropertyContextOrderBy = (typeof ORDER_BY)["work_item_property_contexts_list"][number];
@@ -42,7 +42,7 @@ export class WorkItemPropertyContexts extends V2Resource<
   UpdateWorkItemPropertyContext
 > {
   protected path = "/workspaces/{slug}/work-item-properties/{property_id}/contexts/";
-  protected operations: Record<string, OperationId> = {
+  protected operations: Record<string, AnyOperationId> = {
     list: "work_item_property_contexts_list",
     retrieve: "work_item_property_contexts_retrieve",
     create: "work_item_property_contexts_create",

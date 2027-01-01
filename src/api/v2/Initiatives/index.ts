@@ -163,4 +163,6 @@ export class Initiatives extends LoadsNavigableRows<
 export { InitiativeLabels } from "./Labels";
 export { InitiativeProjects } from "./Projects";
 export { InitiativeWorkItems } from "./WorkItems";
+export type { InitiativeProjectExpand, InitiativeProjectField, ListInitiativeProjectsParams } from "./Projects";
+export type { InitiativeWorkItemExpand, InitiativeWorkItemField, ListInitiativeWorkItemsParams } from "./WorkItems";
 export type { InitiativeLabelField, InitiativeLabelOrderBy, ListInitiativeLabelsParams } from "./Labels";

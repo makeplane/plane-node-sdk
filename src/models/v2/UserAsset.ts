@@ -1,3 +1,5 @@
+import { PresignedUpload } from "./common";
+
 /** `entity_type` accepted by {@link UserAssetUploadRequest}. */
 export type UserAssetEntityType = "USER_AVATAR" | "USER_COVER";
 
@@ -13,10 +15,21 @@ export interface UserAsset {
   is_uploaded?: boolean;
   name?: string | null;
   size?: number;
+  updated_at?: string;
+  updated_by_id?: string | null;
   user_id?: string | null;
 }
 
-/** POST body for the upload-credential step. Golden documents 200 as flat {@link UserAsset}, but the live view returns `{ ..., asset }` — read `.asset`. */
+/** Answer of the upload-credential step. `upload_data` exists only here: send `fields`, then the file, to `url`. */
+export interface UserAssetUpload {
+  /** The id to confirm with `update`. */
+  asset_id: string;
+  asset_url: string | null;
+  asset: UserAsset;
+  upload_data: PresignedUpload | null;
+}
+
+/** POST body for the upload-credential step. */
 export interface UserAssetUploadRequest {
   entity_type: UserAssetEntityType;
   name: string;

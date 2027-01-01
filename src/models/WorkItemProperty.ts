@@ -1,6 +1,12 @@
 import { BaseModel, LogoProps, PropertyRelationType, PropertyType } from "./common";
 
-export type WorkItemPropertySettings = TextSettings | SliderSettings | undefined;
+export type WorkItemPropertySettings =
+  | TextSettings
+  | DateSettings
+  | NumberSettings
+  | SliderSettings
+  | RichTextSettings
+  | undefined;
 
 /**
  * WorkItemProperty model interfaces
@@ -33,19 +39,23 @@ export interface WorkItemProperty extends BaseModel {
 
 // Base interface for creating work item properties (excluding auto-generated fields)
 interface BaseCreateWorkItemProperty {
-  name: string;
+  /** Ignored: the API derives it from `display_name`. */
+  name?: string;
   display_name: string;
   description?: string;
   property_type: PropertyType;
   settings?: WorkItemPropertySettings;
   logo_props?: LogoProps;
   sort_order?: number;
-  is_required: boolean;
+  is_required?: boolean;
   default_value?: any;
   is_active?: boolean;
   relation_type?: PropertyRelationType;
   options?: Partial<WorkItemPropertyOption>[];
   is_multi?: boolean;
+  validation_rules?: any;
+  external_source?: string;
+  external_id?: string;
 }
 
 // Specific interfaces for each property type with their required fields
@@ -56,6 +66,7 @@ interface CreateTextWorkItemProperty extends BaseCreateWorkItemProperty {
 
 interface CreateDecimalWorkItemProperty extends BaseCreateWorkItemProperty {
   property_type: "DECIMAL";
+  settings?: NumberSettings;
 }
 
 interface CreateOptionWorkItemProperty extends BaseCreateWorkItemProperty {
@@ -70,11 +81,16 @@ interface CreateBooleanWorkItemProperty extends BaseCreateWorkItemProperty {
 
 interface CreateDateTimeWorkItemProperty extends BaseCreateWorkItemProperty {
   property_type: "DATETIME";
+  settings?: DateSettings;
 }
 
 interface CreateRelationWorkItemProperty extends BaseCreateWorkItemProperty {
   property_type: "RELATION";
   relation_type?: PropertyRelationType;
+}
+
+interface CreatePlainWorkItemProperty extends BaseCreateWorkItemProperty {
+  property_type: "URL" | "EMAIL" | "FILE" | "FORMULA" | "CASCADING";
 }
 
 // A whole number from 1 to 5. Plane refuses settings, a default value and is_multi for it.
@@ -100,6 +116,7 @@ export type CreateWorkItemProperty =
   | CreateBooleanWorkItemProperty
   | CreateDateTimeWorkItemProperty
   | CreateRelationWorkItemProperty
+  | CreatePlainWorkItemProperty
   | CreateRatingWorkItemProperty
   | CreateSliderWorkItemProperty;
 
@@ -115,10 +132,32 @@ export type TextSettings = {
   display_format: "single-line" | "multi-line" | "readonly";
 };
 
+export type DateSettings = {
+  display_format: "MMM dd, yyyy" | "dd/MM/yyyy" | "MM/dd/yyyy" | "yyyy/MM/dd";
+};
+
+/** How a `DECIMAL` property is shown. `decimal_places` goes from 0 to 4. */
+export type NumberSettings =
+  | { display_format: "standard"; decimal_places: number; thousand_separator: boolean }
+  | { display_format: "percentage"; decimal_places: number }
+  /** `currency_code` is ISO 4217. Leave `decimal_places` out to take the currency's own. */
+  | { display_format: "currency"; currency_code: string; decimal_places?: number }
+  /** The default: `standard`, 2 decimal places and a thousand separator. Sent on an update, it goes back to that. */
+  | { display_format?: undefined };
+
+/** Where a rich text property (`relation_type: "RICH_TEXT"`) sits on the work item. */
+export type RichTextSettings = {
+  placement: "main" | "properties";
+  /** Never sent. Here so `settings?.display_format` can be read without narrowing. */
+  display_format?: undefined;
+};
+
 /** A Slider's bounds, as Plane returns them: always 0 and 10. */
 export type SliderSettings = {
   min: number;
   max: number;
+  /** Never sent. Here so `settings?.display_format` can be read without narrowing. */
+  display_format?: undefined;
 };
 
 /**
@@ -134,6 +173,7 @@ export interface WorkItemPropertyOption extends BaseModel {
   project?: string;
   is_default?: boolean;
   logo_props?: LogoProps;
+  settings?: Record<string, unknown>;
 }
 
 export type CreateWorkItemPropertyOption = Partial<WorkItemPropertyOption>;

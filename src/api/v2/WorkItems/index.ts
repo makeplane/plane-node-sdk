@@ -1,6 +1,7 @@
 import { BulkUpdateItem, BulkWriteResponse, Page } from "../../../models/v2/common";
 import { WorkItem, UpdateWorkItem, WorkItemPriority, CreateWorkItem } from "../../../models/v2/WorkItem";
-import { WorkItemExpand, WorkItemField, WorkItemOrderBy } from "../generated/constants";
+import { DownloadedFile, downloadFromStorage, DownloadOptions } from "../../storage";
+import { FIELDS, WorkItemExpand, WorkItemField, WorkItemOrderBy } from "../generated/constants";
 import { LoadedMeta, LoadsNavigableRows, NavigationFactories, owned } from "../kernel/loaded";
 import { AnyOperationId } from "../kernel/resource";
 import { V2Transport } from "../kernel/transport";
@@ -10,36 +11,39 @@ import { Attachments } from "./Attachments";
 import { Comments } from "./Comments";
 import { Dependencies } from "./Dependencies";
 import { Links } from "./Links";
+import { WorkItemPages } from "./Pages";
+import { WorkItemRelationEntries } from "./RelationEntries";
 import { Relations } from "./Relations";
 import { Subscribers } from "./Subscribers";
 import { WorkLogs } from "./WorkLogs";
 
-export interface ListWorkItemsParams {
-  fields?: readonly WorkItemField[];
-  expand?: readonly WorkItemExpand[];
-  order_by?: WorkItemOrderBy;
-  offset?: number;
-  per_page?: number;
-  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
-  paginate?: "cursor";
-  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
-  cursor?: string;
-  count?: boolean;
+/** What `WorkItems.list`, `WorkspaceWorkItems.list` and `WorkspaceWorkItems.count` all filter on. */
+export interface WorkItemFilters {
   search?: string;
+  /** A PQL (Plane Query Language) expression. */
+  pql?: string;
+  id?: string;
+  id__in?: readonly string[];
   external_id?: string;
   external_source?: string;
   sequence_id?: number;
-  is_draft?: boolean;
 
   assignee_id?: string;
   assignee_id__in?: readonly string[];
   assignee_id__isnull?: boolean;
+  customer_id?: string;
+  customer_id__in?: readonly string[];
   cycle_id?: string;
   cycle_id__in?: readonly string[];
   cycle_id__isnull?: boolean;
+  initiative_id?: string;
+  initiative_id__in?: readonly string[];
   label_id?: string;
   label_id__in?: readonly string[];
   label_id__isnull?: boolean;
+  milestone_id?: string;
+  milestone_id__in?: readonly string[];
+  milestone_id__isnull?: boolean;
   module_id?: string;
   module_id__in?: readonly string[];
   module_id__isnull?: boolean;
@@ -51,6 +55,8 @@ export interface ListWorkItemsParams {
   project_id__in?: readonly string[];
   priority?: WorkItemPriority;
   priority__in?: readonly WorkItemPriority[];
+  release_id?: string;
+  release_id__in?: readonly string[];
   state_id?: string;
   state_id__in?: readonly string[];
   state_group?: string;
@@ -68,10 +74,35 @@ export interface ListWorkItemsParams {
   target_date__lte?: string;
 }
 
-/** `?fields=`/`?expand=` on a single-row read or write. */
-export interface WorkItemShapeParams {
+export interface ListWorkItemsParams extends WorkItemFilters {
   fields?: readonly WorkItemField[];
   expand?: readonly WorkItemExpand[];
+  order_by?: WorkItemOrderBy;
+  offset?: number;
+  per_page?: number;
+  /** Set to `"cursor"` to opt into the cursor envelope — see `ListStatesParams.paginate`. */
+  paginate?: "cursor";
+  /** Resume a cursor-paginated walk from a `next_cursor` an earlier page answered with. */
+  cursor?: string;
+  count?: boolean;
+  /** Archived work items are left out (`"false"`) unless you ask for them as well (`"true"`) or alone (`"only"`). */
+  archived?: "true" | "false" | "only";
+  is_draft?: boolean;
+}
+
+/** {@link WorkItemField} plus `custom_fields`, which the list cannot answer. */
+export type WorkItemDetailField = (typeof FIELDS)["work_items_retrieve"][number];
+
+/** `?fields=`/`?expand=` on a single-row read or write. */
+export interface WorkItemShapeParams {
+  fields?: readonly WorkItemDetailField[];
+  expand?: readonly WorkItemExpand[];
+}
+
+/** {@link WorkItemShapeParams}, plus what `retrieve` and `update` alone can add to the row. */
+export interface WorkItemDetailParams extends WorkItemShapeParams {
+  /** Answer every value of a multi-value custom field, as `custom_fields.<name>.rows`. */
+  include_custom_field_rows?: boolean;
 }
 
 /**
@@ -96,6 +127,11 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
     bulkCreate: "work_items_bulk_create",
     bulkUpdate: "work_items_bulk_update",
     bulkDelete: "work_items_bulk_delete",
+    downloadDescriptionAsset: "work_items_download_description_asset",
+  };
+  protected extraPaths = {
+    downloadDescriptionAsset:
+      "/workspaces/{slug}/projects/{project_id}/work-items/{work_item_id}/description-assets/{asset_id}/",
   };
   protected loadedIdNames = WORK_ITEM_ID_NAMES;
 
@@ -107,6 +143,10 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
   public relations: Relations;
   public dependencies: Dependencies;
   public subscribers: Subscribers;
+  /** Wiki and project pages linked to a work item. */
+  public pages: WorkItemPages;
+  /** Relations through the workspace's own relation definitions. */
+  public relationEntries: WorkItemRelationEntries;
 
   constructor(transport: V2Transport) {
     super(transport);
@@ -118,6 +158,8 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
     this.relations = new Relations(transport);
     this.dependencies = new Dependencies(transport);
     this.subscribers = new Subscribers(transport);
+    this.pages = new WorkItemPages(transport);
+    this.relationEntries = new WorkItemRelationEntries(transport);
   }
 
   protected navigationOf(meta: LoadedMeta): NavigationFactories<WorkItemNavigation> {
@@ -131,6 +173,8 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
       relations: () => owned(this.relations, ids, meta.idNames),
       dependencies: () => owned(this.dependencies, ids, meta.idNames),
       subscribers: () => owned(this.subscribers, ids, meta.idNames),
+      pages: () => owned(this.pages, ids, meta.idNames),
+      relationEntries: () => owned(this.relationEntries, ids, meta.idNames),
     };
   }
 
@@ -175,24 +219,24 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
     );
   }
 
-  retrieve<F extends Exclude<WorkItemField, "all"> & keyof WorkItem>(
+  retrieve<F extends Exclude<WorkItemDetailField, "all"> & keyof WorkItem>(
     slug: string,
     project: string,
     workItem: string,
-    params: { fields: readonly F[]; expand?: readonly WorkItemExpand[] }
+    params: WorkItemDetailParams & { fields: readonly F[] }
   ): Promise<LoadedWorkItemRow<Pick<WorkItem, F | "id">>>;
-  retrieve(slug: string, project: string, workItem: string, params?: WorkItemShapeParams): Promise<LoadedWorkItem>;
+  retrieve(slug: string, project: string, workItem: string, params?: WorkItemDetailParams): Promise<LoadedWorkItem>;
   async retrieve(
     slug: string,
     project: string,
     workItem: string,
-    params?: WorkItemShapeParams
+    params?: WorkItemDetailParams
   ): Promise<LoadedWorkItem> {
     const row = await this.doRetrieve({ slug, project_id: project, pk: workItem }, params as Record<string, unknown>);
     return this.load(row, [slug, project], params?.fields);
   }
 
-  create<F extends Exclude<WorkItemField, "all"> & keyof WorkItem>(
+  create<F extends Exclude<WorkItemDetailField, "all"> & keyof WorkItem>(
     slug: string,
     project: string,
     data: CreateWorkItem,
@@ -209,26 +253,26 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
     return this.load(row, [slug, project], params?.fields);
   }
 
-  update<F extends Exclude<WorkItemField, "all"> & keyof WorkItem>(
+  update<F extends Exclude<WorkItemDetailField, "all"> & keyof WorkItem>(
     slug: string,
     project: string,
     workItem: string,
     data: UpdateWorkItem,
-    params: WorkItemShapeParams & { fields: readonly F[] }
+    params: WorkItemDetailParams & { fields: readonly F[] }
   ): Promise<LoadedWorkItemRow<Pick<WorkItem, F | "id">>>;
   update(
     slug: string,
     project: string,
     workItem: string,
     data: UpdateWorkItem,
-    params?: WorkItemShapeParams
+    params?: WorkItemDetailParams
   ): Promise<LoadedWorkItem>;
   async update(
     slug: string,
     project: string,
     workItem: string,
     data: UpdateWorkItem,
-    params?: WorkItemShapeParams
+    params?: WorkItemDetailParams
   ): Promise<LoadedWorkItem> {
     const row = await this.doUpdate(
       data,
@@ -243,7 +287,7 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
   }
 
   /** Reconciles on (external_source, external_id) when both are set. */
-  upsert<F extends Exclude<WorkItemField, "all"> & keyof WorkItem>(
+  upsert<F extends Exclude<WorkItemDetailField, "all"> & keyof WorkItem>(
     slug: string,
     project: string,
     data: CreateWorkItem,
@@ -280,7 +324,7 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
   }
 
   /** Archive a work item. Returns the archived row. */
-  archive<F extends Exclude<WorkItemField, "all"> & keyof WorkItem>(
+  archive<F extends Exclude<WorkItemDetailField, "all"> & keyof WorkItem>(
     slug: string,
     project: string,
     workItem: string,
@@ -303,7 +347,7 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
   }
 
   /** Unarchive a work item. Returns the restored row. */
-  unarchive<F extends Exclude<WorkItemField, "all"> & keyof WorkItem>(
+  unarchive<F extends Exclude<WorkItemDetailField, "all"> & keyof WorkItem>(
     slug: string,
     project: string,
     workItem: string,
@@ -324,8 +368,23 @@ export class WorkItems extends LoadsNavigableRows<WorkItem, CreateWorkItem, Upda
     );
     return this.load(row, [slug, project], params?.fields);
   }
+
+  /** Fetch an image embedded in the work item's description; 404 if the asset is not in it. */
+  async downloadDescriptionAsset(
+    slug: string,
+    project: string,
+    workItem: string,
+    asset: string,
+    options?: DownloadOptions
+  ): Promise<DownloadedFile> {
+    const ids = { slug, project_id: project, work_item_id: workItem, asset_id: asset };
+    const url = await this.transport.redirectLocation(this.urlFor("downloadDescriptionAsset", ids));
+    return downloadFromStorage(url, options);
+  }
 }
 
+export { WorkItemPages } from "./Pages";
+export { WorkItemRelationEntries } from "./RelationEntries";
 export { Activities } from "./Activities";
 export { Attachments } from "./Attachments";
 export { Comments } from "./Comments";
@@ -348,6 +407,14 @@ export type {
   WorkItemCommentOrderBy,
   WorkItemCommentShapeParams,
 } from "./Comments";
+export type {
+  ListWorkItemPagesParams,
+  WorkItemPageExpand,
+  WorkItemPageField,
+  WorkItemPageOrderBy,
+  WorkItemPageShapeParams,
+} from "./Pages";
+export type { ListWorkItemRelationEntriesParams } from "./RelationEntries";
 export type { ListWorkItemLinksParams, WorkItemLinkField, WorkItemLinkOrderBy } from "./Links";
 export type {
   ListWorkItemWorklogsParams,
