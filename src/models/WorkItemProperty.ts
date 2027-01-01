@@ -143,7 +143,7 @@ export type NumberSettings =
   /** `currency_code` is ISO 4217. Leave `decimal_places` out to take the currency's own. */
   | { display_format: "currency"; currency_code: string; decimal_places?: number }
   /** The default: `standard`, 2 decimal places and a thousand separator. Sent on an update, it goes back to that. */
-  | Record<string, never>;
+  | { display_format?: undefined };
 
 /** Where a rich text property (`relation_type: "RICH_TEXT"`) sits on the work item. */
 export type RichTextSettings = {

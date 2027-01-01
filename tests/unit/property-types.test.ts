@@ -9,7 +9,7 @@ import {
   PropertyRelationType,
   PropertyType,
 } from "../../src/models/common";
-import { CreateWorkItemProperty, WorkItemProperty } from "../../src/models/WorkItemProperty";
+import { CreateWorkItemProperty, NumberSettings, WorkItemProperty } from "../../src/models/WorkItemProperty";
 import { WorkItemPropertyType as V2WorkItemPropertyType } from "../../src/models/v2/WorkItemProperty";
 
 /**
@@ -262,5 +262,14 @@ describe("Work item property settings", () => {
     expect(readonly({ settings: { display_format: "readonly" } })).toBe(true);
     expect(readonly({ settings: { min: 0, max: 10 } })).toBe(false);
     expect(readonly({ settings: { placement: "main" } })).toBe(false);
+  });
+
+  it("takes empty settings for a DECIMAL, and says they hold no display_format", () => {
+    const create: CreateWorkItemProperty = { property_type: "DECIMAL", display_name: "Cost", settings: {} };
+    // @ts-expect-error display_format may be undefined
+    const length = (settings: NumberSettings) => settings.display_format.length;
+
+    expect(create.settings).toEqual({});
+    expect(() => length({})).toThrow(TypeError);
   });
 });
